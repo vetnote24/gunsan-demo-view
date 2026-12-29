@@ -2866,6 +2866,45 @@ input[data-recall].flash { box-shadow: 0 0 0 2px var(--key); }
 .fee-round-ex { margin-top: 2px; line-height: 1.4; }
 .fee-tpl-row { flex-wrap: wrap; }
 
+/* ============================================================
+   2026-12-30 · Rx 68종 시드 확장 · 인라인 Rx 초간단 1줄형 · 연동 비용 차트 내복약 일투·일수·총투
+============================================================ */
+/* 인라인 Rx — ② 붙은 Rx 컴팩트 1줄 표 (부모 행보다 한 단계 작은 글씨 · 촘촘한 패딩) */
+.cost-rx-inline-row > td { background: var(--fill); padding: 3px 6px; }
+.cxr-box { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cxr-comps { min-width: 0; }
+.cxr-comps:empty { display: none; }
+.cxr-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; line-height: 1.3; }
+.cxr-tbl th { font-size: 10.5px; font-weight: 800; color: var(--quiet); text-align: left; padding: 1px 5px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.cxr-tbl td { padding: 1px 5px; border-bottom: 1px dashed var(--line); vertical-align: middle; white-space: nowrap; }
+.cxr-tbl th.num, .cxr-tbl td.num { text-align: right; }
+.cxr-tbl .cxr-th-item, .cxr-tbl .cxr-td-item { text-align: left; }
+.cxr-tbl .cxr-comp-x { width: 18px; height: 18px; min-height: 18px; line-height: 1; padding: 0; margin-right: 3px; font-size: 11px; }
+.cxr-tbl .cxr-cinp { width: 46px; height: 22px; min-height: 22px; padding: 1px 3px; font-size: 11px; text-align: right; }
+.cxr-tbl .cxr-v { color: var(--text); }
+.cxr-tbl .cxr-amt { font-weight: 800; }
+.cxr-tbl .cxr-ctrl { font-size: 9.5px; font-weight: 800; color: var(--red); border: 1px solid var(--red); border-radius: 999px; padding: 0 4px; margin-left: 3px; }
+/* ③ 검색 1줄 (+ 편집 버튼은 한 줄 끝 · 빠른 입력은 접힘) */
+.cxr-search-row { display: flex; align-items: center; gap: 4px; }
+.cxr-search-row .cxr-search { flex: 1 1 auto; width: auto; min-width: 0; font-weight: 800; }
+.cxr-search-row .cxr-quick-edit { flex: none; font-size: 11px; padding: 0 7px; min-height: 26px; white-space: nowrap; }
+.cxr-quick-fold { font-size: 11px; }
+.cxr-quick-fold > summary { cursor: pointer; color: var(--quiet); font-weight: 800; font-size: 10.5px; width: max-content; }
+.cxr-quick-fold .cxr-quick-row { margin-top: 3px; }
+/* ④ 검색 결과 — 검색어를 입력했을 때만 보이고(빈 상태 = 높이 0), 약 4줄 높이 내부 스크롤 */
+.cxr-results { display: flex; flex-direction: column; gap: 3px; max-height: 158px; overflow-y: auto; }
+.cxr-results:empty { display: none; }
+.cxr-item { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 8px; padding: 2px 6px; font-size: 11.5px; }
+.cxr-item .cxr-main { flex: 1 1 auto; min-width: 0; }
+.cxr-item .cxr-add { white-space: nowrap; }
+/* 연동 비용 차트 — 내복약 행은 일투 · 일수 · 총투 */
+.cost-tbl .cost-oral-inp { display: inline-flex; align-items: center; gap: 3px; justify-content: flex-end; }
+.cost-tbl .cost-oral-lbl { font-size: 10.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+.cost-tbl .cost-inp-sm { width: 46px; max-width: 46px; text-align: center; padding: 2px 4px; }
+.cost-tbl .cost-oral-x { font-weight: 800; color: var(--quiet); }
+.cost-tbl .cost-oral-tot { white-space: nowrap; font-weight: 700; }
+.cost-tbl .cost-oral-tot b { font-weight: 900; }
+
 
 /* 2026-12-30 Round2 검증 보정 (D) — 모바일 390 ⑥ 수납 보호자 앱 전송 버튼 줄바꿈으로 가로 넘침 0 */
 @media (max-width: 600px) {
