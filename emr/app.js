@@ -734,13 +734,16 @@
        + [주사]·[내복약]·[시럽]·[연고]·[외용] + 영문성분명(한글성분명) 영어상품명(한글상품명) (대표 성분명은 상품명 생략)
   ============================================================ */
   const FEE_TYPE_TAGS = ['일반', '검사', '처치', '수술', '내복약', '주사'];
+  /* 2026-12-30 · [16] 수가표 편집 모달 템플릿 7개 — 기존 6종(일반·검사·처치·수술·내복약·주사)은 전부 Tx 계열로 통일 + Rx 템플릿 1개 추가 = 총 7개 */
+  const FEE_EDIT_TPL_TAGS = ['일반', '검사', '처치', '수술', '내복약', '주사', 'Rx'];
   const FEE_TYPE_TEMPLATES = {
-    일반: { category: '진찰·상담', unit: '1회', pricingType: 'fixed', kind: 'tx', txForm: 'normal', hint: '진찰·상담·예방접종·서류 등 일반 항목' },
-    검사: { category: '기본 검사·채혈', unit: '1회', pricingType: 'fixed', kind: 'tx', txForm: 'normal', hint: '혈액·영상·키트 등 검사 항목' },
-    처치: { category: '주사·수액·처치·입원', unit: '1회', pricingType: 'weight_formula', baseWeightKg: 3, stepKg: 1, perStepPrice: 0, kind: 'tx', txForm: 'normal', hint: '처치·수액·입원 등 (체중 공식 초안)' },
-    수술: { category: '마취·수술·치과', unit: '1회', pricingType: 'weight_formula', baseWeightKg: 3, stepKg: 1, perStepPrice: 0, kind: 'tx', txForm: 'normal', hint: '수술·마취·치과 (체중 공식 초안)' },
-    내복약: { category: '약', unit: 'T', pricingType: 'fixed', kind: 'rx', rxKind: 'po', rxTag: '내복약', rxUnit: 'tab', txForm: 'po', hint: 'Rx 팝업 · 하루 N회 × N일 · 정제(T) 기준' },
-    주사: { category: '약', unit: 'mL', pricingType: 'fixed', kind: 'rx', rxKind: 'inj', rxTag: '주사', rxUnit: 'inj_ml', txForm: 'inj', hint: 'Rx 팝업 · 붙인 Rx 개수만큼 주사 횟수 자동 조절' }
+    일반: { category: '진찰·상담', unit: '1회', pricingType: 'fixed', kind: 'tx', txForm: 'normal', hint: 'Tx · 진찰·상담·예방접종·서류 등 일반 항목' },
+    검사: { category: '기본 검사·채혈', unit: '1회', pricingType: 'fixed', kind: 'tx', txForm: 'normal', hint: 'Tx · 혈액·영상·키트 등 검사 항목' },
+    처치: { category: '주사·수액·처치·입원', unit: '1회', pricingType: 'weight_formula', baseWeightKg: 3, stepKg: 1, perStepPrice: 0, kind: 'tx', txForm: 'normal', hint: 'Tx · 처치·수액·입원 등 (체중 공식 초안)' },
+    수술: { category: '마취·수술·치과', unit: '1회', pricingType: 'weight_formula', baseWeightKg: 3, stepKg: 1, perStepPrice: 0, kind: 'tx', txForm: 'normal', hint: 'Tx · 수술·마취·치과 (체중 공식 초안)' },
+    내복약: { category: '약', unit: '포', pricingType: 'fixed', kind: 'tx', txForm: 'po', hint: 'Tx · 내복약형 (포당 단가 × 총투 + 아래 Rx 약값)' },
+    주사: { category: '주사·수액·처치·입원', unit: '회', pricingType: 'fixed', kind: 'tx', txForm: 'inj', hint: 'Tx · 주사형 (회당 기본 단가 + 아래 Rx 주사제)' },
+    Rx: { category: '약', unit: 'T', pricingType: 'fixed', kind: 'rx', rxKind: 'po', rxTag: '내복약', rxUnit: 'tab', txForm: 'po', hint: 'Rx 약물 · 단위 원가 × 배수 자동 단가 (분류 선택 없이 바로 Rx)' }
   };
   const RX_CALC_UNITS = [
     { key: 'tab', label: '정제(T)', unit: 'T' },
@@ -794,24 +797,24 @@
   function feeTemplateApply(st, type) {
     const tpl = FEE_TYPE_TEMPLATES[type];
     if (!st || !tpl) return null;
-    st.feeType = type;
-    st.catAuto = true;
     st.legacy = '';
-    if (type === '내복약' || type === '주사') {
+    st.catAuto = true;
+    st.multManual = false; st.ctrlOn = false; st.ctrlFeeManual = false;
+    if (type === 'Rx') {
+      /* 2026-12-30 · [16] Rx 템플릿 — 분류 없이 바로 Rx · 정제(T) 기준 · 용법 토글은 기본 OFF */
+      st.feeType = '';
       st.kind = 'rx';
-      st.rxKind = tpl.rxKind;
-      st.rxTag = tpl.rxTag;
-      st.rxUnit = tpl.rxUnit;
-      st.injUnit = tpl.rxKind === 'inj' ? 'ml' : st.injUnit;
-      st.txForm = tpl.txForm;
-      st.freqDef = TXRX_ORAL_DEF_FREQ; st.daysDef = TXRX_ORAL_DEF_DAYS;
-      st.formulaOn = false;
-    } else {
-      st.kind = 'tx';
-      st.txForm = 'normal';
-      st.formulaOn = (tpl.pricingType === 'weight_formula');
-      st.rxTag = ''; st.rxUnit = '';
+      st.rxKind = 'po'; st.rxTag = '내복약'; st.rxUnit = 'tab';
+      st.txForm = 'po'; st.formulaOn = false; st.usageOn = false;
+      return tpl;
     }
+    /* Tx 계열 6종(내복약형 po · 주사형 inj 포함) — Tx/Rx 토글 없이 템플릿 선택으로 자동 결정 */
+    st.feeType = type;
+    st.kind = 'tx';
+    st.rxTag = ''; st.rxUnit = '';
+    st.txForm = (tpl.txForm === 'po' || tpl.txForm === 'inj') ? tpl.txForm : 'normal';
+    st.formulaOn = (tpl.pricingType === 'weight_formula');
+    if (st.txForm === 'po') { st.freqDef = TXRX_ORAL_DEF_FREQ; st.daysDef = TXRX_ORAL_DEF_DAYS; }
     return tpl;
   }
   /* Rx 약품 명세 메타 — 영문성분명(한글성분명) · 영어상품명(한글상품명) · 대표 성분명(rep)은 상품명 생략 · 계산 단위 4종 */
@@ -907,6 +910,32 @@
     try { LS.set(PREFIX + 'rxUsage', store.rxUsage); } catch (e) {}
   }
   function feeDeepCopy(o) { return JSON.parse(JSON.stringify(o)); }
+  /* 2026-12-30 · [21] 레거시 일반 내복약 3종(약제 4개 이하 / 5~8개 / 9개 이상) 제거 — active=false 로 숨기고
+     rx_oral_basic → 내복약(기본 포당 1,500원) · rx_oral_free → 내복약 (조제비 0원) 으로 일원화.
+     FEE_SEED_DATA(145개) 원문은 그대로 두고 시드 사본·저장본에만 멱등 적용한다. */
+  const RX_ORAL_FREE_FEE = { id: 'rx_oral_free', category: '약', species: 'both', name: '내복약 (조제비 0원)', unit: '1포', pricingType: 'fixed', basePrice: 0, baseWeightKg: null, stepKg: null, perStepPrice: 0, maxPrice: null, searchTags: ['약', '내복약', '조제비 0원', '조제'], note: '조제비 0원 — 붙인 Rx 약값만 청구', active: true, feeType: '내복약', autoType: 'oral', baseFee: 0 };
+  function feeOralUnifyMigrate(s) {
+    if (!s || !Array.isArray(s.items)) return false;
+    let chg = false;
+    s.items.forEach(function (it) {
+      if (!it) return;
+      if (it.id === 'rx_oral_5to8' || it.id === 'rx_oral_9plus') {
+        if (it.active !== false) { it.active = false; it.activeNote = '2026-12-30 레거시 숨김 — 내복약으로 일원화'; chg = true; }
+        return;
+      }
+      if (it.id === 'rx_oral_basic') {
+        if (it.name !== '내복약' || it.pricingType !== 'fixed' || Number(it.basePrice) !== 1500 || it.autoType !== 'oral' || it.active === false) {
+          it.name = '내복약'; it.unit = '1포'; it.pricingType = 'fixed'; it.basePrice = 1500; it.maxPrice = null; it.maxIngredients = null;
+          it.autoType = 'oral'; it.baseFee = 1500; it.active = true; it.feeType = '내복약';
+          it.note = '기본 포당 1,500원 · 총투(일투 × 일수) × 1,500원 + 붙인 Rx 약값';
+          it.searchTags = ['약', '내복약', '조제', '경구약'];
+          chg = true;
+        }
+      }
+    });
+    if (!s.items.some(function (x) { return x && x.id === 'rx_oral_free'; })) { s.items.push(feeDeepCopy(RX_ORAL_FREE_FEE)); chg = true; }
+    return chg;
+  }
   function buildFeeScheduleSeed() {
     const s = feeDeepCopy(FEE_SEED_DATA);
     /* 2026-12-30 · 신체검사 2티어(재진·경증 5,000원) 시드 1종 합류 — 기존 exam_physical(10,000원) 유지 */
@@ -915,6 +944,8 @@
     s.updatedBy = '시드 (2026-12-25 최종 완성본)';
     /* 2026-12-29 · [주차장][8] 기존 수가표 전체(145개) 6종 유형 일괄 분류 */
     (s.items || []).forEach(function (it) { if (it) it.feeType = feeClassifyType(it); });
+    /* 2026-12-30 · [21] 내복약 일원화(레거시 3종 숨김 + 내복약·내복약 조제비 0원) */
+    feeOralUnifyMigrate(s);
     s.meta = s.meta || {}; s.meta.fee_type_counts = feeTypeCounts(s.items);
     return s;
   }
@@ -949,6 +980,13 @@
       if (it.feeType !== ty) { it.feeType = ty; chgType = true; }
     });
     if (chgType) {
+      store.feeSchedule.meta = store.feeSchedule.meta || {};
+      store.feeSchedule.meta.fee_type_counts = feeTypeCounts(store.feeSchedule.items);
+      store.feeSchedule.updatedAt = todayStr();
+      try { LS.set(PREFIX + 'feeSchedule', store.feeSchedule); } catch (e) {}
+    }
+    /* 2026-12-30 · [21] 저장본에도 내복약 일원화 적용 (멱등 · 레거시 3종 숨김 + 내복약/조제비 0원) */
+    if (feeOralUnifyMigrate(store.feeSchedule)) {
       store.feeSchedule.meta = store.feeSchedule.meta || {};
       store.feeSchedule.meta.fee_type_counts = feeTypeCounts(store.feeSchedule.items);
       store.feeSchedule.updatedAt = todayStr();
@@ -1003,9 +1041,8 @@
     return x <= 4 ? '약제 4개 이하' : (x <= 8 ? '약제 5~8개' : '약제 9개 이상');
   }
   function feeOralTierItem(ingredients) {
-    const n = Math.max(1, Math.round(Number(ingredients) || 4));
-    const id = n <= 4 ? 'rx_oral_basic' : (n <= 8 ? 'rx_oral_5to8' : 'rx_oral_9plus');
-    return feeItemById(id) || { id: id, name: '일반 내복약 (' + feeOralTierLabel(n) + ')', pricingType: 'weight_formula', basePrice: 1500, baseWeightKg: 3, stepKg: 1, perStepPrice: 100 };
+    /* 2026-12-30 · [21] 약제 개수 구간 3종 제거 — 내복약(기본 포당 1,500원) 하나로 일원화 */
+    return feeItemById('rx_oral_basic') || { id: 'rx_oral_basic', name: '내복약', pricingType: 'fixed', basePrice: 1500 };
   }
   /* Rx 3단계 접두사: 주사·내복약·외용제 공통 — [일반] / [특수] / [고가] */
   function feePrefixOf(it) {
@@ -1877,16 +1914,24 @@
       const ctrlFee = ctrlOn ? (st.ctrlFeeManual ? num('feeEdCtrlFee', r.ctrlFee) : r.ctrlFee) : 0;
       const cHint = $('feeEdCtrlFeeAutoHint'); if (cHint) cHint.textContent = '기본 ' + fmt(r.ctrlFee) + '원';
       if (st.rxKind === 'inj') {
-        const isMl = st.injUnit !== 'amp';
-        row(isMl ? '1mL 청구 단가' : '1개(앰플·패치 등) 청구 단가', won(unitCharge), '원가 ' + fmt(cost) + '원 × ' + mult + '배' + (ctrlOn ? ' + 향정 관리비 ' + fmt(ctrlFee) + '원(정액)' : ''));
-        if (isMl) {
-          const mStep = num('feeEdMlRound', 0.1) || 0.1;
-          [0.35, 1.24, 3.0].forEach(function (ml) {
-            const rm = Math.round(ml / mStep) * mStep;
-            row(ml + 'mL → 반올림 ' + (Math.round(rm * 100) / 100) + 'mL', won(txrxRoundTo(rm * unitCharge, r.roundUnit) + ctrlFee), '');
+        const mStep = num('feeEdMlRound', 0.1) || 0.1;
+        if (st.injUnit === 'iu') {
+          /* 2026-12-30 · [18] IU 단위 — 1mL = 100 IU 고정 환산 · [19] 올림 */
+          const iuCharge = txrxRoundTo(unitCharge / 100, r.roundUnit);
+          row('1 IU 청구 단가', won(iuCharge), '1mL = 100 IU · 1mL ' + fmt(unitCharge) + '원 ÷ 100' + (ctrlOn ? ' + 향정 관리비 ' + fmt(ctrlFee) + '원(정액)' : ''));
+          [0.5, 1, 2.5, 10].forEach(function (iu) {
+            const ri = txrxCeilStep(iu, mStep);
+            row(iu + ' IU → 올림 ' + (Math.round(ri * 100) / 100) + ' IU', won(txrxRoundTo(ri * iuCharge, r.roundUnit) + ctrlFee), '');
           });
-        } else {
+        } else if (st.injUnit === 'amp') {
+          row('1개(앰플·패치 등) 청구 단가', won(unitCharge), '원가 ' + fmt(cost) + '원 × ' + mult + '배' + (ctrlOn ? ' + 향정 관리비 ' + fmt(ctrlFee) + '원(정액)' : ''));
           [1, 2].forEach(function (n) { row(n + '개 (앰플·패치 등)', won(n * unitCharge + ctrlFee), ''); });
+        } else {
+          row('1mL 청구 단가', won(unitCharge), '원가 ' + fmt(cost) + '원 × ' + mult + '배' + (ctrlOn ? ' + 향정 관리비 ' + fmt(ctrlFee) + '원(정액)' : ''));
+          [0.04, 0.12, 0.35, 1.24, 3.0].forEach(function (ml) {
+            const rm = txrxCeilStep(ml, mStep);
+            row(ml + 'mL → 올림 ' + (Math.round(rm * 100) / 100) + 'mL', won(txrxRoundTo(rm * unitCharge, r.roundUnit) + ctrlFee), '');
+          });
         }
         note = ctrlOn ? '※ 향정·마약류 관리비(' + won(ctrlFee) + ')는 용량·개수와 무관하게 성분당 1회 정액 가산됩니다.' : '※ 주사제 단위 원가 × 배수로 단가를 계산합니다.';
       } else {
@@ -1894,12 +1939,14 @@
         const disc = num('feeEdPillDisc', r.pillDiscount);
         const pillCharge = txrxRoundTo(unitCharge * (1 - disc / 100), r.roundUnit);
         row('1T 청구 단가 (가루)', won(unitCharge), '원가 ' + fmt(cost) + '원 × ' + mult + '배' + (ctrlOn ? ' + 향정 관리비 ' + fmt(ctrlFee) + '원(정액)' : ''));
-        [0.33, 0.73, 1.26].forEach(function (t) {
-          const rt = Math.round(t / tStep) * tStep;
-          row(t + 'T → 반올림 ' + (Math.round(rt * 100) / 100) + 'T', won(txrxRoundTo(rt * unitCharge, r.roundUnit) + ctrlFee), '');
+        /* 2026-12-30 · [19] 내복약 T수도 올림(ceil · 최소 1단위) */
+        [0.04, 0.12, 0.33, 0.73, 1.26].forEach(function (t) {
+          const rt = txrxCeilStep(t, tStep);
+          row(t + 'T → 올림 ' + (Math.round(rt * 100) / 100) + 'T', won(txrxRoundTo(rt * unitCharge, r.roundUnit) + ctrlFee), '');
         });
         row('알약 ' + disc + '% 할인 (1T)', won(pillCharge + ctrlFee), 'Tx 조제비는 그대로 · Rx 금액만 −' + disc + '%');
         note = ctrlOn ? '※ 향정·마약류: 차트 [원내 | 원외] 토글 · 원외면 결제 전 보호자 주민번호 첫 1회 확인' : '※ 내복약 배수 구간이 자동으로 채워지고, 필요하면 배수만 직접 덮어쓰면 됩니다.';
+        if (st.usageOn) { const uTxt = txt('feeEdUsage'); if (uTxt) rows.push('<div class="fee-ex-row"><span class="fee-ex-k">용법</span><span class="fee-ex-v">' + esc(uTxt) + '</span></div>'); }
       }
     } else {
       const base = num('feeEdBase', 0);
@@ -1949,7 +1996,7 @@
     const isNormal = !isPo && !isInj;
     const catV = pick('feeEdCategory', base.category || (isNew ? txrxFeeDefaultCat(st) : FEE_CATS[0]));
     const spV = pick('feeEdSpecies', base.species || 'both');
-    const unitV = pick('feeEdUnit', base.unit || (isRx ? (st.rxKind === 'inj' ? (st.injUnit === 'amp' ? '개' : 'mL') : 'T') : '1회'));
+    const unitV = pick('feeEdUnit', base.unit || (isRx ? (st.rxKind === 'inj' ? (st.injUnit === 'amp' ? '개' : (st.injUnit === 'iu' ? 'IU' : 'mL')) : 'T') : '1회'));
     const autoM = (function () {
       if (!isRx) return 0;
       const cost0 = parseFloat(String(pick('feeEdRxCost', base.unitCost != null ? base.unitCost : '')).replace(/,/g, ''));
@@ -2014,15 +2061,20 @@
             '<div class="fee-inp-wrap"><input class="inp num" id="feeEdRxMult" type="number" inputmode="decimal" min="0" step="0.1" value="' + esc(multV) + '"><span class="unit">배</span><button type="button" class="fee-rst' + (st.multManual ? '' : ' hidden') + '" id="feeEdRxMultReset" title="자동 배수로 되돌리기" aria-label="자동 배수로 되돌리기">↺</button></div></div>' +
         '</div>' +
         '<div id="feeEdRxPoOnly" class="grid2"' + (st.rxKind === 'po' ? '' : ' hidden') + '>' +
-          '<div class="fee-field"><label for="feeEdTRound">T수 반올림 단위</label><div class="fee-inp-wrap"><input class="inp num" id="feeEdTRound" type="number" inputmode="decimal" min="0.05" step="0.05" value="' + esc(pick('feeEdTRound', base.tRound != null ? base.tRound : 0.1)) + '"><span class="unit">T</span></div></div>' +
+          /* 2026-12-30 · [19] T수 반올림 → 올림(ceil) · 한 줄 예시 설명 */
+          '<div class="fee-field"><label for="feeEdTRound">T수 올림 단위</label><div class="fee-inp-wrap"><input class="inp num" id="feeEdTRound" type="number" inputmode="decimal" min="0.05" step="0.05" value="' + esc(pick('feeEdTRound', base.tRound != null ? base.tRound : 0.1)) + '"><span class="unit">T</span></div>' +
+            '<div class="sub fee-round-ex" id="feeEdTRoundEx">※ 0.1 단위 올림: 0.04 → 0.1 / 0.12 → 0.2 (최소 1단위)</div></div>' +
           '<div class="fee-field"><label for="feeEdPillDisc">알약 할인율</label><div class="fee-inp-wrap"><input class="inp num" id="feeEdPillDisc" type="number" inputmode="numeric" min="0" max="100" step="1" value="' + esc(pick('feeEdPillDisc', base.pillDiscount != null ? base.pillDiscount : r.pillDiscount)) + '"><span class="unit">%</span></div></div>' +
         '</div>' +
+        /* 2026-12-30 · [18] 주사제 청구 단위 mL · IU · 개 3종 (1mL = 100 IU 고정 환산) · [19] 올림(ceil) 단위 + 한 줄 예시 설명 */
         '<div id="feeEdRxInjOnly" class="fee-subcol"' + (st.rxKind === 'inj' ? '' : ' hidden') + '>' +
           '<div class="fee-field"><label>주사제 청구 단위</label>' +
             '<div class="fee-seg" role="tablist" aria-label="주사제 청구 단위">' +
-              segBtn('injunit', 'ml', 'mL당', st.injUnit !== 'amp') + segBtn('injunit', 'amp', '개당 (앰플·패치 등)', st.injUnit === 'amp') +
+              segBtn('injunit', 'ml', 'mL당', st.injUnit !== 'amp' && st.injUnit !== 'iu') + segBtn('injunit', 'iu', 'IU당', st.injUnit === 'iu') + segBtn('injunit', 'amp', '개당 (앰플·패치 등)', st.injUnit === 'amp') +
             '</div></div>' +
-          '<div class="fee-field" id="feeEdMlRoundWrap"' + (st.injUnit === 'amp' ? ' hidden' : '') + '><label for="feeEdMlRound">mL 반올림 단위</label><div class="fee-inp-wrap"><input class="inp num" id="feeEdMlRound" type="number" inputmode="decimal" min="0.1" step="0.1" value="' + esc(pick('feeEdMlRound', base.mlRound != null ? base.mlRound : 0.1)) + '"><span class="unit">mL</span></div></div>' +
+          '<div class="fee-field" id="feeEdMlRoundWrap"' + (st.injUnit === 'amp' ? ' hidden' : '') + '><label for="feeEdMlRound">' + (st.injUnit === 'iu' ? 'IU 올림 단위' : 'mL 올림 단위') + '</label><div class="fee-inp-wrap"><input class="inp num" id="feeEdMlRound" type="number" inputmode="decimal" min="0.1" step="0.1" value="' + esc(pick('feeEdMlRound', base.mlRound != null ? base.mlRound : 0.1)) + '"><span class="unit">' + (st.injUnit === 'iu' ? 'IU' : 'mL') + '</span></div>' +
+            '<div class="sub fee-round-ex" id="feeEdMlRoundEx">※ 0.1 단위 올림: 0.04 → 0.1 / 0.12 → 0.2 (최소 1단위)</div></div>' +
+          (st.injUnit === 'iu' ? '<div class="sub fee-round-ex" id="feeEdIuRate">※ 1 mL = 100 IU 고정 환산 — 1 IU 단가 = 1 mL 단가 ÷ 100</div>' : '') +
         '</div>' +
         switchHtml('feeEdCtrlSwitch', '향정·마약류 관리비', '용량 무관 성분당 정액 · 원외 시 주민번호 1회', !!st.ctrlOn, true) +
         '<div id="feeEdCtrlPanel" class="fee-subpanel"' + (st.ctrlOn ? '' : ' hidden') + '>' +
@@ -2040,23 +2092,24 @@
           '<div class="fee-edit-main">' +
             legacyNote +
             /* 2026-12-29 · [주차장][8] 유형 6종 재사용 템플릿 — 고르면 분류·계산 방식·Rx 팝업·하루 N회×N일·횟수 연동 규칙이 자동 */
-            '<div class="fee-sec" id="feeTplSec"><div class="sec-label">유형 6종 템플릿 (새 항목도 선택하면 규칙 자동 적용)</div>' +
-              '<div class="fee-tpl-row" id="feeTypeTplRow" role="group" aria-label="수가표 유형 6종 템플릿">' +
-                FEE_TYPE_TAGS.map(function (t) { return '<button type="button" class="fee-tpl-btn' + (st.feeType === t ? ' on' : '') + '" data-fee-type-tpl="' + esc(t) + '" aria-pressed="' + (st.feeType === t ? 'true' : 'false') + '" title="' + esc(FEE_TYPE_TEMPLATES[t].hint) + '">' + esc(t) + '</button>'; }).join('') +
+            '<div class="fee-sec" id="feeTplSec"><div class="sec-label">유형 7개 템플릿 (Tx 6종 + Rx 1종 — 고르면 Tx/Rx 자동 결정)</div>' +
+              '<div class="fee-tpl-row" id="feeTypeTplRow" role="group" aria-label="수가표 유형 7개 템플릿">' +
+                FEE_EDIT_TPL_TAGS.map(function (t) { const onT = (t === 'Rx') ? (st.kind === 'rx') : (st.kind !== 'rx' && st.feeType === t); return '<button type="button" class="fee-tpl-btn' + (onT ? ' on' : '') + '" data-fee-type-tpl="' + esc(t) + '" aria-pressed="' + (onT ? 'true' : 'false') + '" title="' + esc(FEE_TYPE_TEMPLATES[t].hint) + '">' + esc(t) + '</button>'; }).join('') +
               '</div>' +
-              '<div class="sub" id="feeTplHint">' + esc((st.feeType && FEE_TYPE_TEMPLATES[st.feeType]) ? FEE_TYPE_TEMPLATES[st.feeType].hint : '유형을 고르면 분류·계산 방식(Rx 팝업 · 하루 N회 × N일 · 주사 횟수 연동)이 자동으로 채워집니다') + '</div>' +
+              '<div class="sub" id="feeTplHint">' + esc(st.kind === 'rx' ? FEE_TYPE_TEMPLATES.Rx.hint : ((st.feeType && FEE_TYPE_TEMPLATES[st.feeType]) ? FEE_TYPE_TEMPLATES[st.feeType].hint : '유형을 고르면 분류·계산 방식이 자동으로 채워집니다')) + '</div>' +
             '</div>' +
-            '<div class="fee-sec"><div class="sec-label">① 항목 기본</div>' +
-              '<div class="fee-seg tx-rx" role="tablist" aria-label="Tx · Rx 구분">' +
-                '<button type="button" data-fee-kind="tx" class="' + (!isRx ? 'on tx-on' : '') + '" role="tab" aria-selected="' + (!isRx ? 'true' : 'false') + '">Tx 처치</button>' +
-                '<button type="button" data-fee-kind="rx" class="' + (isRx ? 'on rx-on' : '') + '" role="tab" aria-selected="' + (isRx ? 'true' : 'false') + '">Rx 약물</button>' +
-              '</div>' +
+            /* 2026-12-30 · [16] ① 항목 기본의 중복 Tx/Rx 토글 제거 — 위 7개 템플릿 선택으로 자동 결정 */
+            '<div class="fee-sec"><div class="sec-label">① 항목 기본 <span class="sub">— Tx/Rx 구분은 위 7개 템플릿 선택으로 자동 결정</span></div>' +
               '<div class="grid2">' +
                 '<div class="fee-field full"><label for="feeEdName">항목 이름 *</label><input class="inp" id="feeEdName" value="' + esc(pick('feeEdName', base.name || '')) + '" placeholder="예: 소독 (소), 내복약, 아목시실린 정"></div>' +
-                '<div class="fee-field"><label for="feeEdCategory">분류 (8종)</label>' + sel('feeEdCategory', FEE_CATS, catV) + '</div>' +
+                /* 2026-12-30 · [16] Rx 선택 시 분류 선택 없이 바로 Rx 처리 — 분류 드롭다운은 숨김 */
+                '<div class="fee-field" id="feeEdCatField"' + (isRx ? ' hidden' : '') + '><label for="feeEdCategory">분류 (8종)</label>' + sel('feeEdCategory', FEE_CATS, catV) + '</div>' +
                 '<div class="fee-field"><label for="feeEdSpecies">대상 동물</label>' + sel('feeEdSpecies', [['both', '공통'], ['dog', '개'], ['cat', '고양이']], spV) + '</div>' +
                 '<div class="fee-field"><label for="feeEdUnit">단위</label><input class="inp" id="feeEdUnit" value="' + esc(unitV) + '" placeholder="예: 1회 · 1포 · T"></div>' +
                 '<div class="fee-field"><label for="feeEdTags">찾기 쉬운 별명 (검색어)</label><input class="inp" id="feeEdTags" value="' + esc(pick('feeEdTags', (base.searchTags || []).join(', '))) + '" placeholder="쉼표(,)로 구분"></div>' +
+                /* 2026-12-30 · [16] Rx 입력 순서: 이름 · 축종 · 단위 · 검색어 · 용법 토글(ON일 때만 용법 표시) · (아래) 가격 입력란 */
+                (isRx ? '<div class="fee-field full" id="feeEdUsageSwitchWrap">' + switchHtml('feeEdUsageSwitch', '용법', '켜면 아래에 용법 입력 칸이 열려요', !!st.usageOn, false) + '</div>' +
+                  '<div class="fee-field full" id="feeEdUsagePanel"' + (st.usageOn ? '' : ' hidden') + '><label for="feeEdUsage">용법</label><textarea class="ta" id="feeEdUsage" rows="2" placeholder="예: 10–20 mg/kg PO q12h · 식후 급여">' + esc(pick('feeEdUsage', base.usageNote || '')) + '</textarea></div>' : '') +
                 '<div class="fee-field full"><label for="feeEdNote">메모 · 안내 (선택)</label><input class="inp" id="feeEdNote" value="' + esc(pick('feeEdNote', base.note || '')) + '"></div>' +
                 '<div class="fee-field full"><label class="chk"><input type="checkbox" id="feeEdActive"' + ((d.feeEdActive !== undefined ? !!d.feeEdActive : (isNew ? true : base.active !== false)) ? ' checked' : '') + '>진료 화면에 바로 보이게 할지 (활성)</label></div>' +
               '</div>' +
@@ -3220,14 +3273,24 @@
         '<button type="button" class="xbtn dx-conf-x" data-act="dx-confirm-del" data-cid="' + esc(c.id) + '" data-idx="' + i + '" aria-label="확정 질환 삭제">×</button></span>';
     }).join('');
   }
+  /* 2026-12-30 · [5] 확정 진단만 검색·선택 — 입력하면 확진 진단 후보(DIAG_CATALOG) 칩이 뜨고 누르면 확정 진단으로 추가 (DDx 는 A 본문 칸에 직접 입력) */
+  function dxConfirmSuggestHtml(cid, q) {
+    const typed = String(q || '').trim();
+    if (!typed) return '';
+    const list = dxMatches(typed);
+    let html = list.map(function (d) { return '<button type="button" class="macro dx-chip" data-act="dx-confirm-pick" data-cid="' + esc(cid) + '" data-dx="' + esc(d) + '">+ ' + esc(d) + '</button>'; }).join('');
+    if (list.indexOf(typed) === -1) html = '<button type="button" class="macro dx-chip" data-act="dx-confirm-pick" data-cid="' + esc(cid) + '" data-dx="' + esc(typed) + '">+ 직접 추가: ' + esc(typed) + '</button>' + html;
+    return html || '<span class="sub">검색 결과 없음 — 입력한 이름 그대로 추가됩니다</span>';
+  }
   function dxConfirmBoxHtml(c) {
     const cid = esc(c.id);
     return '<div class="dx-confirm-box" id="dxConfirmBox-' + cid + '">' +
-      '<div class="sec-label">확정 진단</div>' +
+      '<div class="sec-label">확정 진단 검색 · 선택 <span class="sub">— DDx(감별진단)는 위 A 본문 칸에 직접 입력</span></div>' +
       '<div class="row nowrap">' +
-        '<input class="inp sm grow" id="dxConfirmInput-' + cid + '" data-dxconfirm-input="' + cid + '" placeholder="확정 질병명 입력 (예: 췌장염)" autocomplete="off" aria-label="확정 질병명">' +
+        '<input class="inp sm grow" id="dxConfirmInput-' + cid + '" data-dxconfirm-input="' + cid + '" placeholder="확정 질병명 검색·입력 (예: 췌장염 · MMVD · CKD)" autocomplete="off" aria-label="확정 질병명 검색">' +
         '<button class="btn sm key" data-act="dx-confirm-add" data-cid="' + cid + '">+ 추가</button>' +
       '</div>' +
+      '<div class="row dx-confirm-sug" data-dxconfirm-sug="' + cid + '">' + dxConfirmSuggestHtml(c.id, '') + '</div>' +
       '<div class="row dx-confirm-chips" data-dxconfirm-chips="' + cid + '">' + dxConfirmChipsHtml(c) + '</div>' +
     '</div>';
   }
@@ -3339,6 +3402,10 @@
     const closed = copFoldIsClosed(sec);
     return '<button type="button" class="btn sm cop-fold-btn" data-act="cop-fold-toggle" data-sec="' + esc(sec) + '" data-cid="' + esc(cid) + '" aria-expanded="' + (closed ? 'false' : 'true') + '" title="' + esc(copFoldDef(sec).title) + ' ' + (closed ? '펼치기' : '접기') + '">' + (closed ? '펼치기 ▾' : '접기 ▴') + '</button>';
   }
+  /* 2026-12-30 · [3] S·O·A·Tx·P 추천 카드 공통 헤더 우측 — 제목과 같은 줄 오른쪽에 세로 스택(위=접기 ▴ · 아래=전체 입력) */
+  function copHdActsHtml(sec, cid, fillHtml) {
+    return '<div class="cop-hd-acts">' + copFoldBtnHtml(sec, cid) + fillHtml + '</div>';
+  }
   function copFoldBarHtml(sec, cid) {
     const def = copFoldDef(sec);
     return '<div class="panel cop-panel cop-folded" id="' + esc(def.panel) + '" data-cop-field="' + esc(sec) + '" data-cop-folded="1">' +
@@ -3374,9 +3441,8 @@
     }).join('');
     return '<div class="panel" id="copilotSPanel" data-cop-field="s">' +
       '<div class="panel-hd"><div><h3 class="panel-title">📝 S 추천 · 주관적 증상 초안</h3>' +
-        '<div class="panel-sub">AI 브리핑·문진에서 S칸으로 · 문단별 바로 입력</div></div>' +
-        '<div class="row">' + copFoldBtnHtml('s', cid) + badge(parts.length + '문단', 'blue') +
-          '<button type="button" class="btn sm key" data-act="ai-fill-all" data-scope="s" data-cid="' + cid + '" title="S 추천 모든 문단을 S칸에 한 번에">📥 전체 입력</button></div></div>' +
+        '<div class="panel-sub">AI 브리핑·문진에서 S칸으로 · 문단별 바로 입력</div>' + badge(parts.length + '문단', 'blue') + '</div>' +
+        copHdActsHtml('s', cid, '<button type="button" class="btn sm key" data-act="ai-fill-all" data-scope="s" data-cid="' + cid + '" title="S 추천 모든 문단을 S칸에 한 번에">📥 전체 입력</button>') + '</div>' +
       '<div class="panel-bd cop-para-list" id="copilotSList">' + (rows || '<div class="empty">요약할 문진·내원 사유가 아직 없어요</div>') + '</div></div>';
   }
   /* 2026-12-28 · [주차장] 통합 2단계 AI 원칙 (O·A·Tx·P 공통) — ① 초안 먼저 → ② 누적 저장값 기준 다음 단계 재설정 */
@@ -3431,20 +3497,20 @@
           '<span class="cop-cost">' + (ev.kept.length ? ('+ ' + won(ev.total)) : '구성 불가') + '</span>' +
           '<button type="button" class="btn sm quick-fill cop-tier-fill" data-act="copilot-tier-fill" data-tier="' + key + '" data-cid="' + cid + '" title="' + esc(label || t.label) + ' 검사 초안 전체를 SOAP O칸에 입력">📥 전체 입력</button>' +
         '</div>' +
-        (t.reason ? '<div class="sub cop-tier-why">' + esc(t.reason) + '</div>' : '') +
+        /* 2026-12-30 · [4] 티어 아래 긴 설명 문구 삭제 — 항목 줄만 표시 */
         (ev.kept.length ? ev.kept.map(itemRow).join('') : '<div class="empty">담당 수의사 기준 가능한 항목 없음</div>') +
       '</div>';
     };
     const refusedNow = !!(ch && ch.testRefusal);
     const refusePicked = ownTier === 'refuse';
     /* 2026-12-28 11:17 — 검사 거부를 최소 밑으로 이동 · 최소 항목 중 하나처럼 같은 카드 틀을 쓰되 색은 빨강 유지 */
+    /* 2026-12-30 · [4] 검사 거부 — 혈압 측정처럼 한 줄(빨간 칩 · 별도 헤더/줄바꿈 제거) · 기록 + 바로 입력만 */
     const refuseCard = '<div class="cop-tier cop-tier-refuse cop-tier-item' + (st.stage === 'refuse' ? ' on' : '') + (refusePicked ? ' owner-picked' : '') + '" data-tier="refuse" data-owner-pick="' + (refusePicked ? '1' : '0') + '">' +
-      '<div class="cop-tier-hd cop-para">' +
-        '<span class="cop-tier-label"><span class="cop-tier-badge red">검사 거부</span>' + (refusePicked ? ownBadge : '') + '</span>' +
-        '<span class="cop-cost">' + (refusedNow ? '기록됨' : '') + '</span>' +
-        '<button type="button" class="btn sm danger cop-refuse-btn" data-act="copilot-refuse" data-cid="' + cid + '" title="한 탭으로 차트에 자동 기록">검사 거부 기록</button>' +
+      '<div class="cop-para cop-para-3 cop-o-row cop-refuse-row">' +
+        '<span class="cop-para-v cop-item-name">검사 거부' + (refusedNow ? ' <span class="sub">· 기록됨</span>' : '') + (refusePicked ? ' ' + ownBadge : '') + '</span>' +
+        '<span class="cop-num">보호자 의사</span>' +
+        '<span class="row cop-refuse-acts"><button type="button" class="btn sm cop-refuse-btn" data-act="copilot-refuse" data-cid="' + cid + '" title="한 탭으로 차트에 자동 기록">검사 거부 기록</button>' + copQfBtn('o', cid, '- ' + COPILOT_REFUSE_TEXT, '검사 거부 문구를 SOAP O칸에 바로 입력') + '</span>' +
       '</div>' +
-      '<div class="cop-para cop-para-3 cop-o-row cop-refuse-row"><span class="cop-para-v cop-item-name">' + esc(COPILOT_REFUSE_TEXT) + '</span><span class="cop-num">보호자 의사</span>' + copQfBtn('o', cid, '- ' + COPILOT_REFUSE_TEXT, '검사 거부 문구를 SOAP O칸에 바로 입력') + '</div>' +
     '</div>';
     /* 2026-12-29 · [주차장][13] 수가표에 새로 추가한 검사 항목(custom_) — 이름·검색태그 키워드가 차트 문장에 걸리면 O 추천 후보로 자동 반영 */
     const customOHits = copilotCustomFeeHits(v, ch, 'o');
@@ -3460,7 +3526,7 @@
       }).join('') + '</div>' : '';
     return '<div class="panel" id="copilotOPanel" data-cop-field="o" data-cop-stage="' + st.stage + '" data-basis="S" data-owner-tier="' + esc(ownTier || '') + '">' +
       '<div class="panel-hd"><div><h3 class="panel-title">🧪 O · 검사 추천</h3><div class="cop-basis-line">' + copilotBasisBadgeHtml('o', basis) + ' ' + badge('담당 ' + vet, '') + (ownTier ? ' ' + ownBadge : '') + '</div></div>' +
-        '<div class="row">' + copFoldBtnHtml('o', cid) + '<button type="button" class="btn sm key" data-act="ai-fill-all" data-scope="o" data-cid="' + cid + '" title="O 추천 항목 전체(최소·검사 거부·표준·정밀)를 O칸에 한 번에">📥 전체 입력</button></div></div>' +
+        copHdActsHtml('o', cid, '<button type="button" class="btn sm key" data-act="ai-fill-all" data-scope="o" data-cid="' + cid + '" title="O 추천 항목 전체(최소·검사 거부·표준·정밀)를 O칸에 한 번에">📥 전체 입력</button>') + '</div>' +
       '<div class="panel-bd">' +
         '<div class="cop-tier-strip" id="copilotTierStrip" data-stage="' + st.stage + '">' + copilotTierChipsHtml(st.stage, 'data-tier-chip') + '</div>' +
         tierCard('min', '최소') + refuseCard + tierCard('std', '표준') + tierCard('max', '정밀') +
@@ -3500,8 +3566,8 @@
     const notDoneLine = notDone.length ? '[미시행 · 경과 후 필요 시 추가] ' + notDone.slice(0, 6).join(', ') + (notDone.length > 6 ? ' 외' : '') : '';
     const finalLine = '※ 영상·검사 소견은 재확인 후 최종 진단합니다.';
     return '<div class="panel" id="copilotAPanel" data-o8="' + o8 + '" data-cop-field="a" data-basis="S+O">' +
-      '<div class="panel-hd"><div><h3 class="panel-title">🧠 A · 감별진단 초안</h3><div class="cop-basis-line">' + copilotBasisBadgeHtml('a', copilotStageState(ch)) + '</div><div class="row">' + copFoldBtnHtml('a', cid) + '</div></div>' +
-        '<button type="button" class="btn sm key" data-act="ai-fill-all" data-scope="a" data-cid="' + cid + '" title="A 추천 초안 전체를 A칸에 한 번에">📥 전체 입력</button></div>' +
+      '<div class="panel-hd"><div><h3 class="panel-title">🧠 A · 감별진단 초안</h3><div class="cop-basis-line">' + copilotBasisBadgeHtml('a', copilotStageState(ch)) + '</div></div>' +
+        copHdActsHtml('a', cid, '<button type="button" class="btn sm key" data-act="ai-fill-all" data-scope="a" data-cid="' + cid + '" title="A 추천 초안 전체를 A칸에 한 번에">📥 전체 입력</button>') + '</div>' +
       '<div class="panel-bd">' +
         /* 2026-12-30 · A AI 추천 — '근거 · 실제 시행 O' 카드 옆 ⚡ 바로 입력 버튼 삭제(근거는 참고 표시만) */
         '<div class="cop-para cop-basis" id="copilotABasis"><div class="cop-para-txt"><b>근거 · 실제 시행 O</b><span class="cop-para-v">' + esc(done.length ? done.join(', ') : '아직 없음 — O 입력·[실제 시행 O] 체크 후 근거가 됩니다') + '</span></div></div>' +
@@ -3652,7 +3718,7 @@
     const draft = lines.map(function (l) { return '- ' + l.name; }).join('\n');
     return '<div class="panel" id="copilotTxPanel" data-cop-field="txrx" data-basis="S+O+A">' +
       '<div class="panel-hd"><div><h3 class="panel-title">💊 Tx · 처치 추천</h3><div class="cop-basis-line">' + copilotBasisBadgeHtml('tx', basis) + '</div></div>' +
-        '<div class="row">' + copFoldBtnHtml('tx', cid) + '<button type="button" class="btn sm key" data-act="ai-fill" data-field="txrx" data-cid="' + cid + '" data-text="' + esc(draft) + '" title="Tx 처치 초안 전체를 Tx칸에 한 번에">📥 전체 입력</button></div></div>' +
+        copHdActsHtml('tx', cid, '<button type="button" class="btn sm key" data-act="ai-fill" data-field="txrx" data-cid="' + cid + '" data-text="' + esc(draft) + '" title="Tx 처치 초안 전체를 Tx칸에 한 번에">📥 전체 입력</button>') + '</div>' +
       '<div class="panel-bd">' + ((rows + customTxRows) || '<div class="empty">처치 추천 초안이 없어요</div>') + '</div></div>';
   }
   function copilotReferKindOf(ch) {
@@ -3670,7 +3736,7 @@
       const mg = rule.confirmed || {};
       return '<div class="panel" id="copilotPPanel" data-mode="confirmed" data-cop-field="p" data-basis="S+O+A+Tx">' +
         '<div class="panel-hd"><div><h3 class="panel-title">📋 P · 확진 질환 관리</h3><div class="cop-basis-line">' + basisHtml + ' ' + badge('확진 관리 모드', 'green') + '</div></div>' +
-        '<div class="row">' + copFoldBtnHtml('p', cid) + '<button type="button" class="btn sm key" data-act="ai-fill-all" data-scope="p" data-cid="' + cid + '" title="P 추천 항목 전체를 P칸에 한 번에">📥 전체 입력</button></div></div>' +
+        copHdActsHtml('p', cid, '<button type="button" class="btn sm key" data-act="ai-fill-all" data-scope="p" data-cid="' + cid + '" title="P 추천 항목 전체를 P칸에 한 번에">📥 전체 입력</button>') + '</div>' +
         '<div class="panel-bd">' +
           '<div class="cop-block"><div class="cop-h">Dx(확진) 질환</div><div class="cop-sum-text">' + esc((cf.dx || '') + (cf.date ? ' · ' + cf.date + ' ' + (cf.at || '') + ' · ' + (cf.by || '') : '')) + '</div></div>' +
           '<div class="cop-p-card" data-p="confirmed">' +
@@ -3707,7 +3773,7 @@
         : '');
     return '<div class="panel" id="copilotPPanel" data-mode="differential" data-o8="' + o8 + '" data-cop-field="p" data-basis="S+O+A+Tx">' +
       '<div class="panel-hd"><div><h3 class="panel-title">📋 P · 리퍼 안내</h3><div class="cop-basis-line">' + basisHtml + '</div></div>' +
-        '<div class="row">' + copFoldBtnHtml('p', cid) + '<button type="button" class="btn sm key" data-act="ai-fill-all" data-scope="p" data-cid="' + cid + '" title="P 추천 항목 전체를 P칸에 한 번에">📥 전체 입력</button></div></div>' +
+        copHdActsHtml('p', cid, '<button type="button" class="btn sm key" data-act="ai-fill-all" data-scope="p" data-cid="' + cid + '" title="P 추천 항목 전체를 P칸에 한 번에">📥 전체 입력</button>') + '</div>' +
       '<div class="panel-bd cop-p2">' +
         '<div class="cop-para"><span class="cop-para-v"><b>보호자 설명</b> ' + esc(ownerMsg || '차분히 단계별로 안내드립니다.') + '</span>' + copQfBtn('p', cid, '- 보호자 설명: ' + (ownerMsg || '차분히 단계별로 안내드립니다.'), '보호자 설명을 SOAP P칸에 바로 입력') + '</div>' +
         '<div class="row cop-refer-btns" role="group" aria-label="리퍼 안내">' +
@@ -4257,11 +4323,12 @@
     { key: 'desk_active', label: '직원 응대 중' },
     { key: 'desk_done', label: '직원 확인 완료' }
   ];
+  /* 2026-12-30 · [8] 채팅응대 = 보호자 앱 통로만 — 새 문의 테스트도 보호자 앱 채널로만 들어온다 */
   const INQ_TEST_TEMPLATES = [
-    { channel: 'kakao', name: '박서연', phone: '010-2314-4821', text: '코코 밤에 호흡수가 38회 정도 나오는데 괜찮을까요?' },
-    { channel: 'naver', name: '이준호', phone: '010-5580-9032', text: '두부 진단 결과를 더 알고 싶어요. 내일 꼭 재진 와야 하나요?' },
-    { channel: 'kakao', name: '오지은', phone: '010-3392-4471', text: '고양이 귀에서 냄새가 나요. 진료 예약 언제 가능할까요?' },
-    { channel: 'naver', name: '한유진', phone: '010-6120-8843', text: '예방접종 가격과 주말 예약 가능 여부가 궁금해요.' }
+    { channel: 'app', name: '박서연', phone: '010-2314-4821', text: '코코 밤에 호흡수가 38회 정도 나오는데 괜찮을까요?' },
+    { channel: 'app', name: '이준호', phone: '010-5580-9032', text: '두부 진단 결과를 더 알고 싶어요. 내일 꼭 재진 와야 하나요?' },
+    { channel: 'app', name: '오지은', phone: '010-3392-4471', text: '고양이 귀에서 냄새가 나요. 진료 예약 언제 가능할까요?' },
+    { channel: 'app', name: '한유진', phone: '010-6120-8843', text: '예방접종 가격과 주말 예약 가능 여부가 궁금해요.' }
   ];
 
   /* ---------- AI 1차 자동응대 (시연용 규칙 엔진 · 외부 네트워크/API 호출 0건) ---------- */
@@ -5841,6 +5908,9 @@
   /* ============================================================
      모달 시트
   ============================================================ */
+  /* 2026-12-30 · [10] 모달 크기 등급 — 소형 확인 모달(sheet-mini 560px) · 일반 모달(기본 min(1040px,92vw)) · 표/복합 편집 모달(sheet-wide min(1280px,95vw)) */
+  const SHEET_MINI_TYPES = ['chartDelConfirm', 'qcReqConfirm', 'boothConfirm', 'rxHolidayWarn'];
+  const SHEET_WIDE_TYPES = ['vaccMgr', 'feeEdit', 'feeAdd', 'feeReg', 'feeRecalcAll', 'rec', 'bill', 'explain', 'history', 'receipt', 'consentReq', 'consentReqPreview', 'labCheck', 'labOrder', 'labResult', 'docTransfer', 'docInsurance', 'soapTpl', 'soapTplSave', 'vaccItems', 'vaccV2', 'vaccAdd', 'toneTest', 'goodsAdd', 'goodsOnly', 'pubPreview', 'admit', 'nimsInv', 'skmAddCol', 'skmExcludeCol', 'skmRestoreCol', 'ai', 'backup', 'appt', 'hsched', 'newOwner', 'ownerAdv', 'newPet', 'recallEdit', 'dxConfirm', 'copilotLetter', 'photoView', 'addLab', 'newInp', 'rooms', 'costpref', 'pubRevoke', 'appSendPreview'];
   function openSheet(type, extra) {
     ui.sheet = Object.assign({ type: type }, extra || {});
     renderSheet();
@@ -5917,7 +5987,8 @@
     else if (s.type === 'txrx') body = sheetTxRx(s);
     else if (s.type === 'rxHolidayWarn') body = sheetRxHolidayWarn(s);
     else if (s.type === 'toneTest') body = sheetToneTest(s);
-    root.innerHTML = '<div class="sheet-backdrop' + ((s.type === 'srec' || s.type === 'soapAll') ? ' soft' : '') + '" data-act="sheet-close"><div class="sheet' + (s.type === 'rec' ? ' sheet-rec' : '') + (s.type === 'bill' ? ' sheet-bill' : '') + (s.type === 'feeEdit' ? ' sheet-fee' : '') + ((s.type === 'billA4' || s.type === 'docTransfer' || s.type === 'docInsurance') ? ' sheet-a4' : '') + ((s.type === 'rec' || s.type === 'bill') ? ' sheet-ft-mode' : '') + (s.type === 'srec' ? ' sheet-srec' : '') + (s.type === 'soapAll' ? ' sheet-soapall' : '') + '" role="dialog" aria-modal="true">' + body + '</div></div>';
+    else if (s.type === 'appSendPreview') body = sheetAppSendPreview(s);
+    root.innerHTML = '<div class="sheet-backdrop' + ((s.type === 'srec' || s.type === 'soapAll') ? ' soft' : '') + '" data-act="sheet-close"><div class="sheet' + (s.type === 'rec' ? ' sheet-rec' : '') + (s.type === 'bill' ? ' sheet-bill' : '') + (s.type === 'feeEdit' ? ' sheet-fee' : '') + ((s.type === 'billA4' || s.type === 'docTransfer' || s.type === 'docInsurance') ? ' sheet-a4' : '') + ((s.type === 'rec' || s.type === 'bill' || s.type === 'appSendPreview') ? ' sheet-ft-mode' : '') + (s.type === 'srec' ? ' sheet-srec' : '') + (s.type === 'soapAll' ? ' sheet-soapall' : '') + (SHEET_MINI_TYPES.indexOf(s.type) !== -1 ? ' sheet-mini' : '') + (SHEET_WIDE_TYPES.indexOf(s.type) !== -1 ? ' sheet-wide' : '') + (s.type === 'pcostAdd' ? ' sheet-pcostadd' : '') + '" role="dialog" aria-modal="true">' + body + '</div></div>';
     if (s.type === 'feeEdit') { updateFeeEditPreview(); txrxWireFeeEdit(); }
     if (s.type === 'ai') {
       const ta = $('aiExportJson');
@@ -6993,6 +7064,13 @@
           calWeekHtml() +
           '<div class="emr-cal-grid" id="schedCalGrid" role="grid" aria-label="' + yy + '년 ' + mm + '월 일정 달력">' + gridHtml + '</div>' +
         '</div>' +
+        /* 2026-12-30 · [1] ① 일정 — 2×2(병원 스케줄 | 예약 / 재진 예정 | 팔로우업 예정)를 좌측 달력 바로 아래로 이동 */
+        '<div class="sched-grid2" id="schedGrid2">' +
+          hsPanel +
+          apptPanel +
+          recallPanel +
+          fuPanel +
+        '</div>' +
       '</div>' +
       '<div class="zone" id="schedDayDetail">' +
         '<div class="panel">' +
@@ -7004,12 +7082,7 @@
         mainPanel +
       '</div>' +
       '</div>' +
-      /* 2026-12-29 · [주차장][2] 달력 아래 2×2 — 1행 병원 스케줄 | 예약 · 2행 재진 예정 | 팔로우업 예정 (각 카드 접기/펼치기 · 기본 펼침) */
-      '<div class="sched-grid2" id="schedGrid2">' +
-        hsPanel +
-        apptPanel +
-        recallPanel +
-        fuPanel +
+      /* 2026-12-30 · [1] 2×2 는 좌측 .zone 안으로 이동 — 우측 다단(#schedDayDetail)은 그날 요약 + 시간순 | 담당·작성자별만 */
       '</div>' +
     '</div>';
   }
@@ -8028,9 +8101,22 @@
     pt.vaccLog[rec.key] = Object.assign({}, pt.vaccLog[rec.key] || {}, { last: date, next: nd.next, phase: phase });
     return rec;
   }
+  /* 2026-12-30 · [9] 접종 매트릭스 행별 10칸 페이징 — 칸 안에 작은 차수 라벨(21차 등) 표기 */
+  const VACC_MGR_PAGE_SIZE = 10;
+  function vaccMgrPageOf(key, maxDose) {
+    const md = Math.max(0, Number(maxDose) || 0);
+    const maxPage = Math.floor(md / VACC_MGR_PAGE_SIZE);
+    const defPage = md > 0 ? Math.floor((md - 1) / VACC_MGR_PAGE_SIZE) : 0;
+    const pm = (ui.vaccMgrPage && typeof ui.vaccMgrPage === 'object') ? ui.vaccMgrPage : (ui.vaccMgrPage = {});
+    let pg = (pm[key] == null) ? defPage : parseInt(pm[key], 10);
+    if (!isFinite(pg) || pg < 0) pg = defPage;
+    if (pg > maxPage) pg = maxPage;
+    return { page: pg, maxPage: maxPage, start: pg * VACC_MGR_PAGE_SIZE + 1 };
+  }
   function vaccMgrCellHtml(pt, item, dose) {
     const rec = vaccMgrDoseRecOf(pt, item, dose);
     return '<td class="vm-dose-cell' + (rec ? ' has' : '') + '" data-vm-cell="' + esc(item.key) + ':' + dose + '">' +
+      '<span class="vm-dose-lbl" aria-hidden="true">' + dose + '차</span>' +
       '<input class="inp sm vm-date-inp" data-vm-date="' + esc(item.key) + ':' + dose + '" type="date" value="' + esc(rec ? rec.date : '') + '" aria-label="' + esc(item.name) + ' ' + dose + '차 접종일">' +
       (rec ? '<button type="button" class="xbtn vm-dose-x" data-act="vacc-mgr-dose-del" data-key="' + esc(item.key) + '" data-dose="' + dose + '" aria-label="' + esc(item.name) + ' ' + dose + '차 삭제">×</button>' : '') +
     '</td>';
@@ -8039,8 +8125,9 @@
     const list = vaccMgrList(pt);
     const rows = list.map(function (d) {
       const st = vaccMgrState(pt, d);
+      const pgInfo = vaccMgrPageOf(d.key, st.maxDose);
       const cells = [];
-      for (let n = 1; n <= 6; n++) cells.push(vaccMgrCellHtml(pt, d, n));
+      for (let n = pgInfo.start; n < pgInfo.start + VACC_MGR_PAGE_SIZE; n++) cells.push(vaccMgrCellHtml(pt, d, n));
       const ndTxt = st.next ? ('<b>' + esc(String(st.next).slice(5).replace('-', '/')) + '</b>' + (st.booster ? ' <span class="badge violet">자동 보강</span>' : '')) : '<span class="sub">—</span>';
       return '<tr class="vm-row' + (d.fixed ? ' vm-fixed' : '') + ' vm-c-' + esc(d.color) + '" data-vm-row="' + esc(d.key) + '" data-vm-drag="' + esc(d.key) + '" draggable="true">' +
         '<td class="vm-name-td">' +
@@ -8051,6 +8138,11 @@
             '<button type="button" class="btn sm vm-up-btn" data-act="vacc-mgr-move" data-key="' + esc(d.key) + '" data-dir="-1" aria-label="위로">▲</button>' +
             '<button type="button" class="btn sm vm-down-btn" data-act="vacc-mgr-move" data-key="' + esc(d.key) + '" data-dir="1" aria-label="아래로">▼</button>' +
             (d.fixed ? '' : '<button type="button" class="btn sm danger vm-del-btn" data-act="vacc-mgr-item-del" data-key="' + esc(d.key) + '">삭제</button>') +
+            '<span class="vm-pg" data-vm-pg="' + esc(d.key) + '">' +
+              '<button type="button" class="btn sm vm-pg-btn" data-act="vacc-mgr-page" data-key="' + esc(d.key) + '" data-dir="-1"' + (pgInfo.page <= 0 ? ' disabled' : '') + ' aria-label="' + esc(d.name) + ' 이전 10차">‹</button>' +
+              '<span class="vm-pg-range">' + pgInfo.start + '~' + (pgInfo.start + VACC_MGR_PAGE_SIZE - 1) + '차</span>' +
+              '<button type="button" class="btn sm vm-pg-btn" data-act="vacc-mgr-page" data-key="' + esc(d.key) + '" data-dir="1"' + (pgInfo.page >= pgInfo.maxPage ? ' disabled' : '') + ' aria-label="' + esc(d.name) + ' 다음 10차">›</button>' +
+            '</span>' +
           '</div>' +
         '</td>' +
         '<td class="num vm-max-cell"><span class="badge ' + esc(d.color) + '">' + (st.maxDose ? esc(st.maxDose) + '차' : '—') + '</span></td>' +
@@ -8060,8 +8152,8 @@
       '</tr>';
     }).join('');
     return '<div class="tbl-wrap vm-wrap"><table class="tbl vm-tbl" id="vaccMgrTable"><thead><tr>' +
-      '<th class="vm-name-th">이름</th><th class="num">최종 차수</th><th>마지막 접종일</th><th>1차</th><th>2차</th><th>3차</th><th>4차</th><th>5차</th><th>6차</th><th>다음 예정일</th>' +
-    '</tr></thead><tbody id="vaccMgrTbody">' + (rows || '<tr><td colspan="10" class="empty">항목이 없어요</td></tr>') + '</tbody></table></div>';
+      '<th class="vm-name-th">이름</th><th class="num">최종 차수</th><th>마지막 접종일</th><th class="vm-dose-head" colspan="10">차수 기록 (행별 ‹ › 로 10칸씩 이동)</th><th>다음 예정일</th>' +
+    '</tr></thead><tbody id="vaccMgrTbody">' + (rows || '<tr><td colspan="14" class="empty">항목이 없어요</td></tr>') + '</tbody></table></div>';
   }
   function vaccMgrFormHtml(pt, sp, form) {
     const fUnit = VACC2_UNITS.indexOf(form.unit) !== -1 ? form.unit : '일';
@@ -9130,10 +9222,51 @@
     if (!ui.costRxQ || typeof ui.costRxQ !== 'object') ui.costRxQ = {};
     return String(ui.costRxQ[rid] || '');
   }
+  /* 2026-12-30 · [20] 내복약·주사 + 추가(수가표/마스터 어느 경로든) 시 인라인 Rx 검색창이 뜨도록 —
+     it.txRowId 가 없거나 부모 행이 없으면 autoType(oral/inj)을 판별해 v.txRows 부모 행을 자동 생성·연결한다 */
+  function costRxAutoTypeOf(v, it) {
+    if (!it) return '';
+    if (it.autoType === 'oral' || it.autoType === 'inj') return it.autoType;
+    const fid = String(it.feeId || (it.feeCustomItem && it.feeCustomItem.id) || '');
+    const def = (fid && feeItemById(fid)) || it.feeCustomItem || null;
+    const nm = String(it.name || '') + ' ' + String((def && def.name) || '');
+    if (/외용/.test(nm)) return '';
+    if (def) {
+      if (def.autoType === 'oral' || def.autoType === 'inj') return def.autoType;
+      if (def.rxKind === 'inj' || def.injUnit) return 'inj';
+      if (def.rxKind === 'po') return 'oral';
+    }
+    if (/내복약/.test(nm)) return 'oral';
+    if (/주사/.test(nm) && !/주사비|주사마취|주사형/.test(nm)) return 'inj';
+    return '';
+  }
+  function costRxEnsureRow(v, it, autoType) {
+    if (!v || !it) return null;
+    const rows = txRowsOf(v);
+    if (it.txRowId) {
+      const ex = rows.find(function (x) { return x && x.id === it.txRowId; });
+      if (ex && (ex.autoType === 'oral' || ex.autoType === 'inj')) return ex;
+    }
+    const isOral = autoType !== 'inj';
+    const fid = String(it.feeId || '');
+    const def = fid ? feeItemById(fid) : null;
+    const nm = isOral ? '내복약' : '주사';
+    const defF = isOral ? TXRX_ORAL_DEF_FREQ : 1, defD = isOral ? TXRX_ORAL_DEF_DAYS : 1;
+    const row = { id: uid('tr'), rxGroupId: uid('rg'), masterId: fid, code: '', name: nm, cat: '9', kind: 'Tx', species: '공통', autoType: isOral ? 'oral' : 'inj', dose: '', doseX: 1, qty: 1, unit: isOral ? '포' : '회', freq: defF, days: defD, total: defF * defD, totalDoses: defF * defD, route: isOral ? 'PO' : 'SC/IV', tax: '면세', price: 0, priceOv: false, adj: 0, comps: [], rxForm: 'powder', nameOv: false, baseName: nm, basePrice: 0, qtyOv: false };
+    if (def && def.baseFee != null && def.baseFee !== '' && isFinite(Number(def.baseFee))) row.baseFee = Math.max(0, Number(def.baseFee));
+    rows.push(row);
+    it.txRowId = row.id;
+    return row;
+  }
   function costRxRowFor(v, it) {
-    if (!it || !it.txRowId) return null;
-    const r = txRowsOf(v).find(function (x) { return x && x.id === it.txRowId; });
-    return (r && (r.autoType === 'oral' || r.autoType === 'inj')) ? r : null;
+    if (!it || !v) return null;
+    if (it.txRowId) {
+      const r0 = txRowsOf(v).find(function (x) { return x && x.id === it.txRowId; });
+      if (r0 && (r0.autoType === 'oral' || r0.autoType === 'inj')) return r0;
+    }
+    const auto = costRxAutoTypeOf(v, it);
+    if (!auto) return null;
+    return costRxEnsureRow(v, it, auto);
   }
   function costRxListHtml(v, row, it, q) {
     const kind = row.autoType === 'oral' ? '내복약' : '주사제';
@@ -9151,10 +9284,10 @@
   }
   /* 2026-12-30 02:32~02:33 · 인라인 Rx '빠른 입력' 프리셋 — FEE_SEED_DATA '약' 항목 중 실제 존재·활성인 것만 사용
      · 프리셋 이름 + 포함할 Rx 항목(들)을 [+ 편집]에서 직접 만들어 추가/삭제 · store.rxQuickPresets 에 저장(새로고침 유지) */
+  /* 2026-12-30 · [21] 빠른 입력 기본 프리셋도 레거시 3종 제거 → 내복약 · 내복약 (조제비 0원) · 외용제 */
   const RX_QUICK_PRESETS_DEFAULT = [
-    { id: 'rxq_oral4', name: '내복약 4개 이하', items: ['rx_oral_basic'] },
-    { id: 'rxq_oral58', name: '내복약 5~8개', items: ['rx_oral_5to8'] },
-    { id: 'rxq_oral9', name: '내복약 9개 이상', items: ['rx_oral_9plus'] },
+    { id: 'rxq_oral', name: '내복약', items: ['rx_oral_basic'] },
+    { id: 'rxq_oral_free', name: '내복약 (조제비 0원)', items: ['rx_oral_free'] },
     { id: 'rxq_ext', name: '외용제', items: ['rx_ext_basic'] }
   ];
   function rxQuickPresetList() {
@@ -9419,6 +9552,8 @@
      (6) ⚙️ 우리 병원 기본 규칙(localStorage gunsan.emr.txrxRule.v1) · 수가표 간단 추가·수정 폼
      ============================================================ */
   const TXRX_RULE_KEY = PREFIX + 'txrxRule.v1';
+  /* 2026-12-30 · [17] 원복(사용자 지시 "그 배율 적용하는거 올리기 전꺼로") — 올리기 전 기본 배수표를 그대로 유지한다
+     (내복약 100/200/1,000원 구간 · oralMult·injMult [3.5, 3.2, 3.0, 2.8] · v1 · 마이그레이션 없음) */
   const TXRX_ORAL_TIER_MAX = [100, 200, 1000, Infinity];
   const TXRX_INJ_TIER_MAX = [1000, 5000, 20000, Infinity];
   const TXRX_RULE_DEFAULT = {
@@ -9471,6 +9606,14 @@
     return Math.round(n / s) * s;
   }
   function txrxRoundRule(val) { return txrxRoundTo(val, txrxRule().roundUnit); }
+  /* 2026-12-30 · [19] mL·T 수량 올림(ceil) — 최소 1단위 (예: 0.04 → 0.1 · 0.12 → 0.2) · [18] 1mL = 100 IU 고정 환산 */
+  function txrxCeilStep(val, step) {
+    const n = Number(val); const s = Number(step) > 0 ? Number(step) : 0.1;
+    if (!isFinite(n) || n <= 0) return s;
+    const k = Math.ceil((n - 1e-9) / s);
+    return Math.round((Math.max(1, k) * s) * 1000) / 1000;
+  }
+  function txrxIuToMl(iu) { return Number(iu) > 0 ? (Number(iu) / 100) : 0; }
 
   /* ---------- (1) rxGroupId 묶음 · 오버라이드 기본값 ---------- */
   function txrxRxGroupIdOf(row) { return row ? (row.rxGroupId || row.id || '') : ''; }
@@ -9813,7 +9956,7 @@
   /* ---------- (6) 수가표 추가·수정 간단 폼 상태 ---------- */
   const TXRX_LEGACY_TYPES = ['tier_list', 'tier_step', 'time_formula', 'range', 'per_tablet_pending', 'pending', 'refer'];
   function txrxFeeFormInit(it) {
-    const st = { kind: 'tx', txForm: 'normal', formulaOn: false, rxKind: 'po', injUnit: 'ml', multManual: false, ctrlOn: false, ctrlFeeManual: false, legacy: '', catAuto: true, feeType: '', rxTag: '', rxUnit: '' };
+    const st = { kind: 'tx', txForm: 'normal', formulaOn: false, rxKind: 'po', injUnit: 'ml', multManual: false, ctrlOn: false, ctrlFeeManual: false, legacy: '', catAuto: true, feeType: '', rxTag: '', rxUnit: '', usageOn: false };
     if (!it) return st;
     st.feeType = feeTypeOf(it); st.rxTag = feeRxTagOf(it); st.rxUnit = '';
     st.catAuto = false;
@@ -9821,10 +9964,13 @@
     if (it.rxMode) {
       st.kind = 'rx';
       st.rxKind = (it.rxKind === 'inj') ? 'inj' : 'po';
-      st.injUnit = it.injUnit === 'amp' ? 'amp' : 'ml';
+      /* 2026-12-30 · [18] 주사제 청구 단위 mL · IU · 개 3종 */
+      st.injUnit = (it.injUnit === 'amp' || it.injUnit === 'iu') ? it.injUnit : 'ml';
       st.multManual = it.multOverride != null && it.multOverride !== '';
       st.ctrlOn = !!it.isControlled;
       st.ctrlFeeManual = (it.controlledFee != null && it.controlledFee !== '');
+      /* 2026-12-30 · [16] 저장된 용법이 있으면 용법 토글 ON */
+      st.usageOn = !!(it.usageNote && String(it.usageNote).trim());
       return st;
     }
     if (it.autoType === 'oral') { st.kind = 'tx'; st.txForm = 'po'; return st; }
@@ -9853,19 +9999,25 @@
     if (!s.feeDraft) s.feeDraft = {};
     if (st.catAuto) s.feeDraft.feeEdCategory = tpl.category;
     s.feeDraft.feeEdUnit = tpl.unit;
-    if (tpl.pricingType === 'weight_formula') {
+    if (st.kind === 'rx') {
+      /* 2026-12-30 · [16] Rx 템플릿 — 분류 없이 바로 Rx · 단위 원가/배수·T수 올림 입력란 그대로 */
+      s.feeDraft.feeEdTRound = s.feeDraft.feeEdTRound || '0.1';
+      delete s.feeDraft.feeEdRxMult;
+    } else if (st.txForm === 'po') {
+      s.feeDraft.feeEdBase = String(txrxRule().dispenseFee);
+    } else if (st.txForm === 'inj') {
+      s.feeDraft.feeEdBase = String(txrxRule().injBase);
+    } else if (tpl.pricingType === 'weight_formula') {
       if (s.feeDraft.feeEdBaseW == null || s.feeDraft.feeEdBaseW === '') s.feeDraft.feeEdBaseW = String(tpl.baseWeightKg);
       if (s.feeDraft.feeEdStepKg == null || s.feeDraft.feeEdStepKg === '') s.feeDraft.feeEdStepKg = String(tpl.stepKg);
       if (s.feeDraft.feeEdPerStep == null || s.feeDraft.feeEdPerStep === '') s.feeDraft.feeEdPerStep = String(tpl.perStepPrice);
     }
-    if (type === '내복약') { s.feeDraft.feeEdTRound = s.feeDraft.feeEdTRound || '0.1'; }
-    if (type === '주사') { s.feeDraft.feeEdMlRound = s.feeDraft.feeEdMlRound || '0.1'; }
     if (typeof renderSheet === 'function') renderSheet();
   }
   function txrxFeeSnapDom() {
     const s = ui.sheet; if (!s || s.type !== 'feeEdit') return;
     const d = s.feeDraft || (s.feeDraft = {});
-    ['feeEdName', 'feeEdCategory', 'feeEdSpecies', 'feeEdUnit', 'feeEdTags', 'feeEdNote', 'feeEdBase', 'feeEdBaseW', 'feeEdStepKg', 'feeEdPerStep', 'feeEdMax', 'feeEdRxCost', 'feeEdRxMult', 'feeEdTRound', 'feeEdPillDisc', 'feeEdMlRound', 'feeEdCtrlFee'].forEach(function (id) {
+    ['feeEdName', 'feeEdCategory', 'feeEdSpecies', 'feeEdUnit', 'feeEdTags', 'feeEdNote', 'feeEdUsage', 'feeEdBase', 'feeEdBaseW', 'feeEdStepKg', 'feeEdPerStep', 'feeEdMax', 'feeEdRxCost', 'feeEdRxMult', 'feeEdTRound', 'feeEdPillDisc', 'feeEdMlRound', 'feeEdCtrlFee'].forEach(function (id) {
       const el = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById(id) : null;
       if (el) d[id] = el.value;
     });
@@ -9887,7 +10039,8 @@
       if (st.txForm === 'po') s.feeDraft.feeEdBase = String(r.dispenseFee);
       else if (st.txForm === 'inj') s.feeDraft.feeEdBase = String(r.injBase);
     } else if (field === 'rxKind') { st.rxKind = val === 'inj' ? 'inj' : 'po'; st.multManual = false; delete s.feeDraft.feeEdRxMult; }
-    else if (field === 'injUnit') st.injUnit = val === 'amp' ? 'amp' : 'ml';
+    else if (field === 'injUnit') st.injUnit = val === 'amp' ? 'amp' : (val === 'iu' ? 'iu' : 'ml');
+    else if (field === 'usageOn') st.usageOn = !!val;
     else if (field === 'formulaOn') st.formulaOn = !!val;
     else if (field === 'ctrlOn') { st.ctrlOn = !!val; if (!st.ctrlOn) { st.ctrlFeeManual = false; delete s.feeDraft.feeEdCtrlFee; } }
     else if (field === 'multManual') { st.multManual = !!val; if (!val) delete s.feeDraft.feeEdRxMult; }
@@ -9917,7 +10070,7 @@
       rxUnit: st.kind === 'rx' ? (st.rxUnit || (autoTypeOut === '주사' ? 'inj_ml' : 'tab')) : '',
       category: val('feeEdCategory') || FEE_CATS[0],
       species: ((el('feeEdSpecies') || {}).value || 'both'),
-      unit: val('feeEdUnit') || (st.kind === 'rx' ? (st.rxKind === 'inj' ? (st.injUnit === 'amp' ? '개' : 'mL') : 'T') : '1회'),
+      unit: val('feeEdUnit') || (st.kind === 'rx' ? (st.rxKind === 'inj' ? (st.injUnit === 'amp' ? '개' : (st.injUnit === 'iu' ? 'IU' : 'mL')) : 'T') : '1회'),
       searchTags: String(val('feeEdTags') || '').split(/[,，]/).map(function (x) { return x.trim(); }).filter(Boolean),
       note: val('feeEdNote'), active: !!((el('feeEdActive') || {}).checked)
     };
@@ -9933,13 +10086,16 @@
         pricingType: 'fixed', basePrice: txrxRoundTo(cost * mult, r.roundUnit),
         rxMode: true, rxKind: st.rxKind, unitCost: cost, multOverride: st.multManual && manual != null ? manual : null,
         baseWeightKg: null, stepKg: null, perStepPrice: 0, maxPrice: null,
+        usageNote: st.usageOn ? val('feeEdUsage') : '',
         isControlled: !!st.ctrlOn,
         controlledFee: st.ctrlOn ? (st.ctrlFeeManual && numOrNull('feeEdCtrlFee') != null ? numOrNull('feeEdCtrlFee') : null) : null
       });
       delete p.tiers; delete p.maxIngredients; delete p.perHourPrice; delete p.maxPricePerDay; delete p.unitPricePerT;
       if (st.rxKind === 'inj') {
-        p.injUnit = st.injUnit === 'amp' ? 'amp' : 'ml';
-        p.mlRound = p.injUnit === 'ml' ? (numOrNull('feeEdMlRound') || 0.1) : null;
+        /* 2026-12-30 · [18] 주사제 청구 단위 mL · IU · 개 (IU = 1mL 100 IU 고정 환산) · [19] 반올림 단위는 올림(ceil) 기준 */
+        p.injUnit = st.injUnit === 'amp' ? 'amp' : (st.injUnit === 'iu' ? 'iu' : 'ml');
+        p.mlRound = p.injUnit === 'amp' ? null : (numOrNull('feeEdMlRound') || 0.1);
+        p.iuRate = p.injUnit === 'iu' ? 100 : null;
         p.tRound = null; p.pillDiscount = null;
       } else {
         p.tRound = numOrNull('feeEdTRound') || 0.1;
@@ -9992,6 +10148,7 @@
     on('[data-fee-injunit]', function (b) { txrxFeeToggle('injUnit', b.getAttribute('data-fee-injunit')); });
     const swF = document.getElementById('feeEdFormulaSwitch'); if (swF) swF.addEventListener('click', function () { const st = (ui.sheet && ui.sheet.feeForm) || {}; txrxFeeToggle('formulaOn', !st.formulaOn); });
     const swC = document.getElementById('feeEdCtrlSwitch'); if (swC) swC.addEventListener('click', function () { const st = (ui.sheet && ui.sheet.feeForm) || {}; txrxFeeToggle('ctrlOn', !st.ctrlOn); });
+    const swU = document.getElementById('feeEdUsageSwitch'); if (swU) swU.addEventListener('click', function () { const st = (ui.sheet && ui.sheet.feeForm) || {}; txrxFeeToggle('usageOn', !st.usageOn); });
     const mInp = document.getElementById('feeEdRxMult'); if (mInp) mInp.addEventListener('input', function () { const s = ui.sheet; if (!s || !s.feeForm) return; s.feeForm.multManual = true; const rb = document.getElementById('feeEdRxMultReset'); if (rb) rb.classList.remove('hidden'); updateFeeEditPreview(); });
     const mRst = document.getElementById('feeEdRxMultReset'); if (mRst) mRst.addEventListener('click', function () { txrxFeeToggle('multManual', false); });
     const cInp = document.getElementById('feeEdCtrlFee'); if (cInp) cInp.addEventListener('input', function () { const s = ui.sheet; if (!s || !s.feeForm) return; s.feeForm.ctrlFeeManual = true; const rb = document.getElementById('feeEdCtrlReset'); if (rb) rb.classList.remove('hidden'); updateFeeEditPreview(); });
@@ -10860,6 +11017,66 @@
   }
   /* 1차 수납(선결제) 누적액 — 진료 건(v.prepaidAmount)에 저장 */
   function billPrepaidOf(v) { return Math.max(0, Number((v && v.prepaidAmount) || 0)); }
+  /* ============================================================
+     2026-12-30 · [22] 공용 결제 요청 큐 — localStorage['gunsan.emr.payQueue']
+     · 🩺 차트 [1차 수납 요청 / 최종 정산 요청] → upsert (같은 visitId+kind 는 갱신 · 중복 방지)
+     · kind:'final' 의 amount 는 이번에 실제로 받을 정산 금액(차액 = payable − prepaid)
+     · 실제 [1차/최종 수납 처리] 완료 시 status:'paid' · paidAt(ms) · paidBy 로 즉시 동기화 (접수/결제실·부스 중복 결제/누락 차단)
+  ============================================================ */
+  function payQueueLoad() {
+    try { const raw = localStorage.getItem('gunsan.emr.payQueue'); const a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function payQueueSave(list) {
+    try { localStorage.setItem('gunsan.emr.payQueue', JSON.stringify(Array.isArray(list) ? list : [])); } catch (e) {}
+  }
+  function payQueueSummaryItems(v) {
+    const out = [];
+    ((v && v.charts) || []).forEach(function (c) {
+      ((c && c.items) || []).forEach(function (it) {
+        if (!it) return;
+        const nm = feeStripTag(billItemPublicName(it)).replace(/\s*\(.*\)\s*$/, '').trim() || String(it.name || '항목');
+        out.push({ name: nm, amount: billItemNet(it) });
+      });
+    });
+    return out;
+  }
+  function payQueueUpsert(v, kind) {
+    if (!v) return null;
+    const k = (kind === 'final') ? 'final' : 'first';
+    const pt = getPet(v.petId) || {};
+    const ow = getOwner(pt.ownerId) || {};
+    const amount = Math.max(0, billPayableOf(v) - billPrepaidOf(v));
+    const list = payQueueLoad();
+    let rec = list.find(function (x) { return x && x.visitId === v.id && (x.kind === k || (k === 'first' && x.kind === 'pre')); });
+    const at = Date.now();
+    const who = (ui.actor && ui.actor.name) || '';
+    if (rec) {
+      rec.visitId = v.id; rec.petName = pt.name || ''; rec.guardianName = ow.name || '';
+      rec.kind = k; rec.amount = amount; rec.summaryItems = payQueueSummaryItems(v);
+      rec.status = 'requested'; rec.requestedAt = at; rec.requestedBy = who;
+      delete rec.paidAt; delete rec.paidBy; delete rec.paidVia;
+    } else {
+      rec = { id: 'pq_' + v.id + '_' + k, visitId: v.id, petName: pt.name || '', guardianName: ow.name || '', kind: k, amount: amount, summaryItems: payQueueSummaryItems(v), status: 'requested', requestedAt: at, requestedBy: who };
+      list.push(rec);
+    }
+    payQueueSave(list);
+    return rec;
+  }
+  function payQueueMarkPaid(v, kind) {
+    if (!v) return 0;
+    const k = (kind === 'final') ? 'final' : 'first';
+    const list = payQueueLoad();
+    const at = Date.now(); const who = (ui.actor && ui.actor.name) || '';
+    let n = 0;
+    list.forEach(function (x) {
+      if (!x || x.visitId !== v.id) return;
+      if (k === 'first' && x.kind !== 'first' && x.kind !== 'pre') return;   /* 최종 수납 완료는 이 방문의 1차·최종 요청 모두 paid */
+      x.status = 'paid'; x.paidAt = at; x.paidBy = who;
+      n++;
+    });
+    if (n) payQueueSave(list);
+    return n;
+  }
   function billStageOf(v) { const b = ensureBilling(v); return b.stage === 'pre' ? 'pre' : 'final'; }
   function billDiffOf(v) { const payable = billPayableOf(v); const pre = billPrepaidOf(v); const diff = payable - pre; return { payable: payable, prepaid: pre, diff: diff, addDue: Math.max(0, diff), refund: Math.max(0, -diff) }; }
   /* ============================================================
@@ -10882,7 +11099,7 @@
         '<span class="row bill-goods-btns">' +
           '<button type="button" class="btn sm" id="billGoodsAddBtn" data-act="bill-goods-add-open" data-cid="' + esc(cidAdd) + '">+ 용품 추가</button>' +
           '<button type="button" class="btn sm" id="billGoodsOnlyBtn" data-act="bill-goods-only-open">용품만(접수X)</button>' +
-          '<button type="button" class="btn sm key pc-add-btn" data-act="pcost-add-open" data-cid="' + esc(cidAdd) + '">+ 추가</button>' +
+          '<button type="button" class="btn sm key pc-add-btn" data-act="pcost-add-open" data-cid="' + esc(cidAdd) + '" data-src="b">+ 추가</button>' +
         '</span></div>' +
       '<div class="tbl-wrap"><table class="tbl pc-tbl cost-tbl"><thead><tr><th class="cost-name-th">[×] 항목</th><th class="num">수량</th><th class="num">단가</th><th class="num">총금액</th><th class="num">청구금액</th><th class="cost-save-th">저장</th></tr></thead><tbody>' + body + '</tbody>' +
         '<tfoot><tr><td colspan="3" class="num pc-total-lbl">합계</td><td class="num pc-total-amt" data-bcost-gross-total="1">' + fmt(grossSum) + '</td><td class="num pc-total-amt pc-total-bill" data-bcost-total="1">' + fmt(billSum) + '</td><td></td></tr></tfoot></table></div>' +
@@ -11030,7 +11247,9 @@
     try {
       if (!v) return;
       const ex = $('billExplain'); if (!ex) return;
-      const body = $('billExplainBody'); if (body) { body.setAttribute('data-mode', 'payroom'); body.innerHTML = payroomExplainBodyHtml(v); }
+      /* 2026-12-30 · [14] 비용 목록 제거 · 문구 textarea — 자동 문구일 때만 실시간 갱신 (수정본·입력 중에는 건드리지 않음) */
+      const taE = $('billExplainEdit');
+      if (taE && document.activeElement !== taE && !((v.billGuideText || '').trim())) taE.value = payroomExplainAutoText(v);
     } catch (e) {}
   }
 
@@ -11190,14 +11409,36 @@
       line('체크한 항목', labels.length ? labels.join(' · ') : '아직 체크한 항목이 없어요') +
       (cl.memo ? line('직접 메모', cl.memo) : '');
   }
+  /* 2026-12-30 · [13] ⑥ 수납 › 결제실 안내 — 검사 결과 문의 → 원내 메신저 버튼·안내 줄 제거 (해당 기능은 🐾 접수/결제실에서만)
+     · [14] 위 비용 차트와 중복되는 비용 상세 목록 제거 + 수의사·직원이 안내 문구를 직접 수정·저장(방문별) + 자동 문구 복원 */
+  function payroomExplainAutoText(v) {
+    const cl = ensureClosing(v);
+    const labels = CLOSING_CHECKS.filter(function (x) { return cl.checks[x.key]; }).map(function (x) { return x.label; });
+    const lines = [];
+    lines.push(labels.length ? ('· 마무리 안내: ' + labels.join(' · ')) : '· 마무리 안내: 아직 체크한 항목이 없어요');
+    if (cl.memo) lines.push('· 직접 메모: ' + cl.memo);
+    const cs = (v && Array.isArray(v.charts)) ? v.charts : [];
+    let rc = '';
+    cs.forEach(function (c) { if (c && String(c.recall || '').trim() > rc) rc = String(c.recall).trim(); });
+    if (rc) lines.push('· 다음 재진일: ' + rc);
+    return lines.join('\n');
+  }
+  function payroomExplainText(v) {
+    return (v && typeof v.billGuideText === 'string' && v.billGuideText.trim()) ? v.billGuideText : payroomExplainAutoText(v);
+  }
   function explainPanelHtml(v) {
+    const edited = !!(v && typeof v.billGuideText === 'string' && v.billGuideText.trim());
     return '<div class="xmode-preview payroom-explain" id="billExplain" data-mode="payroom" role="note" aria-label="결제실 안내 미리보기">' +
-      '<div class="xmode-hd"><div class="cardtitle">💳 결제실 안내 미리보기</div><span class="xmode-ai">항목·비용 · 마무리 체크리스트</span></div>' +
-      '<div class="cardsub">검사 결과 안내는 뺐습니다 — <b>오늘 진행한 항목·비용</b>과 <b>마무리 설명 체크리스트에서 체크한 항목</b>만 간결하게 보여요. 검사 결과 질문은 아래 버튼으로 원내 메신저에 알려요.</div>' +
-      '<div class="xmode-body" id="billExplainBody" data-mode="payroom">' + payroomExplainBodyHtml(v) + '</div>' +
-      '<div class="row payroom-lab-inq-row"><button type="button" class="btn sm key payroom-lab-inq" data-act="lab-inquiry-msg" data-visit="' + esc(v.id) + '">🔬 검사 결과 문의 → 원내 메신저 알림</button>' +
-        '<button type="button" class="btn sm payroom-staff-call" data-act="bill-staff-call" data-visit="' + esc(v.id) + '">🙋 결제실 직원 호출</button></div>' +
-      '<div class="xmode-safety" id="billExplainSafety">' + esc('※ 결제실에서는 검사 결과를 해석·설명하지 않습니다 — 문의하면 원내 메신저로 알림만 올려 담당 수의사가 안내합니다.') + '</div>' +
+      '<div class="xmode-hd"><div class="cardtitle">💳 결제실 안내 미리보기</div><span class="xmode-ai">마무리 안내 문구 · 직접 수정' + (edited ? ' · 수정본 저장됨' : '') + '</span></div>' +
+      '<div class="cardsub">위 비용 차트와 겹치는 <b>비용 상세 목록은 뺐습니다</b> — 결제실에서 보호자께 안내할 <b>문구</b>를 직접 고쳐 저장할 수 있어요.</div>' +
+      '<div class="xmode-body" id="billExplainBody" data-mode="payroom">' +
+        '<textarea class="ta payroom-guide-ta" id="billExplainEdit" data-billguide="1" rows="5" placeholder="결제실 안내 문구를 입력하세요">' + esc(payroomExplainText(v)) + '</textarea>' +
+        '<div class="row payroom-guide-acts">' +
+          '<button type="button" class="btn sm key" data-act="billguide-save" data-visit="' + esc(v.id) + '">💾 문구 저장</button>' +
+          '<button type="button" class="btn sm" data-act="billguide-reset" data-visit="' + esc(v.id) + '">↺ 자동 문구 복원</button>' +
+          '<button type="button" class="btn sm payroom-staff-call" data-act="bill-staff-call" data-visit="' + esc(v.id) + '">🙋 결제실 직원 호출</button>' +
+        '</div>' +
+      '</div>' +
     '</div>';
   }
   /* ============================================================
@@ -11760,12 +12001,56 @@
         '<div class="sec-label">검사 결과 (' + data.labs.length + ')</div><div class="stack" id="appSendLabs">' + labList + '</div>' +
         '<div class="sec-label">주의사항 (' + data.precautions.length + ')</div><div class="stack" id="appSendPrec">' + precList + '</div>' +
         nextFuHtml +
-        '<button type="button" class="btn key block" data-act="app-send" data-id="' + esc(v.id) + '">📱 보호자 앱에 검사결과·주의사항 보내기</button>' +
+        /* 2026-12-30 · [12] 미리보기·수정 팝업 열기 — 저장된 수정본이 있으면 그 내용 그대로 전송 */
+        '<div class="row appsend-acts">' +
+          '<button type="button" class="btn sm" data-act="appsend-preview-open" data-id="' + esc(v.id) + '">👁 전송 내용 미리보기 · 수정' + (v.appSendDraft ? ' (수정본 저장됨)' : '') + '</button>' +
+          '<button type="button" class="btn key grow" data-act="app-send" data-id="' + esc(v.id) + '">📱 보호자 앱에 검사결과·주의사항 보내기</button>' +
+        '</div>' +
         (sent
           ? '<div class="sub" id="appSendStatus" style="font-weight:700">전송 완료 · ' + esc(sent.by || '') + ' ' + esc(sent.date || '') + ' ' + esc(sent.at || '') + ' · 검사 ' + esc(sent.labCount) + '건 · 주의사항 ' + esc(sent.precautionCount) + '건</div>'
           : '<div class="sub" id="appSendStatus">아직 전송 전</div>') +
       '</div>' +
     '</div>';
+  }
+  /* 2026-12-30 · [12] 보호자 앱 전송 유효 내용 — 수정본(v.appSendDraft)이 있으면 그것, 없으면 자동 문구(appSendData) */
+  function appSendEffective(v) {
+    const auto = appSendData(v);
+    const d = v && v.appSendDraft;
+    if (d && typeof d === 'object') {
+      return {
+        visitId: auto.visitId, petId: auto.petId, petName: auto.petName, ownerName: auto.ownerName, phone: auto.phone,
+        labs: Array.isArray(d.labs) ? d.labs : auto.labs,
+        precautions: Array.isArray(d.precautions) ? d.precautions : auto.precautions,
+        nextFollowup: d.nextFollowup !== undefined ? d.nextFollowup : auto.nextFollowup, edited: true
+      };
+    }
+    return auto;
+  }
+  function sheetAppSendPreview(s) {
+    const v = curVisit(); if (!v) return sheetHd('📱 보호자 앱 전송 미리보기') + '<div class="empty">환자 없음</div>';
+    const d = appSendEffective(v);
+    const draft = !!v.appSendDraft;
+    const labs = d.labs.length ? d.labs.map(function (l, i) {
+      return '<div class="appsend-edit-row" data-as-lab="' + i + '"><b>' + esc(l.title || '검사') + '</b> ' + badge(l.flag || '정상', l.flag === '이상' ? 'red' : 'green') +
+        '<textarea class="ta appsend-edit-ta" data-as-lab-result="' + i + '" rows="2" placeholder="검사 결과 문구">' + esc(l.result || '') + '</textarea></div>';
+    }).join('') : '<div class="empty">완료된 검사 결과가 없어요</div>';
+    const precs = d.precautions.length ? d.precautions.map(function (p, i) {
+      return '<div class="appsend-edit-row" data-as-prec="' + i + '"><input class="inp" data-as-prec-label="' + i + '" value="' + esc(p.label || '') + '" aria-label="주의사항 제목">' +
+        '<textarea class="ta appsend-edit-ta" data-as-prec-text="' + i + '" rows="2" placeholder="주의사항 문구">' + esc(p.text || '') + '</textarea></div>';
+    }).join('') : '<div class="empty">주의사항이 없어요</div>';
+    return '<div class="sheet-hd"><div><div class="sheet-title">📱 보호자 앱 전송 미리보기 · 수정</div><div class="sheet-sub">' + esc(d.petName || '') + ' · ' + esc(d.ownerName || '') + ' 보호자 — 내용을 직접 고치고 [수정 저장]하면 저장된 수정본 그대로 전송됩니다</div></div><button class="sheet-close" data-act="sheet-close">✕ 닫기</button></div>' +
+      '<div class="sheet-body">' +
+        (draft ? '<div class="notice green" id="appSendDraftNote">✏️ 수정본이 저장되어 있어요 — 이 내용 그대로 전송됩니다 · [자동 문구 복원]을 누르면 원래 자동 문구로 돌아갑니다</div>' : '<div class="notice" id="appSendDraftNote">지금은 자동 문구예요 — 고치고 [수정 저장]을 누르면 이 내용 그대로 전송됩니다</div>') +
+        '<div class="sec-label">검사 결과 (' + d.labs.length + ')</div>' + labs +
+        '<div class="sec-label">주의사항 (' + d.precautions.length + ')</div>' + precs +
+        '<div class="sub">' + (d.nextFollowup ? ('📅 다음 재진: ' + esc(d.nextFollowup.date) + ' · ' + esc(d.nextFollowup.kind)) : '다음 재진 예약 없음') + '</div>' +
+      '</div>' +
+      '<div class="sheet-foot"><div class="sheet-foot-row">' +
+        '<button type="button" class="sheet-close" data-act="sheet-close">✕ 닫기</button>' +
+        '<button type="button" class="btn" data-act="appsend-reset" data-id="' + esc(v.id) + '">↺ 자동 문구 복원</button>' +
+        '<button type="button" class="btn key" data-act="appsend-save" data-id="' + esc(v.id) + '">💾 수정 저장</button>' +
+        '<button type="button" class="btn key" data-act="app-send" data-id="' + esc(v.id) + '">📱 이 내용으로 전송</button>' +
+      '</div></div>';
   }
 
   /* ② 접수 → ③ 진료: 접수실 아이 [진료] 클릭 → "진료실로 내릴까요?" 팝업 */
@@ -13449,7 +13734,7 @@
     const grossSum = items.reduce(function (s, it) { return s + Math.max(0, Number(it.price) || 0); }, 0);
     return '<div class="p-cost-block" id="pCostBlock-' + esc(c.id) + '" data-p-cost="1">' +
       '<div class="row between p-cost-hd"><b class="pc-title">연동 비용 차트</b>' +
-        '<span class="row"><button type="button" class="btn sm key pc-add-btn" data-act="pcost-add-open" data-cid="' + esc(c.id) + '">+ 추가</button></span></div>' +
+        '<span class="row"><button type="button" class="btn sm key pc-add-btn" data-act="pcost-add-open" data-cid="' + esc(c.id) + '" data-src="p">+ 추가</button></span></div>' +
       '<div class="tbl-wrap"><table class="tbl pc-tbl cost-tbl"><thead><tr><th class="cost-name-th">[×] 항목</th><th class="num">수량</th><th class="num">단가</th><th class="num">총금액</th><th class="num">청구금액</th><th class="cost-save-th">저장</th></tr></thead><tbody>' + rows + '</tbody>' +
         '<tfoot><tr><td colspan="3" class="num pc-total-lbl">합계</td><td class="num pc-total-amt" data-pcost-total="1">' + fmt(grossSum) + '</td><td class="num pc-total-amt pc-total-bill" data-pcost-bill-total="1">' + fmt(chartTotal(c)) + '</td><td></td></tr></tfoot></table></div>' +
     '</div>';
@@ -13469,15 +13754,16 @@
           '<button type="button" class="btn sm key soap-save-btn" data-act="soap-field-save" data-field="p" data-cid="' + esc(c.id) + '" title="SOAP P 저장">저장</button>' +
           soapSecToggleBtn(c.id, 'p') +
         '</div>' +
-        pCostTableHtml(v0, c) +
+        /* 2026-12-30 · [6] 치료 계획(P 글자 입력)을 위로 · 연동 비용 차트를 아래로 순서 교체 · [7] 🗣️ 보호자 설명 버튼은 재진일 옆으로 이동 */
         '<textarea class="ta soap-ta" data-in="chart:' + c.id + ':p" placeholder="보호자 설명 · 계획 · 재진">' + esc(c.p || '') + '</textarea>' +
         '<div class="p-actions-line" id="pActionsLine-' + esc(c.id) + '">' +
           '<button type="button" class="btn sm key" data-act="consent-req-open">✍️ 동의서 요청</button>' +
           '<button type="button" class="btn sm" data-act="pay-req" data-kind="pre" data-cid="' + esc(c.id) + '" data-payreq="pre">💳 1차 수납요청' + (pr.pre && !preDone ? ' · 요청됨' : (preDone ? ' · 완료' : '')) + '</button>' +
           '<button type="button" class="btn sm" data-act="pay-req" data-kind="final" data-cid="' + esc(c.id) + '" data-payreq="final">🧾 최종 수납요청' + (pr.final && !finDone ? ' · 요청됨' : (finDone ? ' · 완료' : '')) + '</button>' +
           '<label class="p-recall-inline" for="pRecall-' + esc(c.id) + '"><span>재진일</span><input type="date" class="inp sm" id="pRecall-' + esc(c.id) + '" data-recall="' + esc(c.id) + '" data-recall-auto="' + esc(recallAuto) + '" value="' + esc(recallVal) + '"></label>' +
+          '<button type="button" class="btn sm p-explain-inline" data-act="p-explain-open" data-cid="' + esc(c.id) + '">🗣️ 보호자 설명</button>' +
         '</div>' +
-        '<div class="row p-explain-row"><button type="button" class="btn sm" data-act="p-explain-open" data-cid="' + esc(c.id) + '">🗣️ 보호자 설명</button></div>' +
+        pCostTableHtml(v0, c) +
       '</div>' +
     '</div>';
   }
@@ -14146,13 +14432,8 @@
           (soapSecIsCollapsed('a') ? soapSecSumHtml(v, c, 'a') :
             /* 2026-12-29 · [주차장][8] A 칸 단순화 — 임시/DDx 상태 토글(dxStatusHtml) · + 질병명 칩 목록 제거 → 진단명 검색·추가 + 하단 확정/확진 영역만 */
             '<div class="soap-sec soap-sec-a" data-soapsec="a" data-soapsec-cid="' + esc(c.id) + '">' +
-              soapRow('A', c.id, 'a', c.a, '평가·진단') +
-              '<div class="dx-panel" id="dxPanel-' + esc(c.id) + '">' +
-                '<div class="row nowrap">' +
-                  '<input class="inp sm grow" id="dxInput-' + esc(c.id) + '" data-dx-input="' + esc(c.id) + '" placeholder="진단명 검색·추가 (예: 췌장염 · MMVD · CKD)" autocomplete="off" aria-label="진단명 검색">' +
-                  '<button class="btn sm key" data-act="dx-add" data-cid="' + esc(c.id) + '">+ 추가</button>' +
-                '</div>' +
-              '</div>' +
+              soapRow('A', c.id, 'a', c.a, '평가·진단 (DDx 감별진단은 이 칸에 직접 입력)') +
+              /* 2026-12-30 · [5] A 진단 검색 단순화 — DDx(감별진단) 검색 UI(dx-panel) 제거 · 확정 진단(dxConfirmBoxHtml)만 검색·선택 */
               dxConfirmBoxHtml(c) +
               decisionNoteHtml(c) +
             '</div>') +
@@ -15454,8 +15735,9 @@
             extraUnpaidNotice +
             /* 2026-12-29 · [주차장][12] 연동 비용 표 아래 — 결제실로 보내기·보호자 설명 다시 보기 둘 다 제거 → 1차 수납하기 · 최종 정산하기(결제실 전송) 2버튼만 */
             '<div class="row bill-send-row" id="billSendRow">' +
-              '<button type="button" class="btn sm grow" data-act="bill-payroom-send" data-kind="pre" data-visit="' + esc(v.id) + '" id="billSendPreBtn">💳 1차 수납하기</button>' +
-              '<button type="button" class="btn sm grow" data-act="bill-payroom-send" data-kind="final" data-visit="' + esc(v.id) + '" id="billSendFinalBtn">🧾 최종 정산하기</button>' +
+              /* 2026-12-30 · [15] 문구 변경 — 1차 수납 요청 · 최종 정산 요청 (하단 실제 수납 처리 버튼은 그대로) · [22] 클릭 시 공용 결제 요청 큐(gunsan.emr.payQueue)에 upsert */
+              '<button type="button" class="btn sm grow" data-act="bill-payroom-send" data-kind="pre" data-visit="' + esc(v.id) + '" id="billSendPreBtn">💳 1차 수납 요청</button>' +
+              '<button type="button" class="btn sm grow" data-act="bill-payroom-send" data-kind="final" data-visit="' + esc(v.id) + '" id="billSendFinalBtn">🧾 최종 정산 요청</button>' +
             '</div>' +
             /* 2026-12-30 · 동의서 요청 · 마약류 요청을 1차 수납하기 · 최종 정산하기 버튼 아래로 이동 */
             '<div class="row bill-consent-req-row" id="billConsentReqRow">' +
@@ -15591,8 +15873,10 @@
   /* ============================================================
      ⑦ 어플관리 — 채팅응대 · 리뷰관리 (알림함 · 자동 매칭 · 답장 · 데스크폰 리콜)
   ============================================================ */
+  /* 2026-12-30 · [8] ⑦ 어플관리 › 채팅응대 — 보호자 앱 채널만 취급 (카카오톡·네이버톡톡·문자 등 타 통로 제외) */
+  function inqIsAppChannel(q) { return !!(q && (q.channel === 'app' || !q.channel)); }
   function unreadInqCount() {
-    return (store.inquiries || []).filter(function (q) { return q.status === 'needs_desk'; }).length;
+    return (store.inquiries || []).filter(function (q) { return inqIsAppChannel(q) && q.status === 'needs_desk'; }).length;
   }
   function digitsOnly(s) { return String(s || '').replace(/\D/g, ''); }
   function getInquiry(id) { return (store.inquiries || []).find(function (q) { return q.id === id; }) || null; }
@@ -15681,7 +15965,7 @@
     return badge('D-' + days, 'blue');
   }
   function inqNeedsCount() {
-    return (store.inquiries || []).filter(function (q) { return q.status === 'needs_desk'; }).length;
+    return (store.inquiries || []).filter(function (q) { return inqIsAppChannel(q) && q.status === 'needs_desk'; }).length;
   }
   function chatStatusBadge(q) {
     const meta = CHAT_STATUS_META[q && q.status] || CHAT_STATUS_META.ai_done;
@@ -15842,7 +16126,8 @@
     const el = $('view-inquiries');
     const subRaw = ui.inqSubTab;
     const sub = (subRaw === 'reviews' || subRaw === 'appts' || subRaw === 'hours' || subRaw === 'points' || subRaw === 'sms') ? subRaw : 'chat';
-    const list = store.inquiries || [];
+    /* 2026-12-30 · [8] 채팅응대 목록 — 보호자 앱 채널 문의만 표시 (타 통로 제외) */
+    const list = (store.inquiries || []).filter(inqIsAppChannel);
     const needs = inqNeedsCount();
     const waitCnt = pendingReqCount();
     const chatActive = sub === 'chat';
@@ -16865,7 +17150,10 @@
     try {
       txMaster().forEach(function (it) {
         if (!it || out.tx.length >= 8) return;
-        const hay = (String(it.name || '') + ' ' + String(it.code || '') + ' ' + String(it.kind || '')).toLowerCase();
+        /* 2026-12-30 · [21] 수가표(내복약 · 내복약 조제비 0원)와 같은 이름의 Tx 마스터 항목은 중복 노출하지 않는다 */
+        const nmTx = String(it.name || '');
+        if (nmTx && out.fee.some(function (f) { return feeStripTag(f.name) === nmTx; })) return;
+        const hay = (nmTx + ' ' + String(it.code || '') + ' ' + String(it.kind || '')).toLowerCase();
         if (hay.indexOf(query) !== -1) out.tx.push(it);
       });
     } catch (e) {}
@@ -16902,6 +17190,24 @@
       (txRows ? '<div class="sec-label pcadd-sec">💊 Tx/Rx 마스터</div>' + txRows : '') +
       (rxRows ? '<div class="sec-label pcadd-sec">💊 Rx 약품</div>' + rxRows : '');
   }
+  /* 2026-12-30 · [11] + 추가 통합 큰 모달 (③ 진료 P/Rx · ⑥ 수납 동일) — 검색 영역(고정 높이 내부 스크롤) + 직접 추가(구분선 분리) + 기존 연동 비용 차트 전체 */
+  function pcAddCostChartHtml(v, c, src) {
+    if (!v) return '<div class="empty">환자 없음</div>';
+    const useBill = src === 'b';
+    const allRows = useBill ? billAllCostRows(v) : null;
+    const rows = useBill
+      ? allRows.map(function (r) { return costRowHtml(v, r.c, r.it, r.idx, 'b'); }).join('')
+      : ((c && c.items) || []).map(function (it, idx) { return costRowHtml(v, c, it, idx, 'p'); }).join('');
+    const grossSum = useBill
+      ? allRows.reduce(function (s, r) { return s + Math.max(0, Number(r.it.price) || 0); }, 0)
+      : ((c && c.items) || []).reduce(function (s, it) { return s + Math.max(0, Number(it.price) || 0); }, 0);
+    const billSum = useBill
+      ? allRows.reduce(function (s, r) { return s + billItemNet(r.it); }, 0)
+      : (c ? chartTotal(c) : 0);
+    return '<div class="tbl-wrap pcadd-cost-wrap"><table class="tbl pc-tbl cost-tbl pcadd-cost-tbl"><thead><tr><th class="cost-name-th">[×] 항목</th><th class="num">수량</th><th class="num">단가</th><th class="num">총금액</th><th class="num">청구금액</th><th class="cost-save-th">저장</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="6" class="empty">비용 항목이 없어요 · 위 검색이나 직접 추가로 넣으세요</td></tr>') +
+      '</tbody><tfoot><tr><td colspan="3" class="num pc-total-lbl">합계</td><td class="num pc-total-amt" data-pcost-total="1">' + fmt(grossSum) + '</td><td class="num pc-total-amt pc-total-bill" data-pcost-bill-total="1">' + fmt(billSum) + '</td><td></td></tr></tfoot></table></div>';
+  }
   function sheetPCostAdd(s) {
     const v = curVisit();
     const c = v ? ((v.charts || []).find(function (x) { return x.id === s.cid; }) || curChart(v)) : null;
@@ -16909,21 +17215,35 @@
     const st = pcAddState(c.id);
     st.cid = c.id;
     const cf = st.confirm;
-    return '<div class="sheet-hd"><div><div class="sheet-title">+ 항목 추가 · ' + esc((getPet(v.petId) || {}).name || '') + '</div><div class="sheet-sub">검색창에 입력하면 수가표 · Tx/Rx · Rx 약품이 바로 아래에 실시간으로 표시됩니다 · 항목을 누르면 바로 추가돼요</div></div><button class="sheet-close" data-act="sheet-close">✕ 닫기</button></div>' +
-      '<div class="sheet-body">' +
-        '<div class="pcadd-top">' +
-          '<input class="inp grow pcadd-search" id="pcAddSearch" data-pcadd-search="1" value="' + esc(st.q || '') + '" placeholder="항목 이름 검색 (예: 수액 · 처치 · 아목시실린)" autocomplete="off" aria-label="항목 검색">' +
-          '<input class="inp pcadd-dir-name" id="pcAddDirName" data-pcadd-dir="name" value="' + esc(st.dirName || '') + '" placeholder="항목 이름 (직접 추가)" autocomplete="off" aria-label="직접 추가 항목 이름">' +
-          '<input class="inp num pcadd-dir-amt" id="pcAddDirAmt" data-pcadd-dir="amt" type="number" inputmode="numeric" min="0" step="100" value="' + esc(st.dirAmt || '') + '" placeholder="금액" aria-label="직접 추가 금액">' +
-          '<button type="button" class="btn sm key pcadd-dir-btn" data-act="pcost-dir-add">직접 추가</button>' +
+    const src = (s && s.src === 'b') ? 'b' : 'p';
+    return '<div class="sheet-hd"><div><div class="sheet-title">+ 항목 추가 · ' + esc((getPet(v.petId) || {}).name || '') + '</div><div class="sheet-sub">검색해서 추가하면 아래 <b>연동 비용 차트</b>에 바로 반영됩니다 · 찾는 항목이 없으면 오른쪽 <b>직접 추가</b></div></div><button class="sheet-close" data-act="sheet-close">✕ 닫기</button></div>' +
+      '<div class="sheet-body pcadd-modal-body">' +
+        '<div class="pcadd-modal-top">' +
+          '<section class="pcadd-sec pcadd-sec-search" id="pcAddSearchSec">' +
+            '<div class="pcadd-search-row">' +
+              '<input class="inp grow pcadd-search" id="pcAddSearch" data-pcadd-search="1" value="' + esc(st.q || '') + '" placeholder="항목 이름 검색 (예: 수액 · 처치 · 아목시실린)" autocomplete="off" aria-label="항목 검색">' +
+              '<button type="button" class="btn key pcadd-search-btn" id="pcAddSearchBtn" data-act="pcadd-search-run">🔍 검색</button>' +
+            '</div>' +
+            '<div class="pcadd-results" id="pcAddResults">' + pcAddResultsHtml(v, c, st.q || '') + '</div>' +
+          '</section>' +
+          '<section class="pcadd-sec pcadd-sec-direct" id="pcAddDirectSec">' +
+            '<div class="pcadd-direct-hd"><b>직접 추가</b> <span class="sub">— 찾는 항목이 없을 때 이름과 금액을 직접 입력</span></div>' +
+            '<div class="pcadd-top">' +
+              '<input class="inp pcadd-dir-name" id="pcAddDirName" data-pcadd-dir="name" value="' + esc(st.dirName || '') + '" placeholder="항목 이름 (직접 추가)" autocomplete="off" aria-label="직접 추가 항목 이름">' +
+              '<input class="inp num pcadd-dir-amt" id="pcAddDirAmt" data-pcadd-dir="amt" type="number" inputmode="numeric" min="0" step="100" value="' + esc(st.dirAmt || '') + '" placeholder="금액" aria-label="직접 추가 금액">' +
+              '<button type="button" class="btn sm key pcadd-dir-btn" data-act="pcost-dir-add">+ 직접 추가</button>' +
+            '</div>' +
+            (cf ? '<div class="notice amber pcadd-confirm" id="pcAddConfirm">' +
+                '<b>"이 항목을 수가표에 추가할까요?"</b> <span class="sub">' + esc(cf.name) + ' · ' + esc(fmt(cf.amt)) + '원</span>' +
+                '<div class="row"><button type="button" class="btn sm key" data-act="pcost-dir-yes">예 (수가표에 추가)</button>' +
+                '<button type="button" class="btn sm" data-act="pcost-dir-once">이번만</button>' +
+                '<button type="button" class="btn sm ghost" data-act="pcost-dir-cancel">취소</button></div></div>' : '') +
+          '</section>' +
         '</div>' +
-        (cf ? '<div class="notice amber pcadd-confirm" id="pcAddConfirm">' +
-            '<b>"이 항목을 수가표에 추가할까요?"</b> <span class="sub">' + esc(cf.name) + ' · ' + esc(fmt(cf.amt)) + '원</span>' +
-            '<div class="row"><button type="button" class="btn sm key" data-act="pcost-dir-yes">예 (수가표에 추가)</button>' +
-            '<button type="button" class="btn sm" data-act="pcost-dir-once">이번만</button>' +
-            '<button type="button" class="btn sm ghost" data-act="pcost-dir-cancel">취소</button></div></div>' : '') +
-        '<div class="pcadd-results" id="pcAddResults">' + pcAddResultsHtml(v, c, st.q || '') + '</div>' +
-        '<div class="sub">※ 항목을 추가해도 검색어·창은 그대로 — 스크롤 위치도 유지됩니다 · 여러 개를 이어서 추가할 수 있어요</div>' +
+        '<section class="pcadd-sec pcadd-sec-cost" id="pcAddCostSec">' +
+          '<div class="pcadd-cost-hd"><b>연동 비용 차트</b> <span class="sub">' + (src === 'b' ? '이 환자 전체 차트 청구 (⑥ 수납과 동일)' : '이 차트 청구 (③ 진료 P/Rx와 동일)') + ' · 행마다 [저장] · × 삭제 · 닫으면 본 화면에 그대로 반영</span></div>' +
+          pcAddCostChartHtml(v, c, src) +
+        '</section>' +
       '</div>';
   }
   /* 2026-12-30 · [11] 구 Tx/Rx 입력표 모달 — (+ 추가 통합 창으로 흡수) 레거시 호환용으로만 남김 · 화면에 'Tx/Rx 입력표' 단어/버튼은 노출하지 않음 */
@@ -17758,9 +18078,44 @@
       }
 
       /* --- v4 · ⑥ 수납 귀가 마무리: 보호자 앱에 검사결과·주의사항 1클릭 전송 --- */
+      case 'appsend-preview-open': {
+        if (!v) break;
+        openSheet('appSendPreview', {});
+        break;
+      }
+      case 'appsend-save': {
+        /* 2026-12-30 · [12] 미리보기 팝업에서 직접 고친 내용을 방문(v.appSendDraft)에 저장 — 저장된 수정본 그대로 전송 */
+        if (!v) break;
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const dAv = appSendEffective(v);
+        const labsV = dAv.labs.map(function (l, i) {
+          const elR = document.querySelector('[data-as-lab-result="' + i + '"]');
+          return Object.assign({}, l, { result: elR ? String(elR.value || '').trim() : l.result });
+        });
+        const precV = dAv.precautions.map(function (p, i) {
+          const elL = document.querySelector('[data-as-prec-label="' + i + '"]');
+          const elT = document.querySelector('[data-as-prec-text="' + i + '"]');
+          return { label: elL ? String(elL.value || '').trim() : p.label, text: elT ? String(elT.value || '').trim() : p.text };
+        }).filter(function (p) { return p.label || p.text; });
+        v.appSendDraft = { labs: labsV, precautions: precV, nextFollowup: dAv.nextFollowup || null, by: ui.actor.name, date: todayStr(), at: nowTime() };
+        mark(v, '보호자 앱 전송 내용 수정 저장');
+        logAudit(((getPet(v.petId) || {}).name || '') + ' 보호자 앱 전송 내용 수정 저장 · 검사 ' + labsV.length + '건 · 주의사항 ' + precV.length + '건 · ' + ui.actor.name);
+        persist('visits'); renderAll();
+        toast('💾 보호자 앱 전송 내용 수정 저장됨 — 저장된 수정본 그대로 전송됩니다');
+        break;
+      }
+      case 'appsend-reset': {
+        if (!v) break;
+        delete v.appSendDraft;
+        mark(v, '보호자 앱 전송 내용 자동 문구 복원');
+        persist('visits'); renderAll();
+        toast('↺ 자동 문구로 복원됨');
+        break;
+      }
       case 'app-send': {
         if (!v) break;
-        const d = appSendData(v);
+        /* 2026-12-30 · [12] 저장된 수정본(appSendDraft)이 있으면 그 내용 그대로 전송 */
+        const d = appSendEffective(v);
         const pt = getPet(v.petId) || {};
         v.appSend = {
           status: 'sent', at: nowTime(), date: todayStr(),
@@ -18658,6 +19013,28 @@
         toast('🔔 원내 메신저에 "결제실 · 직원 호출" 알림을 올렸어요');
         break;
       }
+      case 'billguide-save': {
+        /* 2026-12-30 · [14] 결제실 안내 문구 직접 수정 저장 — 방문(v.billGuideText)에 저장 */
+        const vvBg = store.visits.find(function (x) { return x.id === t.dataset.visit; }) || curVisit() || v; if (!vvBg) break;
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const taBg = $('billExplainEdit');
+        const txtBg = taBg ? String(taBg.value || '') : '';
+        vvBg.billGuideText = txtBg;
+        vvBg.billGuide = { by: ui.actor.name, at: nowTime(), date: todayStr() };
+        mark(vvBg, '결제실 안내 문구 저장');
+        logAudit(((getPet(vvBg.petId) || {}).name || '') + ' 결제실 안내 문구 저장 · ' + ui.actor.name);
+        persist('visits'); renderAll();
+        toast('💾 결제실 안내 문구 저장됨');
+        break;
+      }
+      case 'billguide-reset': {
+        const vvBr = store.visits.find(function (x) { return x.id === t.dataset.visit; }) || curVisit() || v; if (!vvBr) break;
+        delete vvBr.billGuideText; delete vvBr.billGuide;
+        mark(vvBr, '결제실 안내 문구 자동 복원');
+        persist('visits'); renderAll();
+        toast('↺ 자동 문구로 복원됨');
+        break;
+      }
       /* --- 2026-12-26 · 🎙️ S 전용 대형 녹음창 (3단: 받아쓰기 · 요약 후보 · 확정 S) --- */
       case 'srec-toggle-play': {
         const stP = ui.srec; if (!stP) break;
@@ -18956,15 +19333,18 @@
         vvPs.billPayroomSent = { by: ui.actor ? ui.actor.name : '', role: ui.actor ? ui.actor.role : '', date: todayStr(), at: nowTime(), kind: kindPs };
         if (kindPs) { try { ensureBilling(vvPs).stage = kindPs; } catch (ePs) {} }
         mark(vvPs, kindPs === 'pre' ? '1차 수납 결제실 전송' : kindPs === 'final' ? '최종 정산 결제실 전송' : '결제실로 보내기');
-        logAudit(((getPet(vvPs.petId) || {}).name || '') + (kindPs === 'pre' ? ' 1차 수납하기 → 결제실 전송' : kindPs === 'final' ? ' 최종 정산하기 → 결제실 전송' : ' 결제실로 보내기 → 1단 결제실 대기') + ' · ' + (ui.actor ? ui.actor.name : ''));
+        /* 2026-12-30 · [22] 공용 결제 요청 큐 upsert — 같은 환자·같은 종류(kind)는 새로 쌓지 않고 갱신 */
+        const pqRec = payQueueUpsert(vvPs, kindPs === 'final' ? 'final' : 'first');
+        logAudit(((getPet(vvPs.petId) || {}).name || '') + (kindPs === 'pre' ? ' 1차 수납 요청 → 결제 요청 큐' : kindPs === 'final' ? ' 최종 정산 요청 → 결제 요청 큐' : ' 결제실로 보내기 → 1단 결제실 대기') + ' · ' + (ui.actor ? ui.actor.name : '') + (pqRec ? ' · payQueue ' + pqRec.kind + ' ' + fmt(pqRec.amount) + '원' : ''));
         persist('visits'); renderAll();
-        toast(kindPs === 'pre' ? '💳 1차 수납을 결제실로 보냈습니다 — 1단 [결제실 대기]' : kindPs === 'final' ? '🧾 최종 정산을 결제실로 보냈습니다 — 1단 [결제실 대기]' : '📤 결제실로 보냈습니다 — 1단 [결제실 대기]로 이동');
+        toast(kindPs === 'pre' ? '💳 1차 수납 요청 — 데스크 결제탭으로 보냈습니다' : kindPs === 'final' ? '🧾 최종 정산 요청 — 데스크 결제탭으로 보냈습니다' : '📤 결제실로 보냈습니다 — 1단 [결제실 대기]로 이동');
         break;
       }
       case 'bill-complete-done': {
         const vvCd = store.visits.find(function (x) { return x.id === t.dataset.visit; }) || curVisit(); if (!vvCd) break;
         vvCd.status = '완료'; vvCd.paidBy = ui.actor ? ui.actor.name : ''; vvCd.paidRole = ui.actor ? ui.actor.role : ''; vvCd.paidAt = nowTime(); vvCd.paidDate = todayStr();
         delete vvCd.billPayroomSent;
+        try { payQueueMarkPaid(vvCd, 'final'); } catch (ePQ3) {}
         mark(vvCd, '완료 처리'); logAudit(((getPet(vvCd.petId) || {}).name || '') + ' 수납 완료 처리 → 1단 결제 완료 · ' + (ui.actor ? ui.actor.name : ''));
         persist('visits'); renderAll(); toast('✅ 완료 처리 — 1단 [결제 완료]로 이동');
         break;
@@ -18989,9 +19369,20 @@
         if (!v) break;
         const cidPc = String(t.dataset.cid || '') || ((curChart(v) || {}).id || '');
         ui.pcostDraft = { name: '', qty: '1', unit: '', amount: '' };
-        /* 2026-12-30 · [11] + 추가 통합 창 — 검색 상태 초기화 후 열기 */
+        /* 2026-12-30 · [11] + 추가 통합 창 — 검색 상태 초기화 후 열기 (src: p=③ 진료 P/Rx · b=⑥ 수납) */
         ui.pcAdd = { cid: cidPc, q: '', dirName: '', dirAmt: '', confirm: null };
-        openSheet('pcostAdd', { cid: cidPc });
+        openSheet('pcostAdd', { cid: cidPc, src: String(t.dataset.src || 'p') });
+        break;
+      }
+      case 'pcadd-search-run': {
+        /* 2026-12-30 · [11] [검색] 버튼 — 검색창 옆 버튼을 누르면 그 검색어로 결과 영역만 갱신 */
+        const stQr = pcAddState(String((ui.sheet && ui.sheet.cid) || ''));
+        const inpQr = $('pcAddSearch');
+        if (inpQr) stQr.q = String(inpQr.value || '');
+        const vvQr = curVisit();
+        const chQr = vvQr ? ((vvQr.charts || []).find(function (x) { return x.id === stQr.cid; }) || curChart(vvQr)) : null;
+        const boxQr = $('pcAddResults');
+        if (boxQr && vvQr && chQr) boxQr.innerHTML = pcAddResultsHtml(vvQr, chQr, stQr.q);
         break;
       }
       /* --- 2026-12-30 · [11] + 추가 통합 창 — 수가표 · Tx/Rx · Rx 검색 추가 + 직접 추가(수가표 확인 예/이번만) --- */
@@ -19159,9 +19550,11 @@
         if (!hitCS || !hitCS.item) { toast('항목을 찾지 못했어요'); break; }
         const itCS = hitCS.item; const chCS = hitCS.chart;
         const iidCS = String(t.dataset.iid || '');
-        const qEl = document.querySelector('[data-costf="qty"][data-iid="' + iidCS + '"]');
-        const uEl = document.querySelector('[data-costf="unit"][data-iid="' + iidCS + '"]');
-        const bEl = document.querySelector('[data-costf="bill"][data-iid="' + iidCS + '"]');
+        /* 2026-12-30 · [11] + 추가 큰 모달이 열려 있으면 모달 안의 입력값을 먼저 읽는다 (본 화면 표와 같은 data-iid 가 둘 존재) */
+        const scOpenCS = (ui.sheet && ui.sheet.type === 'pcostAdd');
+        const qEl = (scOpenCS && document.querySelector('#sheet-root [data-costf="qty"][data-iid="' + iidCS + '"]')) || document.querySelector('[data-costf="qty"][data-iid="' + iidCS + '"]');
+        const uEl = (scOpenCS && document.querySelector('#sheet-root [data-costf="unit"][data-iid="' + iidCS + '"]')) || document.querySelector('[data-costf="unit"][data-iid="' + iidCS + '"]');
+        const bEl = (scOpenCS && document.querySelector('#sheet-root [data-costf="bill"][data-iid="' + iidCS + '"]')) || document.querySelector('[data-costf="bill"][data-iid="' + iidCS + '"]');
         const numCS = function (el, dflt) { const x = Number(String((el && el.value) != null ? el.value : '').replace(/[^\d.\-]/g, '')); return isFinite(x) ? Math.max(0, Math.round(x)) : dflt; };
         const qN = Math.max(1, numCS(qEl, pCostQtyOf(v, chCS, itCS) || 1));
         const unN = numCS(uEl, 0);
@@ -19604,6 +19997,8 @@
           b.prepaidPointDeducted = true;
         }
         mark(v, '1차 수납(선결제) ' + fmt(amt) + '원');
+        /* 2026-12-30 · [22] 실제 1차 수납 처리 완료 → 결제 요청 큐의 first 레코드를 paid 로 즉시 동기화 */
+        try { payQueueMarkPaid(v, 'first'); } catch (ePQ1) {}
         logAudit(((getPet(v.petId) || {}).name || '') + ' 1차 수납(선결제) ' + fmt(amt) + '원 (' + (b.method || '카드') + ' · 카드 ' + fmt(card) + ' / 현금 ' + fmt(cash) + ' / 이체 ' + fmt(tr) + ' / 예치금 ' + fmt(dep) + ' / 포인트 ' + fmt(point) + ') · 누적 1차 수납 ' + fmt(v.prepaidAmount) + '원 · 정산 차액 ' + (diffAfter < 0 ? '환불 ' : '') + fmt(Math.abs(diffAfter)) + '원');
         persist('visits'); renderAll();
         toast('💳 1차 수납(선결제) 저장 · ' + won(amt) + ' → ' + (secChart ? '2차 SOAP 차트 자동 생성 · ' : '') + '최종 정산 차액 ' + (diffAfter < 0 ? '환불 ' : '') + won(Math.abs(diffAfter)));
@@ -19660,6 +20055,8 @@
         const refundAmt = Math.max(0, pre - payable);
         v.status = '완료';
         v.paidBy = ui.actor.name; v.paidRole = ui.actor.role; v.paidAt = nowTime(); v.paidDate = todayStr();
+        /* 2026-12-30 · [22] 실제 최종 수납 처리 완료 → 결제 요청 큐(1차·최종 요청) 모두 paid 로 즉시 동기화 */
+        try { payQueueMarkPaid(v, 'final'); } catch (ePQ2) {}
         b.paidTotal = pre + paid; b.payable = payable; b.unpaid = Math.max(0, addDue - paid);
         b.prepaidAmount = pre; b.finalPaid = paid; b.refundAmount = refundAmt; b.stage = 'final';
         /* 포인트 차감은 결제 확정 1회만 — 중복 결제 눌러도 원장에 두 번 차감되지 않는다 */
@@ -21509,6 +21906,16 @@
         }
         break;
       }
+      case 'dx-confirm-pick': {
+        /* 2026-12-30 · [5] 확정 진단 검색 후보 칩 클릭 → 확정 진단 추가 */
+        const vvXP = curVisit(); if (!vvXP) break;
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const ccXP = (vvXP.charts || []).find(function (x) { return x.id === t.dataset.cid; }); if (!ccXP) break;
+        const nmXP = String(t.dataset.dx || '').trim();
+        if (!nmXP) break;
+        addConfirmedDx(vvXP, ccXP, nmXP);
+        break;
+      }
       case 'dx-confirm-add': {
         const vvX = curVisit(); if (!vvX) break;
         if (!ui.actor) { blockNeedLogin(); break; }
@@ -21760,6 +22167,8 @@
       case 'vacc-mgr-open': {
         if (!ui.actor) { blockNeedLogin(); break; }
         ui.vaccMgrPop = { form: null };
+        /* 2026-12-30 · [9] 열 때는 각 항목의 최신 차수가 든 10칸 페이지부터 보여준다 */
+        ui.vaccMgrPage = {};
         ui.sheet = { type: 'vaccMgr' };
         renderSheet();
         break;
@@ -21822,6 +22231,20 @@
         logAudit('접종/사상충/정기관리 항목 삭제: ' + ptVD.name + ' · ' + keyVD + ' · ' + ui.actor.name);
         persist('pets'); renderAll();
         toast('항목 삭제됨');
+        break;
+      }
+      case 'vacc-mgr-page': {
+        /* 2026-12-30 · [9] 행별 10칸 페이지 이동 — ‹ / › */
+        const ptPg = vacc2CardPet(); if (!ptPg) break;
+        const keyPg = String(t.dataset.key || '');
+        const dirPg = Number(t.dataset.dir) < 0 ? -1 : 1;
+        const itPg = vaccMgrList(ptPg).find(function (d) { return d.key === keyPg; });
+        if (!itPg) break;
+        const curPg = vaccMgrPageOf(keyPg, vaccMgrState(ptPg, itPg).maxDose);
+        const nextPg = Math.max(0, Math.min(curPg.maxPage, curPg.page + dirPg));
+        if (!ui.vaccMgrPage || typeof ui.vaccMgrPage !== 'object') ui.vaccMgrPage = {};
+        ui.vaccMgrPage[keyPg] = nextPg;
+        renderSheet();
         break;
       }
       case 'vacc-mgr-dose-del': {
@@ -22156,6 +22579,12 @@
     }
     if (t.dataset && t.dataset.revdraft) { ui.revDraft = ui.revDraft || {}; ui.revDraft[t.dataset.revdraft] = t.value; return; }
     if (t.dataset && t.dataset.dxInput) { renderDxChips(t.dataset.dxInput, t.value); return; }
+    /* 2026-12-30 · [5] 확정 진단 검색 — 입력할 때마다 확정 진단 후보 칩 갱신 */
+    if (t.dataset && t.dataset.dxconfirmInput) {
+      const boxS = document.querySelector('[data-dxconfirm-sug="' + t.dataset.dxconfirmInput + '"]');
+      if (boxS) boxS.innerHTML = dxConfirmSuggestHtml(t.dataset.dxconfirmInput, t.value);
+      return;
+    }
     if (t.dataset && t.dataset.consentProcText) {
       const vvP = curVisit(); if (!vvP) return;
       ui.consentDraft = ui.consentDraft || {};

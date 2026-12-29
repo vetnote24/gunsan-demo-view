@@ -116,9 +116,9 @@ button { cursor: pointer; }
   font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em;
 }
 .stage-arrow { flex: none; color: var(--faint); font-size: 11px; font-weight: 800; }
-.kpis { display: none; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--quiet); margin-top: 6px; padding: 0 4px; }
+.kpis { display: none !important; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--quiet); margin-top: 6px; padding: 0 4px; }
 .kpis b { color: var(--text); font-weight: 800; }
-@media (min-width: 900px) { .kpis { display: flex; } }
+/* 2026-12-30 · [2] 탭 아래 상태 요약 줄(대기·검사·입원·앱 문의·NIMS·수납) 숨김 — #kpi* 는 updateHeader 참조용으로 DOM만 유지 */
 
 /* ---------- controls ---------- */
 .btn {
@@ -1176,7 +1176,7 @@ button.emr-cal-cell:active { transform: scale(.97); }
 /* 2026-12-26 · ③ 진료 4다단 50:50 그리드 — 1·2단 AI 추천 / 3·4단 수의사 입력·확정 (≥1100px, 크기 조절 없음) */
 @media (min-width: 1100px) {
   /* 2026-12-28 최신 구술 — 새 순서: 1단 AI 추천(1fr) · 2·3단 수의사 차트(2fr) · 4단 환자·고정창·바이탈(1fr) */
-  .zones.clinic-layout.clinic-3col { grid-template-columns: minmax(250px, 1fr) minmax(0, 2fr) minmax(240px, 1fr); align-items: start; gap: 12px; }
+  .zones.clinic-layout.clinic-3col { grid-template-columns: minmax(372px, 1fr) minmax(0, 2fr) minmax(240px, 1fr); align-items: start; gap: 12px; }
 }
 .clinic-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .clinic-soap-span { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -2612,6 +2612,17 @@ input[data-recall].flash { box-shadow: 0 0 0 2px var(--key); }
 
 /* [3] 좌측 AI 추천 패널(S·O·A·Tx·P) 접기/펼치기 — 모두 기본 펼침 */
 .cop-fold-btn { flex: none; }
+/* 2026-12-30 · [3] AI 추천 카드 헤더 통일 — 제목 같은 줄 우측에 접기 ▴(위) · 전체 입력(아래) 세로 스택 */
+.cop-hd-acts { display: flex; flex-direction: column; align-items: stretch; gap: 4px; flex: none; margin-left: auto; }
+.cop-hd-acts .btn { min-height: 30px; padding: 0 8px; font-size: 11.5px; white-space: nowrap; }
+#copilotSPanel > .panel-hd, #copilotOPanel > .panel-hd, #copilotAPanel > .panel-hd,
+#copilotTxPanel > .panel-hd, #copilotPPanel > .panel-hd { flex-wrap: nowrap; align-items: flex-start; }
+#copilotSPanel > .panel-hd > div:first-child, #copilotOPanel > .panel-hd > div:first-child, #copilotAPanel > .panel-hd > div:first-child,
+#copilotTxPanel > .panel-hd > div:first-child, #copilotPPanel > .panel-hd > div:first-child { min-width: 0; flex: 1 1 auto; }
+/* 2026-12-30 · [4] O 검사 거부 — 혈압 측정처럼 한 줄 · 빨간 칩 강조/줄바꿈 제거 */
+.cop-tier-refuse .cop-refuse-row { background: var(--card); border-radius: 12px; flex-wrap: nowrap; align-items: center; }
+.cop-tier-refuse .cop-refuse-row .cop-item-name { color: var(--text); font-weight: 800; }
+.cop-refuse-acts { gap: 4px; flex-wrap: nowrap; justify-content: flex-end; align-items: center; }
 .cop-folded { padding: 0; overflow: hidden; }
 .cop-fold-bar { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; padding: 8px 12px; border: 0; background: var(--fill); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 900; text-align: left; cursor: pointer; }
 .cop-fold-bar .sub { font-weight: 600; margin-left: auto; }
@@ -2669,6 +2680,9 @@ input[data-recall].flash { box-shadow: 0 0 0 2px var(--key); }
 /* 2026-12-30 · ① 일정 시간순 | 담당·작성자별 우측 다단 복원 — 달력(좌) + 보기 전환·목록(우) */
 .sched-v2 > .zones.sched.emr-cal-wrap { align-items: start; gap: 12px; }
 .sched-v2 > .zones.sched.emr-cal-wrap > .zone { min-width: 0; }
+/* 2026-12-30 · [1] 좌측 .zone 안 간격 보강 — 달력 패널 + 2×2 그리드 세로 배치 */
+.sched-v2 > .zones.sched.emr-cal-wrap > .zone { display: flex; flex-direction: column; gap: 12px; }
+.sched-v2 > .zones.sched.emr-cal-wrap > .zone > .sched-grid2 { width: 100%; }
 @media (min-width: 1080px) { .sched-v2 > .zones.sched.emr-cal-wrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); } }
 @media (max-width: 1079px) { .sched-v2 > .zones.sched.emr-cal-wrap { grid-template-columns: minmax(0, 1fr); } }
 /* 2026-12-30 · O 아래 결과 보러가기 링크 */
@@ -2734,6 +2748,13 @@ input[data-recall].flash { box-shadow: 0 0 0 2px var(--key); }
 .vm-next-cell { min-width: 92px; font-weight: 800; }
 .vm-max-cell { white-space: nowrap; }
 .vm-last-cell { white-space: nowrap; }
+/* 2026-12-30 · [9] 접종 매트릭스 행별 10칸 페이징 — 차수 라벨 · 페이지 버튼 */
+.vm-tbl { min-width: 1180px; }
+.vm-dose-head { text-align: center; font-size: 12px; }
+.vm-dose-lbl { position: absolute; left: 6px; top: 1px; font-size: 9.5px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; }
+.vm-pg { display: inline-flex; align-items: center; gap: 3px; margin-left: 2px; }
+.vm-pg-btn { min-height: 26px; padding: 0 8px; font-size: 13px; font-weight: 900; }
+.vm-pg-range { font-size: 10.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
 /* 2026-12-30 · 접수실 직원 호출 → 원내 메신저 알림 버튼 */
 .rec-staff-call-btn { white-space: nowrap; }
 .payroom-lab-inq-row { flex-wrap: wrap; }
@@ -2804,3 +2825,49 @@ input[data-recall].flash { box-shadow: 0 0 0 2px var(--key); }
 /* [6] O 하단 사진 바 닫기 버튼 */
 .photo-bar-close { flex: none; margin-left: auto; }
 
+/* ============================================================
+   2026-12-30 Round 2
+============================================================ */
+/* [10] 전체 팝업/모달(.sheet) PC 확대 — 일반 모달 min(1040px, 92vw) · 표/복합 편집(sheet-wide) min(1280px, 95vw) · 소형 확인(sheet-mini) 560px */
+.sheet { max-width: min(1040px, 92vw); max-height: 92vh; }
+.sheet.sheet-wide { max-width: min(1280px, 95vw); max-height: 92vh; }
+.sheet.sheet-mini { max-width: 560px; }
+.sheet.sheet-rec, .sheet.sheet-bill { max-width: min(1040px, 92vw); }
+.sheet.sheet-fee { max-width: min(1280px, 95vw); }
+.sheet.sheet-a4 { max-width: min(720px, 92vw); }
+.sheet.sheet-wide > .sheet-body { flex: 1 1 auto; min-height: 0; }
+@media (max-width: 639px) {
+  .sheet, .sheet.sheet-wide, .sheet.sheet-mini, .sheet.sheet-fee, .sheet.sheet-rec, .sheet.sheet-bill, .sheet.sheet-a4 { max-width: 100%; }
+}
+/* [11] 비용 항목 + 추가 — 거의 화면 전체(96vw · 최대 1480px · 높이 94vh) 고정 높이 모달 (③ 진료 P/Rx · ⑥ 수납 동일) */
+.sheet.sheet-pcostadd { width: 96vw; max-width: 1480px; height: 94vh; max-height: 94vh; overflow: hidden; }
+.sheet.sheet-pcostadd .pcadd-modal-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
+.pcadd-modal-top { flex: none; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 12px; }
+@media (max-width: 900px) { .pcadd-modal-top { grid-template-columns: minmax(0, 1fr); } }
+.pcadd-sec { min-width: 0; }
+.pcadd-search-row { display: flex; gap: 6px; align-items: center; }
+.pcadd-search-btn { flex: none; white-space: nowrap; }
+.sheet.sheet-pcostadd .pcadd-results { height: 190px; max-height: 190px; overflow-y: auto; margin-top: 6px; padding: 4px; background: var(--fill); border-radius: 12px; }
+.pcadd-sec-direct { border-left: 1px dashed var(--fill-2); padding-left: 12px; display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 900px) { .pcadd-sec-direct { border-left: 0; border-top: 1px dashed var(--fill-2); padding-left: 0; padding-top: 10px; } }
+.pcadd-direct-hd b { font-size: 13px; }
+.pcadd-sec-direct .pcadd-top { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pcadd-sec-cost { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; border-top: 2px solid var(--fill-2); padding-top: 10px; }
+.pcadd-cost-hd b { font-size: 14px; }
+.sheet.sheet-pcostadd .pcadd-cost-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
+/* [12] 보호자 앱 전송 미리보기·수정 모달 */
+.appsend-edit-row { display: flex; flex-direction: column; gap: 4px; background: var(--fill); border-radius: 12px; padding: 8px 10px; }
+.appsend-edit-ta { width: 100%; min-height: 54px; }
+.appsend-acts { gap: 6px; flex-wrap: wrap; }
+/* [14] 결제실 안내 문구 직접 수정 */
+.payroom-guide-ta { width: 100%; min-height: 110px; }
+.payroom-guide-acts { gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+/* [16]~[19] 수가표 편집 — Rx 용법 토글 · 올림 예시 한 줄 */
+.fee-round-ex { margin-top: 2px; line-height: 1.4; }
+.fee-tpl-row { flex-wrap: wrap; }
+
+
+/* 2026-12-30 Round2 검증 보정 (D) — 모바일 390 ⑥ 수납 보호자 앱 전송 버튼 줄바꿈으로 가로 넘침 0 */
+@media (max-width: 600px) {
+  .appsend-acts .btn.grow { flex: 1 1 100%; }
+}
