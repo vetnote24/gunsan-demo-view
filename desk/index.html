@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F2F5F1">
+<title>군산동물의료센터 데스크 · 결제 전용</title>
+<style>
+  :root{
+    --ground:#F2F5F1;
+    --card:#FFFFFF;
+    --fill:#ECF1EC;
+    --fill-2:#E1E9E2;
+    --text:#15211B;
+    --quiet:#586860;
+    --faint:#8B988F;
+    --brand:#1E5B45;
+    --brand-ink:#FFFFFF;
+    --brand-soft:#E1EFE8;
+    --gold:#9C7730;
+    --green:#1D8A5B; --green-bg:#E1F2E8; --green-tx:#12603E;
+    --amber:#B26B00; --amber-bg:#FBF0D7; --amber-tx:#7B4900;
+    --red:#C2382D; --red-bg:#FBE5E2; --red-tx:#8C221A;
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ground:#0F1512;
+      --card:#171F1A;
+      --fill:#1F2A23;
+      --fill-2:#2A3A30;
+      --text:#EEF3EF;
+      --quiet:#AEBDB3;
+      --faint:#7C8C82;
+      --brand:#6FC79E;
+      --brand-ink:#0B1711;
+      --brand-soft:#1C2E24;
+      --gold:#D9B464;
+      --green:#5FD39A; --green-bg:#14301F; --green-tx:#9BE7C1;
+      --amber:#F0B54B; --amber-bg:#33280F; --amber-tx:#FAD58A;
+      --red:#F07A6E; --red-bg:#3A1915; --red-tx:#FBB3AA;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--text);
+    font-family:Pretendard,"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
+    font-variant-numeric:tabular-nums;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    line-height:1.45;
+  }
+  button{font-family:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  h1,h2,h3,p,ul,ol{margin:0}
+
+  /* ---------- header ---------- */
+  header.top{position:sticky;top:0;z-index:20;background:var(--ground);padding:10px 0 10px}
+  .wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 14px}
+  .brandrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px}
+  .brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;letter-spacing:-.01em}
+  .brand .bmark{width:26px;height:26px;border-radius:9px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:12px;font-weight:900;letter-spacing:-.02em}
+  .brand .bsub{color:var(--quiet);font-weight:700}
+  .pill-live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:5px 11px;white-space:nowrap}
+  .livedot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+  #main{padding-bottom:calc(44px + env(safe-area-inset-bottom))}
+
+  /* ---------- shared ---------- */
+  .card{background:var(--card);border-radius:20px;padding:18px;margin-top:14px}
+  .cardtitle{font-size:15px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tagline{font-size:11.5px;font-weight:800;color:var(--gold);background:color-mix(in srgb, var(--gold) 12%, transparent);padding:4px 8px;border-radius:999px;white-space:nowrap}
+  .cardsub{font-size:13px;color:var(--quiet);margin-top:4px;line-height:1.45}
+  .footnote{font-size:12px;color:var(--quiet);line-height:1.55;margin:12px 4px 0}
+  .footnote b{color:var(--text)}
+  .sub{font-size:14px;color:var(--quiet);line-height:1.5;margin:0 0 12px}
+  .btn{
+    appearance:none;border:0;font:inherit;font-weight:700;font-size:15.5px;line-height:1.2;
+    min-height:54px;padding:10px 18px;border-radius:16px;background:var(--fill);color:var(--text);
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-align:center;
+    transition:transform .12s ease-out, opacity .12s ease-out;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--brand);color:var(--brand-ink)}
+  .btn.ghost{background:var(--fill);color:var(--quiet)}
+  .btn.sm{min-height:46px;font-size:14px;padding:8px 13px;border-radius:14px}
+  .btn.big{min-height:58px;font-size:16.5px;border-radius:17px;width:100%}
+  .btn[disabled]{opacity:.55;pointer-events:none}
+  .btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .roomtag{font-size:12px;font-weight:800;color:var(--brand);background:var(--brand-soft);padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .input{
+    appearance:none;border:0;width:100%;min-height:52px;border-radius:15px;background:var(--fill);
+    padding:0 14px;font:inherit;font-size:16px;font-weight:600;color:var(--text);outline:none;min-width:0;
+  }
+  .input:focus{box-shadow:inset 0 0 0 2px var(--brand)}
+  .input::placeholder{color:var(--faint);font-weight:500}
+  .emptyvet{background:var(--card);border-radius:20px;padding:24px 18px;text-align:center;margin-top:12px}
+  .emptyvet > b{display:block;font-size:15.5px;font-weight:800}
+  .emptyvet p{font-size:12.5px;color:var(--quiet);margin-top:5px;line-height:1.55}
+  .emptyvet p b{display:inline;font-weight:800;color:var(--text)}
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+    background:var(--text);color:var(--card);font-size:13.5px;font-weight:700;padding:11px 16px;border-radius:14px;
+    opacity:0;pointer-events:none;transition:opacity .18s ease-out, transform .18s ease-out;
+    max-width:min(92vw,560px);text-align:center;z-index:60;box-shadow:0 8px 24px rgb(0 0 0/.18);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- desk layout ---------- */
+  .desk-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+  .desk-grid .pane{min-width:0}
+  .desk-grid .pane-pay{display:none}
+  .desk-grid.is-paying .pane-queue{display:none}
+  .desk-grid.is-paying .pane-pay{display:block}
+  @media (min-width:1080px){
+    .desk-grid{grid-template-columns:minmax(0,1fr) minmax(420px,460px)}
+    .desk-grid .pane-pay{display:block}
+    .desk-grid.is-paying .pane-queue{display:block}
+  }
+
+  /* ---------- queue pane ---------- */
+  .qhead{margin-top:0}
+  .qhead-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .qtitle{font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+  .chkbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--quiet)}
+  .chkbar b{color:var(--text);font-weight:900;font-size:15px}
+  .chkbar-sub{font-size:12px;font-weight:700;color:var(--quiet)}
+  .lastcall{margin-top:8px;font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:11px;padding:6px 10px;line-height:1.4}
+  .qtabs{display:flex;gap:4px;background:var(--fill);border-radius:999px;padding:4px;margin-top:12px}
+  .qtab{
+    appearance:none;border:0;flex:1;min-width:0;min-height:44px;border-radius:999px;background:transparent;
+    font-size:13px;font-weight:800;color:var(--quiet);cursor:pointer;padding:0 8px;white-space:nowrap;
+    transition:background .15s ease-out,color .15s ease-out;
+  }
+  .qtab b{font-weight:900}
+  .qtab.on{background:var(--brand);color:var(--brand-ink)}
+  .desk-qlist{display:grid;gap:10px;margin-top:12px}
+  @media (min-width:700px) and (max-width:1079px){
+    .desk-qlist{grid-template-columns:1fr 1fr}
+    .desk-qlist .emptyvet{grid-column:1 / -1}
+  }
+  .desk-qcard{background:var(--card);border-radius:18px;padding:14px 15px;display:flex;flex-direction:column;gap:7px;border:1.5px solid transparent;min-width:0}
+  .desk-qcard[data-qkind="final"]{border-color:color-mix(in srgb, var(--gold) 35%, transparent)}
+  .desk-qcard.sel{box-shadow:inset 0 0 0 2px var(--brand)}
+  .desk-qtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .desk-qbadge{font-size:11.5px;font-weight:900;border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .desk-qbadge.first{background:var(--brand-soft);color:var(--brand)}
+  .desk-qbadge.final{background:color-mix(in srgb, var(--gold) 16%, transparent);color:var(--gold)}
+  .desk-qtime{font-size:12px;font-weight:800;color:var(--quiet);white-space:nowrap}
+  .desk-qelapsed{color:var(--brand)}
+  .desk-qpet{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .desk-qpet span{font-size:13px;font-weight:700;color:var(--quiet)}
+  .desk-qitems{display:flex;flex-wrap:wrap;gap:5px}
+  .desk-qitem{font-size:11.5px;font-weight:700;color:var(--quiet);background:var(--fill);border-radius:999px;padding:3px 8px}
+  .desk-qby{font-size:12px;font-weight:700;color:var(--quiet)}
+  .desk-qbottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:2px}
+  .desk-qamt{font-size:13.5px;font-weight:700;color:var(--quiet)}
+  .desk-qamt b{font-size:18px;font-weight:900;color:var(--text);letter-spacing:-.01em}
+  .desk-qgo{flex:none;font-weight:800}
+  .paid-receipt{font-size:11.5px;font-weight:700;color:var(--quiet);overflow-wrap:anywhere}
+  .paid-qgo{flex:none}
+
+  /* ---------- payment pane ---------- */
+  .pay-card{margin-top:0}
+  .pay-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .pay-top-r{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pay-pet{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:10px;line-height:1.25}
+  .pay-pet span{font-size:14px;font-weight:700;color:var(--quiet)}
+  .pay-meta{font-size:12.5px;font-weight:700;color:var(--quiet);margin-top:3px}
+  .pay-placeholder{margin-top:0}
+  .pay-placeholder > b{display:block;font-size:15px;font-weight:800}
+  .pay-placeholder p{font-size:13px;color:var(--quiet);margin-top:5px;line-height:1.5}
+  .pay-placeholder p b{display:inline;font-weight:800;color:var(--text)}
+  .pay-block{margin-top:14px;background:var(--fill);border-radius:16px;padding:12px 13px}
+  .pay-h{font-size:13px;font-weight:800;color:var(--quiet);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .pay-lines{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+  .pay-lines li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:700}
+  .pay-lines .pl-name{min-width:0;overflow-wrap:anywhere}
+  .pay-lines .pl-amt{flex:none;font-weight:800;color:var(--text)}
+  .pay-lines li.zero{color:var(--quiet)}
+  .pay-lines li.zero .pl-amt{color:var(--quiet)}
+  .pay-sub{margin-top:9px;padding-top:8px;border-top:1px dashed var(--fill-2);display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:800}
+  .pay-sub b{font-size:18px;font-weight:900}
+  .desk-extra{margin-top:12px;background:var(--card);padding:14px 14px 15px;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--fill-2)}
+  .desk-extra-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .desk-extra-chip{
+    appearance:none;border:0;border-radius:999px;background:var(--fill);color:var(--text);
+    font:inherit;font-size:13.5px;font-weight:800;min-height:44px;padding:6px 13px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;transition:transform .12s ease-out;
+  }
+  .desk-extra-chip:active{transform:scale(.96)}
+  .de-chip-amt{font-size:11.5px;font-weight:800;color:var(--brand)}
+  .desk-extra-list{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+  .desk-extra-row{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:12px;padding:6px 8px 6px 11px;font-size:14px;font-weight:700}
+  .desk-extra-row .de-name{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+  .desk-extra-row .de-amt-input{width:100px;flex:none;text-align:right;font-weight:800;min-height:44px;padding:0 10px}
+  .desk-extra-row .de-del{appearance:none;border:0;background:var(--card);color:var(--red-tx);font:inherit;font-size:17px;font-weight:900;line-height:1;width:40px;height:40px;border-radius:11px;cursor:pointer;flex:none}
+  .desk-extra-add{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .desk-extra-add .input{flex:1 1 110px;min-width:0;background:var(--fill)}
+  .desk-extra-add #extra-name{flex:2 1 130px}
+  .desk-extra-add .btn{flex:none}
+  .pay-sum{margin-top:12px;background:var(--fill);border-radius:16px;padding:12px 14px;display:grid;gap:5px}
+  .ps-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;font-weight:700;color:var(--quiet)}
+  .ps-row b{color:var(--text);font-weight:900;font-size:15px}
+  .ps-row.grand{margin-top:5px;padding-top:8px;border-top:1px dashed var(--fill-2);font-size:14.5px;color:var(--text);font-weight:800}
+  .ps-row.grand b{font-size:23px;font-weight:900;color:var(--brand);letter-spacing:-.02em}
+  .pay-method{margin-top:12px}
+  .method-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:7px}
+  .method-btn{
+    appearance:none;border:2px solid transparent;border-radius:15px;background:var(--fill);color:var(--quiet);
+    font:inherit;font-size:15px;font-weight:800;min-height:54px;padding:8px 6px;cursor:pointer;line-height:1.2;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+    transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out;
+  }
+  .method-btn:active{transform:scale(.97)}
+  .method-btn.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+  .pay-complete{margin-top:14px}
+  .pay-locked{margin-top:12px;background:var(--amber-bg);color:var(--amber-tx);border-radius:14px;padding:10px 13px;font-size:13px;font-weight:800;line-height:1.45}
+  .pay-locked b{display:block;font-size:14.5px;font-weight:900}
+
+  /* ---------- receipt ---------- */
+  .receipt{margin-top:14px;background:var(--card);border-radius:18px;padding:14px 14px 15px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--green) 40%, transparent)}
+  .receipt-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .receipt-ok{font-size:16px;font-weight:900;color:var(--green-tx);background:var(--green-bg);border-radius:999px;padding:4px 11px}
+  .receipt-no{font-size:12px;font-weight:800;color:var(--quiet);overflow-wrap:anywhere}
+  .receipt-no b{color:var(--text);font-weight:900}
+  .receipt-note{font-size:12.5px;font-weight:700;color:var(--quiet);line-height:1.5;margin-top:8px}
+  .receipt-lines{margin-top:9px;display:grid;gap:5px}
+  .rl{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:1.45}
+  .rl .rk{flex:none;color:var(--quiet);font-weight:700}
+  .rl .rv{font-weight:800;text-align:right;min-width:0;overflow-wrap:anywhere}
+  .receipt-items{margin-top:10px;border-top:1px dashed var(--fill-2);padding-top:9px;display:grid;gap:5px}
+  .receipt-items .ri{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700}
+  .receipt-items .ri.extra{color:var(--brand)}
+  .receipt-items .ri span:last-child{flex:none;font-weight:800}
+  .receipt-total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid var(--fill-2);font-size:14px;font-weight:800}
+  .receipt-total b{font-size:22px;font-weight:900;color:var(--brand);letter-spacing:-.02em}
+
+  /* ---------- footer (dev helper) ---------- */
+  .desk-foot{margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 2px}
+  .btn-test{
+    appearance:none;border:0;background:var(--fill);color:var(--quiet);font:inherit;font-size:12px;font-weight:700;
+    min-height:36px;padding:4px 11px;border-radius:10px;cursor:pointer;white-space:nowrap;
+  }
+  .btn-test:active{transform:scale(.97)}
+  .foot-note{font-size:11.5px;color:var(--faint);line-height:1.4}
+  @media (max-width:420px){
+    .qtitle{font-size:20px}
+    .method-btn{font-size:13.5px;min-height:50px}
+    .desk-extra-row .de-amt-input{width:88px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="brand"><span class="bmark">군</span>군산동물의료센터 <span class="bsub">데스크 · 결제 전용</span></div>
+      <span class="pill-live"><i class="livedot" aria-hidden="true"></i>실시간 동기화 <span id="live-clock">--:--</span></span>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div id="desk-root"></div>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   군산동물의료센터 · 데스크 결제 전용 (독립 단일 HTML · 2026-12-30)
+   · 접수/결제실(gunsan-demo-view/triage/)과 같은 origin 에서 열려 localStorage 두 키를 그대로 공유한다.
+     1) localStorage['gunsan.emr.payQueue'] — 차트 ⑥ 수납의 [1차 수납 요청] / [최종 정산 요청] 큐
+        레코드 { id, visitId, petName, guardianName, kind:'first'|'final', amount, summaryItems:[{name, amount}],
+                 status:'requested'|'paid', requestedAt, requestedBy, paidAt, paidBy, method, paidVia, receipt }
+        · kind:'final' 의 amount 는 이번에 데스크에서 받을 최종 정산 차액.
+        · 배열 또는 { items|records|queue|list|rows:[…] } 감싼 형태 모두 읽고, 쓸 때는 읽은 형태 그대로 되쓴다.
+        · 결제 완료 시 같은 레코드에 status:'paid', paidAt, paidBy:'데스크', method, paidVia:'desk', receipt
+          (+ 데스크 추가 항목: extraItems, extraTotal, vetAmount, finalAmount) 를 덧붙이고 기존 필드는 보존한다.
+     2) localStorage['gunsan.emr.messenger'] — 원내 메신저 { messages:[ { id, ch, room, text, by, role, at, date, ts, read, kind, from } ] }
+        · 직원 호출(kind:'staffCall') 발신처 표기는 '데스크' (by:'데스크', role:'데스크', from:'desk').
+        · BroadcastChannel('nc-inhouse-msg') 로도 같은 메시지를 보낸다.
+   · 외부 라이브러리·외부 요청(fetch/XHR/웹폰트/CDN) 0건 — 파일 하나로 완결.
+============================================================ */
+(function(){
+  'use strict';
+
+  var QUEUE_KEY = 'gunsan.emr.payQueue';
+  var QUEUE_WRAP_KEYS = ['items', 'records', 'queue', 'list', 'rows'];
+  var MSG_KEY = 'gunsan.emr.messenger';
+  var MSG_BC_NAME = 'nc-inhouse-msg';
+  var MSG_MAX = 200;
+
+  var EXTRA_QUICK = [
+    { id: 'nails', name: '발톱 정리', amount: 5000, emoji: '✂️' },
+    { id: 'ointment', name: '연고', amount: 10000, emoji: '🧴' },
+    { id: 'antiseptic', name: '소독약', amount: 5000, emoji: '🧪' },
+    { id: 'goods', name: '용품', amount: 10000, emoji: '🛍️' }
+  ];
+  var METHODS = [
+    { id: 'card', label: '카드', emoji: '💳' },
+    { id: 'cash', label: '현금', emoji: '💵' },
+    { id: 'transfer', label: '계좌이체', emoji: '🏦' }
+  ];
+
+  var state = {
+    tab: 'wait',            /* 'wait' | 'paid' */
+    view: 'queue',          /* 'queue' | 'pay' */
+    selectedId: null,       /* 결제 진행/영수증을 보고 있는 큐 레코드 id */
+    extras: {},             /* { queueId: [{name, amount}] } — 데스크 추가 항목(요청별) */
+    draftName: '',
+    draftAmt: '',
+    method: 'card',         /* 'card' | 'cash' | 'transfer' */
+    lastReceiptId: null,    /* 이 화면에서 방금 결제 완료한 id */
+    paidNotice: {},         /* 다른 탭에서 결제 완료된 것을 한 번만 토스트로 알리기 위한 표시 */
+    lastCall: null,         /* 마지막으로 보낸 직원 호출 { text, at } */
+    testSeq: 0,
+    lastRefreshAt: null
+  };
+  var msgSeq = 0;
+  var toastTimer = null;
+
+  /* ---------- small helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function hm(ts){ var d = new Date(ts || Date.now()); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function hms(ts){ var d = new Date(ts || Date.now()); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
+  function dateStr(ts){ var d = new Date(ts || Date.now()); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function dateTimeStr(ts){ var t = Number(ts) || 0; if(!t) return '—'; var d = new Date(t); return dateStr(t) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function money(n){ return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+  function toast(msg){
+    var el = $('toast');
+    if(!el) return;
+    el.textContent = String(msg || '');
+    el.classList.add('show');
+    try{ clearTimeout(toastTimer); }catch(e){}
+    toastTimer = setTimeout(function(){ try{ el.classList.remove('show'); }catch(e){} }, 2800);
+  }
+  function setTxt(id, txt){ var el = $(id); if(el) el.textContent = txt; }
+  function scrollTopSoft(){ try{ window.scrollTo({ top: 0, behavior: 'smooth' }); }catch(e){ try{ window.scrollTo(0, 0); }catch(_){} } }
+
+  /* ============================================================
+     공용 결제 요청 큐 — gunsan.emr.payQueue
+     (접수/결제실 데스크 모드의 ncPayQueue* 와 같은 키·같은 정규화 규칙)
+  ============================================================ */
+  function qParse(raw){
+    if(!raw) return null;
+    try{
+      var obj = JSON.parse(raw);
+      if(Array.isArray(obj)) return { arr: obj, wrap: null, obj: null };
+      if(obj && typeof obj === 'object'){
+        for(var i = 0; i < QUEUE_WRAP_KEYS.length; i++){
+          var k = QUEUE_WRAP_KEYS[i];
+          if(Array.isArray(obj[k])) return { arr: obj[k], wrap: k, obj: obj };
+        }
+      }
+    }catch(e){}
+    return null;
+  }
+  function qReadBox(){
+    var raw = null;
+    try{ raw = localStorage.getItem(QUEUE_KEY); }catch(e){ raw = null; }
+    var box = qParse(raw) || { arr: [], wrap: null, obj: null };
+    box.existed = !!raw;
+    return box;
+  }
+  function qWriteBox(box, arr){
+    try{
+      if(box && box.wrap && box.obj && typeof box.obj === 'object'){
+        box.obj[box.wrap] = arr;
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(box.obj));
+      } else {
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(arr));
+      }
+      return true;
+    }catch(e){ return false; }
+  }
+  function qNum(v){
+    if(v == null || v === '') return 0;
+    var n = Number(String(v).replace(/[^\d.-]/g, ''));
+    return isFinite(n) ? Math.max(0, Math.round(n)) : 0;
+  }
+  function qTimeMs(v){
+    if(v == null || v === '') return 0;
+    if(typeof v === 'number') return v < 1e12 ? Math.round(v * 1000) : Math.round(v);
+    var s = String(v).trim();
+    if(/^\d+$/.test(s)){ var n = Number(s); return n < 1e12 ? Math.round(n * 1000) : Math.round(n); }
+    var t = Date.parse(s);
+    if(isFinite(t)) return t;
+    return 0;
+  }
+  function qTimeText(v){
+    if(v == null || v === '') return '';
+    if(typeof v === 'string' && /^\d{1,2}:\d{2}$/.test(v.trim())) return v.trim();
+    var ms = qTimeMs(v);
+    return ms ? hm(ms) : '';
+  }
+  function qKindOf(rec){
+    var k = String((rec && (rec.kind || rec.stage || rec.type)) || '').toLowerCase();
+    return (k === 'final' || k === 'final_settle' || k === 'settle' || k === 'squad' || k === '정산') ? 'final' : 'first';
+  }
+  function qKindLabel(kind){ return kind === 'final' ? '최종 정산 요청' : '1차 수납 요청'; }
+  function qIdOf(rec, idx){
+    var id = rec && (rec.id || rec.qid || rec.queueId);
+    if(id) return String(id);
+    var v = rec && (rec.visitId || rec.visit_id || rec.visit);
+    return (v ? ('v' + v) : ('q' + idx)) + '-' + qKindOf(rec);
+  }
+  function qItemsOf(rec){
+    var out = [];
+    var src = rec && (rec.summaryItems || rec.items || rec.costs || rec.detailItems);
+    if(Array.isArray(src)){
+      src.forEach(function(x){
+        if(x == null) return;
+        if(typeof x === 'string'){ var s = x.trim(); if(s) out.push({ name: s, amount: 0 }); return; }
+        var name = String(x.name || x.label || x.item || x.title || '').trim();
+        var amt = qNum(x.amount != null ? x.amount : (x.total != null ? x.total : (x.price != null ? x.price : 0)));
+        if(name || amt) out.push({ name: name || '항목', amount: amt });
+      });
+    }
+    return out;
+  }
+  function qAmountOf(rec){
+    var raw = rec && (rec.amount != null ? rec.amount : (rec.total != null ? rec.total : rec.requestAmount));
+    var n = qNum(raw);
+    if(n > 0) return n;
+    return qItemsOf(rec).reduce(function(s, x){ return s + x.amount; }, 0);
+  }
+  function qExtrasOf(rec){
+    var src = rec && rec.extraItems;
+    if(!Array.isArray(src)) return [];
+    return src.map(function(x){ return { name: String((x && x.name) || '').trim(), amount: qNum(x && x.amount) }; })
+      .filter(function(x){ return x.name || x.amount; });
+  }
+  function qNorm(rec, idx){
+    if(!rec || typeof rec !== 'object') return null;
+    var kind = qKindOf(rec);
+    var st = String(rec.status || 'requested').toLowerCase();
+    return {
+      id: qIdOf(rec, idx),
+      visitId: String(rec.visitId || rec.visit_id || rec.visit || ''),
+      petName: String(rec.petName || rec.patientName || rec.patient || rec.pet || '').trim(),
+      guardianName: String(rec.guardianName || rec.ownerName || rec.owner || rec.guardian || '').trim(),
+      species: String(rec.species || rec.speciesCode || '').trim(),
+      breed: String(rec.breed || '').trim(),
+      kind: kind,
+      kindLabel: qKindLabel(kind),
+      amount: qAmountOf(rec),
+      summaryItems: qItemsOf(rec),
+      status: st === 'paid' ? 'paid' : ((st === 'cancelled' || st === 'canceled') ? 'cancelled' : 'requested'),
+      requestedAt: rec.requestedAt != null ? rec.requestedAt : (rec.at != null ? rec.at : null),
+      requestedBy: String(rec.requestedBy || rec.by || '').trim(),
+      paidAt: rec.paidAt != null ? rec.paidAt : null,
+      paidBy: String(rec.paidBy || '').trim(),
+      method: String(rec.method || '').trim(),
+      paidVia: String(rec.paidVia || '').trim(),
+      receipt: String(rec.receipt || ''),
+      extraItems: qExtrasOf(rec),
+      extraTotal: rec.extraTotal != null ? qNum(rec.extraTotal) : null,
+      finalAmount: rec.finalAmount != null ? qNum(rec.finalAmount) : null,
+      raw: rec
+    };
+  }
+  function qAll(){
+    var box = qReadBox();
+    var out = [];
+    (box.arr || []).forEach(function(rec, i){ var n = qNorm(rec, i); if(n) out.push(n); });
+    return out;
+  }
+  function qFind(id){
+    var list = qAll();
+    var sid = String(id == null ? '' : id);
+    for(var i = 0; i < list.length; i++){ if(String(list[i].id) === sid) return list[i]; }
+    return null;
+  }
+  function qRequested(){
+    return qAll().filter(function(q){ return q.status === 'requested'; })
+      .sort(function(a, b){ return qTimeMs(a.requestedAt) - qTimeMs(b.requestedAt); });
+  }
+  function qPaid(){
+    return qAll().filter(function(q){ return q.status === 'paid'; })
+      .sort(function(a, b){ return qTimeMs(b.paidAt) - qTimeMs(a.paidAt); });
+  }
+
+  /* ---------- 경과 시간 ---------- */
+  function elapsedText(v){
+    var t = qTimeMs(v);
+    if(!t) return '';
+    var diff = Date.now() - t;
+    if(diff < 60000) return '방금 요청';
+    var min = Math.floor(diff / 60000);
+    if(min < 60) return min + '분 경과';
+    var hr = Math.floor(min / 60), rm = min % 60;
+    if(hr < 24) return hr + '시간' + (rm ? ' ' + rm + '분' : '') + ' 경과';
+    var day = Math.floor(hr / 24), rh = hr % 24;
+    return day + '일' + (rh ? ' ' + rh + '시간' : '') + ' 경과';
+  }
+  function tickElapsed(){
+    try{
+      var els = document.querySelectorAll('[data-since]');
+      for(var i = 0; i < els.length; i++){
+        var el = els[i];
+        var v = el && el.dataset ? Number(el.dataset.since) : 0;
+        if(v) el.textContent = elapsedText(v);
+      }
+    }catch(e){}
+    var lc = $('live-clock');
+    if(lc) lc.textContent = hm(Date.now());
+  }
+
+  /* ---------- 데스크 추가 항목 ---------- */
+  function extrasOf(qid){
+    var id = String(qid == null ? '' : qid);
+    if(!Array.isArray(state.extras[id])) state.extras[id] = [];
+    return state.extras[id];
+  }
+  function extrasTotal(arr){
+    return (Array.isArray(arr) ? arr : []).reduce(function(s, x){
+      return s + Math.max(0, Math.round(Number((x && x.amount) || 0) || 0));
+    }, 0);
+  }
+  function cleanExtras(arr){
+    return (Array.isArray(arr) ? arr : [])
+      .map(function(x){ return { name: String((x && x.name) || '').trim(), amount: Math.max(0, Math.round(Number((x && x.amount) || 0) || 0)) }; })
+      .filter(function(x){ return x.name && x.amount > 0; });
+  }
+
+  /* ---------- 메서드 라벨 ---------- */
+  function methodById(id){
+    for(var i = 0; i < METHODS.length; i++){ if(METHODS[i].id === id) return METHODS[i]; }
+    return null;
+  }
+  function methodLabel(id){ var m = methodById(id); return m ? m.label : String(id || ''); }
+  function paidViaLabel(v){
+    var s = String(v || '');
+    if(s === 'desk') return '데스크 · 결제 전용';
+    if(s === 'triage') return '접수/결제실 데스크 모드';
+    return s;
+  }
+
+  /* ============================================================
+     원내 메신저 — gunsan.emr.messenger (발신처 '데스크')
+  ============================================================ */
+  function msgStamp(now){
+    return { at: hm(now), date: dateStr(now) };
+  }
+  function sendStaffCall(rec){
+    var now = Date.now();
+    var st = msgStamp(now);
+    msgSeq++;
+    var text;
+    if(rec){
+      var who = rec.petName || '아이';
+      if(rec.guardianName) who += ' / ' + rec.guardianName + ' 보호자';
+      text = '데스크 · 직원 호출 — ' + who + ' · ' + st.at;
+    } else {
+      text = '데스크 · 직원 호출 · ' + st.at;
+    }
+    var msg = {
+      id: 'deskmsg-' + now.toString(36) + '-' + msgSeq,
+      ch: '원내', room: '원내', text: text,
+      by: '데스크', role: '데스크',
+      at: st.at, date: st.date, ts: now, read: false, kind: 'staffCall', from: 'desk'
+    };
+    var box = null;
+    try{ var raw = localStorage.getItem(MSG_KEY); box = raw ? JSON.parse(raw) : null; }catch(e){ box = null; }
+    if(!box || typeof box !== 'object' || !Array.isArray(box.messages)) box = { messages: [] };
+    box.messages.push(msg);
+    if(box.messages.length > MSG_MAX) box.messages = box.messages.slice(-MSG_MAX);
+    try{ localStorage.setItem(MSG_KEY, JSON.stringify(box)); }catch(e){}
+    try{
+      if(typeof BroadcastChannel !== 'undefined'){
+        var bc = new BroadcastChannel(MSG_BC_NAME);
+        bc.postMessage({ type: 'inhouse-msg', message: msg });
+        if(bc.close) bc.close();
+      }
+    }catch(e){}
+    state.lastCall = { text: text, at: st.at };
+    toast('🔔 원내 메신저로 직원 호출을 보냈어요 · ' + st.at);
+    render();
+    return msg;
+  }
+
+  /* ============================================================
+     렌더링
+  ============================================================ */
+  function queueCardHtml(q){
+    var reqTxt = qTimeText(q.requestedAt);
+    var items = q.summaryItems || [];
+    var since = qTimeMs(q.requestedAt);
+    return '<article class="desk-qcard' + (state.selectedId === q.id ? ' sel' : '') + '" data-desk-q="1" data-qid="' + esc(q.id) + '" data-qkind="' + q.kind + '">' +
+      '<div class="desk-qtop">' +
+        '<span class="desk-qbadge ' + q.kind + '">' + (q.kind === 'final' ? '🧾 최종 정산 요청' : '💳 1차 수납 요청') + '</span>' +
+        '<span class="desk-qtime">' + (reqTxt ? esc(reqTxt) + ' 요청 · ' : '') + '<span class="desk-qelapsed" data-since="' + since + '">' + esc(elapsedText(q.requestedAt)) + '</span></span>' +
+      '</div>' +
+      '<div class="desk-qpet"><b>' + esc(q.petName || '이름 미입력') + '</b>' + (q.guardianName ? '<span> · 보호자 ' + esc(q.guardianName) + '</span>' : '') + '</div>' +
+      (items.length
+        ? '<div class="desk-qitems">' + items.slice(0, 8).map(function(c){ return '<span class="desk-qitem">' + esc(c.name) + ' ' + money(c.amount) + '</span>'; }).join('') +
+          (items.length > 8 ? '<span class="desk-qitem">+' + (items.length - 8) + '개</span>' : '') + '</div>'
+        : '') +
+      (q.requestedBy ? '<div class="desk-qby">요청: ' + esc(q.requestedBy) + '</div>' : '') +
+      '<div class="desk-qbottom">' +
+        '<span class="desk-qamt">' + (q.kind === 'final' ? '정산 요청 금액 ' : '수납 요청 금액 ') + '<b>' + money(q.amount) + '</b></span>' +
+        '<button type="button" class="btn primary sm desk-qgo" data-act="pay-go" data-id="' + esc(q.id) + '">결제 진행 ›</button>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function paidCardHtml(q){
+    var raw = q.raw || {};
+    var total = q.finalAmount != null ? q.finalAmount : (raw.finalAmount != null ? qNum(raw.finalAmount) : q.amount);
+    return '<article class="desk-qcard paid" data-paid-q="1" data-qid="' + esc(q.id) + '" data-qkind="' + q.kind + '">' +
+      '<div class="desk-qtop">' +
+        '<span class="desk-qbadge ' + q.kind + '">' + (q.kind === 'final' ? '🧾 최종 정산 요청' : '💳 1차 수납 요청') + '</span>' +
+        '<span class="desk-qtime">✅ ' + esc(dateTimeStr(qTimeMs(q.paidAt))) + ' 결제</span>' +
+      '</div>' +
+      '<div class="desk-qpet"><b>' + esc(q.petName || '이름 미입력') + '</b>' + (q.guardianName ? '<span> · 보호자 ' + esc(q.guardianName) + '</span>' : '') + '</div>' +
+      '<div class="desk-qbottom">' +
+        '<span class="desk-qamt">결제 금액 <b>' + money(total) + '</b>' + (q.method ? ' · ' + esc(q.method) : '') + '</span>' +
+        '<button type="button" class="btn ghost sm paid-qgo" data-act="receipt-view" data-id="' + esc(q.id) + '">🧾 영수증 보기 ›</button>' +
+      '</div>' +
+      (q.receipt ? '<div class="paid-receipt">영수증 번호 ' + esc(q.receipt) + (q.paidBy ? ' · 결제자 ' + esc(q.paidBy) : '') + '</div>' : '') +
+    '</article>';
+  }
+
+  function receiptHtml(q, selfPaid){
+    var raw = q.raw || {};
+    var items = q.summaryItems || [];
+    var extras = (q.extraItems && q.extraItems.length) ? q.extraItems : qExtrasOf(raw);
+    var vet = (raw.vetAmount != null && isFinite(Number(raw.vetAmount))) ? Math.max(0, Math.round(Number(raw.vetAmount))) : q.amount;
+    var extraTotal = (raw.extraTotal != null && isFinite(Number(raw.extraTotal))) ? Math.max(0, Math.round(Number(raw.extraTotal))) : extrasTotal(extras);
+    var total = (raw.finalAmount != null && isFinite(Number(raw.finalAmount))) ? Math.max(0, Math.round(Number(raw.finalAmount))) : (q.finalAmount != null ? q.finalAmount : vet + extraTotal);
+    var itemLines = items.length
+      ? items.map(function(c){ return '<div class="ri"><span>' + esc(c.name) + '</span><span>' + money(c.amount) + '</span></div>'; }).join('')
+      : '<div class="ri"><span>' + (q.kind === 'final' ? '최종 정산 금액' : '진료비') + '</span><span>' + money(vet) + '</span></div>';
+    var extraLines = extras.map(function(x){ return '<div class="ri extra"><span>' + esc(x.name) + ' <small>(데스크 추가)</small></span><span>' + money(x.amount) + '</span></div>'; }).join('');
+    return '<div class="receipt" data-receipt="1" data-receipt-id="' + esc(q.id) + '">' +
+      '<div class="receipt-hd"><span class="receipt-ok">✅ 결제 완료</span><span class="receipt-no">영수증 <b>' + esc(q.receipt || '—') + '</b></span></div>' +
+      '<p class="receipt-note">' + (selfPaid ? '결제가 끝났어요. 이 요청은 대기 목록에서 빠졌어요.' : '다른 화면에서 이미 결제 완료된 요청이에요. 다시 결제할 수 없어요.') + '</p>' +
+      '<div class="receipt-lines">' +
+        '<div class="rl"><span class="rk">환축 · 보호자</span><span class="rv">' + esc(q.petName || '이름 미입력') + (q.guardianName ? ' · 보호자 ' + esc(q.guardianName) : '') + '</span></div>' +
+        '<div class="rl"><span class="rk">요청 구분</span><span class="rv">' + esc(q.kindLabel) + '</span></div>' +
+        '<div class="rl"><span class="rk">결제 일시</span><span class="rv">' + esc(dateTimeStr(qTimeMs(q.paidAt))) + '</span></div>' +
+        '<div class="rl"><span class="rk">결제 수단</span><span class="rv">' + esc(q.method || '—') + '</span></div>' +
+        '<div class="rl"><span class="rk">결제자</span><span class="rv">' + esc(q.paidBy || '데스크') + (q.paidVia ? ' · ' + esc(paidViaLabel(q.paidVia)) : '') + '</span></div>' +
+      '</div>' +
+      '<div class="receipt-items">' + itemLines + extraLines + '</div>' +
+      '<div class="receipt-total"><span>최종 결제 금액</span><b>' + money(total) + '</b></div>' +
+    '</div>';
+  }
+
+  function payPanelHtml(sel){
+    if(!sel){
+      return '<div class="card pay-card pay-placeholder" data-pay-placeholder="1">' +
+        '<b>결제할 요청을 골라 주세요</b>' +
+        '<p>왼쪽 <b>결제 대기</b> 목록에서 <b>결제 진행 ›</b>를 누르면 여기에서 데스크 추가 항목·결제 수단을 정하고 결제를 마칠 수 있어요.</p>' +
+      '</div>';
+    }
+
+    var callBtn = (sel.status === 'requested') ? '<button type="button" class="btn ghost sm" data-act="staff-call-sel">🔔 직원 호출</button>' : '';
+    var head = '<div class="pay-top">' +
+        '<button type="button" class="btn ghost sm" data-act="pay-back">‹ 요청 목록으로</button>' +
+        '<span class="pay-top-r">' + callBtn + '<span class="desk-qbadge ' + sel.kind + '">' + (sel.kind === 'final' ? '🧾 최종 정산 요청' : '💳 1차 수납 요청') + '</span></span>' +
+      '</div>' +
+      '<div class="pay-pet"><b>' + esc(sel.petName || '이름 미입력') + '</b>' + (sel.guardianName ? '<span> · 보호자 ' + esc(sel.guardianName) + '</span>' : '') + '</div>' +
+      '<div class="pay-meta">' + (qTimeText(sel.requestedAt) ? esc(qTimeText(sel.requestedAt)) + ' 요청 · ' : '') +
+        (sel.requestedBy ? '요청자 ' + esc(sel.requestedBy) + ' · ' : '') + '경과 <span data-since="' + qTimeMs(sel.requestedAt) + '">' + esc(elapsedText(sel.requestedAt)) + '</span></div>';
+
+    /* 이미 결제 완료(다른 탭 포함) → 결제 잠금 + 영수증 요약만 */
+    if(sel.status !== 'requested'){
+      return '<div class="card pay-card" data-pay-panel="1" data-pay-id="' + esc(sel.id) + '" data-pay-state="' + sel.status + '">' +
+        head +
+        (sel.status === 'paid' ? receiptHtml(sel, state.lastReceiptId === sel.id) : '<div class="pay-locked"><b>결제할 수 없는 요청이에요</b>취소되었거나 사용할 수 없는 상태예요.</div>') +
+        '<button type="button" class="btn big pay-complete" data-act="pay-complete" disabled data-locked="1">✅ ' + (sel.status === 'paid' ? '결제 완료됨 — 다시 결제할 수 없어요' : '결제 불가') + '</button>' +
+      '</div>';
+    }
+
+    var items = sel.summaryItems || [];
+    var itemLines = items.length
+      ? items.map(function(c){ return '<li><span class="pl-name">' + esc(c.name) + '</span><span class="pl-amt">' + money(c.amount) + '</span></li>'; }).join('')
+      : '<li><span class="pl-name">' + (sel.kind === 'final' ? '최종 정산 금액' : '진료비') + '</span><span class="pl-amt">' + money(sel.amount) + '</span></li>';
+
+    var ex = extrasOf(sel.id);
+    var exTotal = extrasTotal(ex);
+    var total = sel.amount + exTotal;
+
+    var rows = ex.length
+      ? '<div class="desk-extra-list" data-desk-extra-list="1">' + ex.map(function(x, i){
+          return '<div class="desk-extra-row" data-desk-extra-row="1" data-idx="' + i + '"><span class="de-name">' + esc(x.name) + '</span>' +
+            '<input class="input de-amt-input" data-extra-amt="1" data-idx="' + i + '" type="text" inputmode="numeric" autocomplete="off" aria-label="' + esc(x.name) + ' 금액" value="' + esc(String(x.amount || '')) + '">' +
+            '<button type="button" class="de-del" data-act="extra-del" data-idx="' + i + '" aria-label="' + esc(x.name) + ' 삭제">×</button></div>';
+        }).join('') + '</div>'
+      : '';
+
+    var chips = EXTRA_QUICK.map(function(c){
+      return '<button type="button" class="desk-extra-chip" data-act="extra-quick" data-id="' + c.id + '">' + c.emoji + ' ' + esc(c.name) + ' <span class="de-chip-amt">' + money(c.amount) + '</span></button>';
+    }).join('');
+
+    var methBtns = METHODS.map(function(m){
+      var on = state.method === m.id;
+      return '<button type="button" class="method-btn' + (on ? ' on' : '') + '" data-act="method" data-id="' + m.id + '" aria-pressed="' + on + '">' + m.emoji + ' ' + m.label + '</button>';
+    }).join('');
+
+    return '<div class="card pay-card" data-pay-panel="1" data-pay-id="' + esc(sel.id) + '" data-pay-state="requested">' +
+      head +
+      '<div class="pay-block">' +
+        '<div class="pay-h">요청 항목 <span class="tagline">선생님 요청</span></div>' +
+        '<ul class="pay-lines" data-pay-items="1">' + itemLines + '</ul>' +
+        '<div class="pay-sub"><span>' + (sel.kind === 'final' ? '정산 요청 금액' : '수납 요청 금액') + '</span><b id="sum-vet">' + money(sel.amount) + '</b></div>' +
+      '</div>' +
+      '<div class="desk-extra" data-desk-extra="1">' +
+        '<div class="cardtitle">🛠️ + 데스크 추가 <span class="tagline">용품 · 발톱 정리 · 연고 · 소독약</span></div>' +
+        '<div class="cardsub">선생님이 확정한 요청 금액 위에 데스크에서 받은 용품·서비스를 더해 <b>한 번에 합산 결제</b>해요. 금액은 예시 금액으로 담기고 아래에서 직접 고칠 수 있어요.</div>' +
+        '<div class="desk-extra-chips" role="group" aria-label="빠른 추가">' + chips + '</div>' +
+        rows +
+        '<div class="desk-extra-add">' +
+          '<input class="input" id="extra-name" data-bind="draftName" type="text" autocomplete="off" placeholder="항목명 (예: 용품)" aria-label="데스크 추가 항목명" value="' + esc(state.draftName) + '">' +
+          '<input class="input" id="extra-amt" data-bind="draftAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="금액(원)" aria-label="데스크 추가 금액" value="' + esc(state.draftAmt) + '">' +
+          '<button type="button" class="btn sm primary" data-act="extra-add">+ 추가</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pay-sum" data-pay-sum="1">' +
+        '<div class="ps-row"><span>선생님 요청 금액</span><b id="sum-vet2">' + money(sel.amount) + '</b></div>' +
+        '<div class="ps-row"><span>+ 데스크 추가</span><b id="sum-extra">' + money(exTotal) + '</b></div>' +
+        '<div class="ps-row grand"><span>= 최종 결제 금액</span><b id="sum-grand">' + money(total) + '</b></div>' +
+      '</div>' +
+      '<div class="pay-method">' +
+        '<div class="pay-h">결제 수단</div>' +
+        '<div class="method-seg" role="group" aria-label="결제 수단">' + methBtns + '</div>' +
+      '</div>' +
+      '<button type="button" class="btn primary big pay-complete" data-act="pay-complete" id="pay-complete-btn">결제 완료 처리 · <span id="pay-complete-amt">' + money(total) + '</span></button>' +
+    '</div>';
+  }
+
+  function render(){
+    var root = $('desk-root');
+    if(!root) return;
+    var all = qAll();
+    var wait = all.filter(function(q){ return q.status === 'requested'; })
+      .sort(function(a, b){ return qTimeMs(a.requestedAt) - qTimeMs(b.requestedAt); });
+    var paid = all.filter(function(q){ return q.status === 'paid'; })
+      .sort(function(a, b){ return qTimeMs(b.paidAt) - qTimeMs(a.paidAt); });
+
+    var sel = null;
+    if(state.selectedId){
+      for(var i = 0; i < all.length; i++){ if(String(all[i].id) === String(state.selectedId)){ sel = all[i]; break; } }
+    }
+    var selMissing = !!state.selectedId && !sel;
+    var paying = state.view === 'pay' && !!state.selectedId;
+
+    var listHtml;
+    if(state.tab === 'paid'){
+      listHtml = paid.length
+        ? '<div class="desk-qlist" data-paid-list="1">' + paid.map(paidCardHtml).join('') + '</div>'
+        : '<div class="emptyvet" data-paid-empty="1"><b>아직 결제 완료 내역이 없어요</b><p>결제를 마치면 여기에 영수증 번호와 함께 남아요.</p></div>';
+    } else {
+      listHtml = wait.length
+        ? '<div class="desk-qlist" data-desk-qlist="1">' + wait.map(queueCardHtml).join('') + '</div>'
+        : '<div class="emptyvet" data-desk-empty="1"><b>지금은 결제 요청 대기가 없어요</b><p>차트 ⑥ 수납에서 <b>1차 수납 요청</b> 또는 <b>최종 정산 요청</b>을 누르면 이 목록에 바로 표시됩니다.</p></div>';
+    }
+
+    var payHtml;
+    if(selMissing){
+      payHtml = '<div class="card pay-card" data-pay-panel="1" data-pay-state="missing">' +
+        '<div class="pay-top"><button type="button" class="btn ghost sm" data-act="pay-back">‹ 요청 목록으로</button></div>' +
+        '<div class="pay-locked" style="margin-top:12px"><b>이 결제 요청은 대기열에서 사라졌어요</b>이미 다른 화면에서 처리됐거나 취소된 요청이에요. 다시 결제할 수 없어요.</div>' +
+        '<button type="button" class="btn big pay-complete" data-act="pay-complete" disabled data-locked="1">✅ 결제할 수 없는 요청이에요</button>' +
+      '</div>';
+    } else {
+      payHtml = payPanelHtml(sel);
+    }
+
+    var tabsHtml = '<div class="qtabs" role="tablist" aria-label="결제 요청 목록">' +
+      '<button type="button" class="qtab' + (state.tab === 'wait' ? ' on' : '') + '" role="tab" aria-selected="' + (state.tab === 'wait') + '" data-act="tab" data-tab="wait">결제 대기 <b>' + wait.length + '</b></button>' +
+      '<button type="button" class="qtab' + (state.tab === 'paid' ? ' on' : '') + '" role="tab" aria-selected="' + (state.tab === 'paid') + '" data-act="tab" data-tab="paid">결제 완료 내역 <b>' + paid.length + '</b></button>' +
+    '</div>';
+
+    root.innerHTML =
+      '<div class="desk-grid' + (paying ? ' is-paying' : '') + '">' +
+        '<section class="pane pane-queue" data-pane="queue">' +
+          '<div class="card qhead" data-desk-screen="1">' +
+            '<div class="qhead-top"><h1 class="qtitle">🖥️ 데스크 · 결제 전용</h1><span class="roomtag">데스크</span></div>' +
+            '<p class="sub" style="margin-top:8px">차트 <b>⑥ 수납</b>에서 보낸 <b>1차 수납 요청 · 최종 정산 요청</b>을 여기서 확인하고 결제해요. 결제가 끝나면 부스·데스크 어디서든 목록에서 바로 빠져요.</p>' +
+            '<div class="chkbar"><span>결제 대기 <b>' + wait.length + '건</b></span><span class="chkbar-sub">완료 ' + paid.length + '건 · 마지막 갱신 ' + (state.lastRefreshAt ? hms(state.lastRefreshAt) : hms(Date.now())) + '</span></div>' +
+            '<div class="btnrow">' +
+              '<button type="button" class="btn ghost sm" data-act="refresh">↻ 요청 목록 새로고침</button>' +
+              '<button type="button" class="btn ghost sm" data-act="staff-call">🔔 직원 호출</button>' +
+            '</div>' +
+            (state.lastCall ? '<div class="lastcall" data-last-call="1">최근 원내 메신저: ' + esc(state.lastCall.text) + '</div>' : '') +
+          '</div>' +
+          tabsHtml +
+          listHtml +
+          '<p class="footnote">결제를 마치면 이 요청은 <b>status: paid</b> 로 바뀌어 다른 부스·데스크 화면에서도 즉시 사라져요. 이미 처리된 요청은 다시 결제할 수 없어요.</p>' +
+        '</section>' +
+        '<section class="pane pane-pay" data-pane="pay">' + payHtml + '</section>' +
+      '</div>' +
+      '<div class="desk-foot">' +
+        '<button type="button" class="btn-test" data-act="test-add">＋ 테스트 요청 1건 넣기</button>' +
+        '<span class="foot-note">개발·시연용 · 실제 차트 없이 결제 요청 큐(gunsan.emr.payQueue)에 샘플 1건을 넣어요</span>' +
+      '</div>';
+  }
+
+  /* ---------- 합계 즉시 갱신(금액 입력 중 — 전체 재렌더 없음 · 포커스 유지) ---------- */
+  function syncTotals(){
+    if(!state.selectedId) return;
+    var sel = qFind(state.selectedId);
+    if(!sel || sel.status !== 'requested') return;
+    var extra = extrasTotal(extrasOf(sel.id));
+    var grand = sel.amount + extra;
+    setTxt('sum-vet', money(sel.amount));
+    setTxt('sum-vet2', money(sel.amount));
+    setTxt('sum-extra', money(extra));
+    setTxt('sum-grand', money(grand));
+    setTxt('pay-complete-amt', money(grand));
+  }
+
+  /* ============================================================
+     액션
+  ============================================================ */
+  function startPay(id){
+    var q = qFind(id);
+    if(!q || q.status !== 'requested'){
+      toast('이미 처리됐거나 없는 결제 요청이에요');
+      render();
+      return false;
+    }
+    state.selectedId = String(q.id);
+    state.view = 'pay';
+    state.tab = 'wait';
+    state.draftName = '';
+    state.draftAmt = '';
+    extrasOf(state.selectedId);
+    render();
+    scrollTopSoft();
+    return true;
+  }
+
+  function backToQueue(){
+    state.view = 'queue';
+    state.selectedId = null;
+    state.draftName = '';
+    state.draftAmt = '';
+    render();
+    scrollTopSoft();
+  }
+
+  function viewReceipt(id){
+    var q = qFind(id);
+    if(!q) { toast('요청을 찾을 수 없어요'); render(); return; }
+    state.selectedId = String(q.id);
+    state.view = 'pay';
+    render();
+    scrollTopSoft();
+  }
+
+  function quickExtra(chipId){
+    var chip = null;
+    for(var i = 0; i < EXTRA_QUICK.length; i++){ if(EXTRA_QUICK[i].id === chipId) chip = EXTRA_QUICK[i]; }
+    if(!chip) return;
+    var sel = state.selectedId ? qFind(state.selectedId) : null;
+    if(!sel || sel.status !== 'requested') return;
+    var arr = extrasOf(sel.id);
+    arr.push({ name: chip.name, amount: chip.amount });
+    render();
+    toast(chip.emoji + ' ' + chip.name + ' ' + money(chip.amount) + ' 추가 · 합계 ' + money(sel.amount + extrasTotal(arr)));
+  }
+
+  function addExtraFromDraft(){
+    var sel = state.selectedId ? qFind(state.selectedId) : null;
+    if(!sel || sel.status !== 'requested') return;
+    var nm = String(state.draftName || '').trim();
+    var amt = Math.max(0, Math.round(Number(String(state.draftAmt == null ? '' : state.draftAmt).replace(/[^\d]/g, '')) || 0));
+    if(!nm){ toast('추가할 항목 이름을 적어 주세요'); return; }
+    if(!(amt > 0)){ toast('금액을 숫자로 적어 주세요'); return; }
+    var arr = extrasOf(sel.id);
+    arr.push({ name: nm, amount: amt });
+    state.draftName = '';
+    state.draftAmt = '';
+    render();
+    toast(nm + ' ' + money(amt) + ' 추가 · 합계 ' + money(sel.amount + extrasTotal(arr)));
+  }
+
+  function delExtra(idx){
+    var sel = state.selectedId ? qFind(state.selectedId) : null;
+    if(!sel || sel.status !== 'requested') return;
+    var arr = extrasOf(sel.id);
+    if(!(idx >= 0) || idx >= arr.length) return;
+    var rm = arr.splice(idx, 1)[0];
+    render();
+    toast(((rm && rm.name) || '항목') + ' 삭제 · 합계 ' + money(sel.amount + extrasTotal(arr)));
+  }
+
+  function makeReceiptNo(now){
+    var d = new Date(now || Date.now());
+    return 'DESK-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds()) + '-' + String(Math.floor(Math.random() * 900) + 100);
+  }
+
+  /* 결제 완료 — 저장소를 다시 읽어 'requested' 인지 확인한 뒤에만 기록(중복 결제 차단) */
+  function completePay(){
+    var id = state.selectedId;
+    if(!id) return false;
+    var box = qReadBox();
+    var arr = box.arr || [];
+    var hitNorm = null, hitRaw = null;
+    for(var i = 0; i < arr.length; i++){
+      var n = qNorm(arr[i], i);
+      if(n && String(n.id) === String(id)){ hitNorm = n; hitRaw = arr[i]; break; }
+    }
+    if(!hitNorm){
+      toast('이미 처리됐거나 없는 결제 요청이에요');
+      render();
+      return false;
+    }
+    if(hitNorm.status !== 'requested'){
+      toast('이미 결제 완료된 요청이에요 · 다시 결제할 수 없어요');
+      render();
+      return false;
+    }
+    var now = Date.now();
+    var base = hitNorm.amount;
+    var extras = cleanExtras(extrasOf(hitNorm.id));
+    var extraTotal = extrasTotal(extras);
+    var total = base + extraTotal;
+    var method = methodLabel(state.method);
+    var receipt = makeReceiptNo(now);
+    /* 같은 레코드에 결과 필드만 덧붙이고 기존 필드는 그대로 보존 */
+    hitRaw.status = 'paid';
+    hitRaw.paidAt = now;
+    hitRaw.paidBy = '데스크';
+    hitRaw.paidVia = 'desk';
+    hitRaw.method = method;
+    hitRaw.receipt = receipt;
+    hitRaw.extraItems = extras;
+    hitRaw.extraTotal = extraTotal;
+    hitRaw.vetAmount = base;
+    hitRaw.finalAmount = total;
+    hitRaw.paidAmount = total;
+    var wrote = qWriteBox(box, arr);
+    if(!wrote){ toast('저장에 실패했어요 · 다시 시도해 주세요'); render(); return false; }
+    delete state.paidNotice[String(hitNorm.id)];
+    state.lastReceiptId = String(hitNorm.id);
+    state.view = 'pay';
+    render();
+    toast('✅ 결제 완료 · ' + money(total) + ' (' + method + ') · 영수증 ' + receipt);
+    return true;
+  }
+
+  /* 다른 화면이 큐를 바꿨을 때(또는 새로고침) — 대기 목록·결제 패널을 라이브 상태로 다시 그린다 */
+  function afterQueueChange(){
+    if(state.selectedId){
+      var q = qFind(state.selectedId);
+      if(!q || q.status !== 'requested'){
+        var key = String(state.selectedId);
+        if(!state.paidNotice[key]){
+          state.paidNotice[key] = true;
+          toast(q ? '다른 화면에서 먼저 처리된 결제 요청이에요 · 결제 버튼을 잠갔어요' : '결제 요청이 대기열에서 사라졌어요 · 결제 버튼을 잠갔어요');
+        }
+      }
+    }
+    render();
+  }
+
+  function doRefresh(){
+    state.lastRefreshAt = Date.now();
+    afterQueueChange();
+    toast('결제 요청 목록을 새로 읽었어요');
+  }
+
+  function addTestRequest(){
+    var box = qReadBox();
+    var now = Date.now();
+    state.testSeq++;
+    var samples = [
+      { kind: 'first', amount: 120000, summaryItems: [{ name: '진찰료', amount: 15000 }, { name: '혈액검사', amount: 105000 }], petName: '콩이', guardianName: '김하늘' },
+      { kind: 'final', amount: 45000, summaryItems: [{ name: '최종 정산 차액', amount: 45000 }], petName: '보리', guardianName: '박서준' }
+    ];
+    var s = samples[(state.testSeq - 1) % samples.length];
+    var id = 'q-test-' + now.toString(36) + '-' + state.testSeq;
+    box.arr.push({
+      id: id, visitId: 'v-test-' + now.toString(36) + '-' + state.testSeq,
+      petName: s.petName, guardianName: s.guardianName, kind: s.kind, amount: s.amount,
+      summaryItems: s.summaryItems.map(function(x){ return { name: x.name, amount: x.amount }; }),
+      status: 'requested', requestedAt: now, requestedBy: '원장 수의사'
+    });
+    qWriteBox(box, box.arr);
+    render();
+    toast('테스트 요청 1건을 넣었어요 · ' + s.petName + ' ' + money(s.amount));
+    return id;
+  }
+
+  /* ============================================================
+     이벤트 (document 위임)
+  ============================================================ */
+  function onClick(e){
+    var t = e && e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if(!t) return;
+    var ds = t.dataset || {};
+    var act = ds.act;
+    if(!act) return;
+    switch(act){
+      case 'refresh': doRefresh(); break;
+      case 'tab': state.tab = (ds.tab === 'paid') ? 'paid' : 'wait'; render(); break;
+      case 'staff-call': sendStaffCall(null); break;
+      case 'staff-call-sel': {
+        var s = state.selectedId ? qFind(state.selectedId) : null;
+        sendStaffCall(s && s.status === 'requested' ? s : null);
+        break;
+      }
+      case 'pay-go': startPay(ds.id); break;
+      case 'pay-back': backToQueue(); break;
+      case 'receipt-view': viewReceipt(ds.id); break;
+      case 'extra-quick': quickExtra(ds.id); break;
+      case 'extra-add': addExtraFromDraft(); break;
+      case 'extra-del': delExtra(parseInt(ds.idx, 10)); break;
+      case 'method': state.method = (ds.id === 'cash' || ds.id === 'transfer') ? ds.id : 'card'; render(); break;
+      case 'pay-complete': completePay(); break;
+      case 'test-add': addTestRequest(); break;
+    }
+  }
+  function onInput(e){
+    var t = e && e.target;
+    if(!t || !t.dataset) return;
+    if(t.dataset.bind === 'draftName'){ state.draftName = String(t.value == null ? '' : t.value); return; }
+    if(t.dataset.bind === 'draftAmt'){ state.draftAmt = String(t.value == null ? '' : t.value).replace(/[^\d]/g, '').slice(0, 9); return; }
+    if(t.dataset.extraAmt){
+      var idx = parseInt(t.dataset.idx, 10);
+      var arr = state.selectedId ? extrasOf(state.selectedId) : [];
+      if(!(idx >= 0) || idx >= arr.length) return;
+      var digits = String(t.value == null ? '' : t.value).replace(/[^\d]/g, '').slice(0, 9);
+      arr[idx].amount = digits ? Math.max(0, parseInt(digits, 10)) : 0;
+      syncTotals();
+    }
+  }
+  function onChange(e){
+    var t = e && e.target;
+    if(!t || !t.dataset) return;
+    if(t.dataset.extraAmt){ render(); }
+  }
+  function onKeydown(e){
+    var t = e && e.target;
+    if(!t || !t.id) return;
+    if(e.key === 'Enter' && (t.id === 'extra-name' || t.id === 'extra-amt')){
+      if(e.preventDefault) e.preventDefault();
+      addExtraFromDraft();
+    }
+  }
+  function onStorage(e){
+    if(!e || e.key == null || e.key === QUEUE_KEY || e.key === MSG_KEY){
+      afterQueueChange();
+    }
+  }
+
+  function boot(){
+    state.lastRefreshAt = Date.now();
+    render();
+    try{ if(typeof setInterval === 'function') setInterval(tickElapsed, 20000); }catch(e){}
+    tickElapsed();
+  }
+
+  document.addEventListener('click', onClick);
+  document.addEventListener('input', onInput);
+  document.addEventListener('change', onChange);
+  document.addEventListener('keydown', onKeydown);
+  window.addEventListener('storage', onStorage);
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  /* 테스트·디버그 훅 (실사용 흐름에는 영향 없음) */
+  window.__desk = {
+    state: state,
+    queueKey: QUEUE_KEY,
+    msgKey: MSG_KEY,
+    extraQuick: EXTRA_QUICK,
+    methods: METHODS,
+    readBox: qReadBox, writeBox: qWriteBox, parse: qParse, norm: qNorm,
+    all: qAll, requested: qRequested, paid: qPaid, find: qFind,
+    elapsedText: elapsedText, methodLabel: methodLabel,
+    render: render, startPay: startPay, backToQueue: backToQueue, viewReceipt: viewReceipt,
+    quickExtra: quickExtra, addExtraFromDraft: addExtraFromDraft, delExtra: delExtra,
+    completePay: completePay, addTestRequest: addTestRequest, sendStaffCall: sendStaffCall,
+    extrasTotal: extrasTotal, cleanExtras: cleanExtras
+  };
+})();
+</script>
+</body>
+</html>
