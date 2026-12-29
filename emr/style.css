@@ -351,6 +351,18 @@ button { cursor: pointer; }
 .kv { font-size: 13px; line-height: 1.5; }
 .kv b { font-weight: 800; }
 .chartcard { background: var(--card); border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+/* 2026-12-30 02:54 · + 단순약/상담 차트(S·P/Rx만) 안내 · 버튼 */
+.chart-simple-note { font-weight: 700; line-height: 1.45; }
+.simple-chart-new-btn { font-weight: 800; }
+/* 2026-12-30 03:00~03:01 · 차트 카드 삭제 버튼 + 2단계 삭제 확인 모달 */
+.chart-hd-actions .chart-del-btn { white-space: nowrap; }
+.chartdel-modal { display: flex; flex-direction: column; gap: 8px; padding: 6px 2px; }
+.chartdel-q { font-size: 17px; font-weight: 900; letter-spacing: -0.01em; }
+.chartdel-info { font-weight: 700; }
+.chartdel-warn { color: var(--red); font-weight: 800; }
+.chartdel-btns { display: flex; gap: 8px; margin-top: 4px; }
+.chartdel-btns .btn { flex: 1 1 0; min-height: 44px; font-size: 14px; font-weight: 800; }
+.chartdel-yes { font-weight: 900; }
 .chartcard.on { box-shadow: inset 0 0 0 2px var(--key); }
 .chart-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .chart-hd-actions { display: flex; align-items: center; gap: 6px; flex: none; }
@@ -1019,6 +1031,15 @@ button.emr-cal-cell:active { transform: scale(.97); }
 /* ---------- v2 · 원내 메신저 (데스크 ↔ 진료실) ---------- */
 .msg-btn .cnt { background: var(--red); color: #FFFFFF; }
 @media (prefers-color-scheme: dark) { .msg-btn .cnt { color: #111214; } }
+/* 2026-12-30 · [항목 9 확장] 호출 알림 → 바깥 원내 메신저 버튼에 '호출' 배지 · 강조 펄스 (읽음 처리 시 해제) */
+.msg-btn .cnt.call-badge { background: var(--red); color: #FFFFFF; font-weight: 900; margin-left: 4px; }
+@media (prefers-color-scheme: dark) { .msg-btn .cnt.call-badge { color: #111214; } }
+.msg-btn .cnt.call-badge[hidden] { display: none; }
+.msg-btn.has-call { border-color: var(--red); animation: msgCallPulse 1.2s ease-in-out infinite; }
+@keyframes msgCallPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .45); } 50% { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0); } }
+.msg-item.call .msg-bubble2 { border: 1.5px solid var(--red); }
+.msg-call-tag { margin-left: 4px; font-size: 10px; }
+@media (max-width: 560px) { .msg-btn .cnt.call-badge { padding: 0 5px; font-size: 10px; } }
 .msg-backdrop { position: fixed; inset: 0; background: rgb(8 10 14 / .35); z-index: 54; }
 .msg-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100vw); max-width: 100vw; background: var(--card); z-index: 55; display: flex; flex-direction: column; gap: 8px; padding: 14px 12px calc(12px + env(safe-area-inset-bottom)); box-shadow: -8px 0 24px rgb(0 0 0 / .18); }
 .msg-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -2119,6 +2140,37 @@ input[data-recall].flash { box-shadow: 0 0 0 2px var(--key); }
 .tx-ing-hd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; }
 .tx-ing-hd .btn { margin-left: auto; }
 .tx-ing-search { width: 100%; }
+/* 2026-12-30 02:32 · 비용 행 아래 인라인 Rx 검색 (내복약·주사 추가 시 새 창 없이 바로 붙음) */
+.cost-rx-inline-row > td { background: var(--fill); padding: 6px 8px; }
+.cxr-box { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cxr-hd { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+.cxr-hd .cxr-hint { font-weight: 600; }
+.cxr-comps { display: flex; flex-wrap: wrap; gap: 5px; }
+.cxr-comp { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; font-size: 11.5px; font-weight: 700; }
+.cxr-comp .xbtn { width: 18px; height: 18px; min-height: 18px; line-height: 1; padding: 0; }
+.cxr-search { width: 100%; font-weight: 800; }
+.cxr-results { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
+.cxr-item { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 10px; padding: 4px 8px; }
+.cxr-main { flex: 1 1 auto; min-width: 0; }
+.cxr-add { white-space: nowrap; }
+.cxr-add { white-space: nowrap; }
+/* 2026-12-30 02:32~02:33 · 인라인 Rx 빠른 입력 프리셋 줄 + [+ 편집] */
+.cxr-quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.cxr-quick-lbl { font-size: 11.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+.cxr-quick-chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.cxr-quick-chip { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer; color: inherit; }
+.cxr-quick-chip:hover { border-color: var(--key); }
+.cxr-quick-chip .sub { font-weight: 600; }
+.cxr-quick-edit { margin-left: auto; white-space: nowrap; }
+.cxr-edit { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.cxr-ed-list { display: flex; flex-direction: column; gap: 4px; }
+.cxr-ed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; }
+.cxr-ed-del { margin-left: auto; }
+.cxr-ed-form { display: flex; flex-direction: column; gap: 5px; border-top: 1px dashed var(--line); padding-top: 6px; }
+.cxr-ed-name { width: 100%; font-weight: 800; }
+.cxr-ed-checks { display: flex; flex-wrap: wrap; gap: 6px; }
+.cxr-ed-chk { font-size: 11.5px; }
+
 .tx-ing-chips { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .tx-ing-grp { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .tx-ing-lbl { font-size: 11px; font-weight: 800; color: var(--quiet); margin-right: 2px; }
@@ -2614,6 +2666,77 @@ input[data-recall].flash { box-shadow: 0 0 0 2px var(--key); }
 
 /* [2] ① 일정 — 달력 먼저 + 아래 2×2 그리드(병원 스케줄 | 예약 / 재진 예정 | 팔로우업 예정) */
 .sched-v2 { gap: 12px; }
+/* 2026-12-30 · ① 일정 시간순 | 담당·작성자별 우측 다단 복원 — 달력(좌) + 보기 전환·목록(우) */
+.sched-v2 > .zones.sched.emr-cal-wrap { align-items: start; gap: 12px; }
+.sched-v2 > .zones.sched.emr-cal-wrap > .zone { min-width: 0; }
+@media (min-width: 1080px) { .sched-v2 > .zones.sched.emr-cal-wrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); } }
+@media (max-width: 1079px) { .sched-v2 > .zones.sched.emr-cal-wrap { grid-template-columns: minmax(0, 1fr); } }
+/* 2026-12-30 · O 아래 결과 보러가기 링크 */
+.o-lab-link-row { justify-content: flex-end; margin-top: 4px; }
+.o-lab-link { font-weight: 800; }
+.explain-top-chk { border: 1.5px solid var(--key); }
+.explain-top-title { font-size: 13px; font-weight: 800; }
+.explain-top-sub { display: block; font-weight: 600; line-height: 1.4; }
+.explain-short .xmode-line { align-items: flex-start; }
+.explain-short .xmode-v { white-space: pre-wrap; }
+.payroom-explain .payroom-lab-inq-row { margin-top: 6px; }
+.payroom-explain .payroom-total .xmode-v b { font-size: 15px; }
+.cop-refer-hint { line-height: 1.45; }
+/* 2026-12-30 · ⑥ 수납 동의서·마약류 요청 줄 · 연동 비용 차트 개편 */
+.bill-consent-req-row { gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.cost-tbl .cost-name-td { min-width: 0; }
+.cost-tbl .cost-del-x { margin-right: 4px; }
+.cost-tbl .cost-inp { width: 100%; max-width: 96px; }
+.cost-tbl .cost-inp-bill { font-weight: 800; border-color: var(--key); }
+.cost-tbl .cost-gross { font-weight: 700; color: var(--quiet); }
+.cost-tbl .cost-disc-badge { margin-left: 4px; font-size: 10.5px; }
+.cost-tbl .pc-total-amt { font-size: 18px; font-weight: 900; letter-spacing: -0.01em; }
+.cost-tbl .pc-total-bill { color: var(--key); font-size: 20px; }
+.cost-tbl .pc-total-lbl { font-size: 14px; font-weight: 800; }
+.pcadd-top { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pcadd-search { min-width: 180px; flex: 1 1 200px; font-weight: 800; }
+.pcadd-dir-name { width: 130px; }
+.pcadd-dir-amt { width: 90px; }
+.pcadd-results { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 46vh; overflow-y: auto; }
+.pcadd-sec { margin-top: 4px; }
+.pcadd-row { display: flex; align-items: center; gap: 8px; background: var(--fill); border-radius: 10px; padding: 6px 8px; }
+.pcadd-main { flex: 1 1 auto; min-width: 0; }
+.pcadd-price { font-weight: 800; color: var(--quiet); white-space: nowrap; }
+.pcadd-confirm { display: flex; flex-direction: column; gap: 6px; }
+.bill-disc-guardian { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.bill-disc-guardian-line { background: var(--amber-bg, var(--fill)); border-radius: 10px; padding: 6px 9px; font-weight: 700; }
+/* 2026-12-30 · [14] ② 접수 접종/사상충/정기관리 통합 카드 · 전체 내역 매트릭스 팝업 */
+.vacc-mgr-out { margin: 8px 0 4px; }
+.vacc-mgr-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.vacc-mgr-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; border: 1.5px solid currentColor; }
+.vacc-mgr-badge.vm-c-blue, .vm-name-td .vm-color-dot.vm-dot-c-blue { color: var(--blue); background: var(--blue-bg); }
+.vacc-mgr-badge.vm-c-green, .vm-name-td .vm-color-dot.vm-dot-c-green { color: var(--green); background: var(--green-bg); }
+.vacc-mgr-badge.vm-c-amber, .vm-name-td .vm-color-dot.vm-dot-c-amber { color: var(--amber); background: var(--amber-bg, var(--fill)); }
+.vacc-mgr-badge.vm-c-violet, .vm-name-td .vm-color-dot.vm-dot-c-violet { color: var(--violet); background: var(--violet-bg); }
+.vacc-mgr-badge.vm-c-red, .vm-name-td .vm-color-dot.vm-dot-c-red { color: var(--red); background: var(--red-bg); }
+.vm-wrap { overflow-x: auto; }
+.vm-tbl { min-width: 860px; }
+.vm-tbl th, .vm-tbl td { padding: 4px 5px; font-size: 11.5px; vertical-align: middle; }
+.vm-name-td { min-width: 190px; }
+.vm-color-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+.vm-name-inp { width: 110px; font-weight: 800; }
+.vm-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 2px; }
+.vm-meta .btn { min-height: 28px; padding: 0 6px; font-size: 10.5px; }
+.vm-date-inp { width: 96px; padding: 3px 4px; font-size: 11px; }
+.vm-dose-cell { position: relative; white-space: nowrap; }
+.vm-dose-cell.has { background: var(--violet-bg); }
+.vm-dose-cell.has .vm-date-inp { font-weight: 800; }
+.vm-dose-cell .vm-dose-x { position: absolute; right: 0; top: -4px; }
+.vm-row.vm-fixed .vm-name-inp { background: var(--fill); }
+.vm-row.vm-c-amber .vm-dose-cell.has { background: var(--amber-bg, var(--fill)); }
+.vm-row.vm-c-green .vm-dose-cell.has { background: var(--green-bg); }
+.vm-row.vm-c-blue .vm-dose-cell.has { background: var(--blue-bg); }
+.vm-next-cell { min-width: 92px; font-weight: 800; }
+.vm-max-cell { white-space: nowrap; }
+.vm-last-cell { white-space: nowrap; }
+/* 2026-12-30 · 접수실 직원 호출 → 원내 메신저 알림 버튼 */
+.rec-staff-call-btn { white-space: nowrap; }
+.payroom-lab-inq-row { flex-wrap: wrap; }
 .sched-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .sched-grid2 > .panel { min-width: 0; }
 @media (max-width: 820px) { .sched-grid2 { grid-template-columns: minmax(0, 1fr); } }

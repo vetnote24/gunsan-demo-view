@@ -5868,7 +5868,16 @@ function simExcelWatch() {
   showToast('12/30 구충 예정 알림이 보호자 캘린더에 들어갔습니다!');
 }
 
-function openModal(id) { document.getElementById(id).classList.add('open'); }
+function openModal(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('open');
+  /* 2026-12-30 · 스크롤 위치 유지: 새 모달(상세 화면)은 맨 위에서 시작 — 열 때 모달 내부 scrollTop 초기화 */
+  try {
+    var m = el.querySelector ? el.querySelector('.modal') : null;
+    if (m) m.scrollTop = 0;
+  } catch (e) {}
+}
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 /* Reviews (Guardian + Desk management) */
@@ -6319,6 +6328,8 @@ function setMode(m) {
 function setGTab(t) {
   /* 2026-12-29 · [주차장] 숨김 탭(용품=retail · shop 등 별칭)으로 들어오면 안전한 기본 탭(일정)으로 폴백 */
   t = wfGTabResolve(t);
+  /* 2026-12-30 · 스크롤 위치 유지: '다른 탭으로 전환'할 때만 맨 위로 리셋 · 같은 탭 재렌더는 현재 위치 유지 */
+  var prevGTab = state.gTab;
   state.gTab = t;
   WF_G_TABS.forEach(id => {
     const el = document.getElementById('gTab-' + id);
@@ -6332,6 +6343,7 @@ function setGTab(t) {
   });
   /* 2026-12-25 · 상담/문의 탭을 열면 병원 메시지 읽음 처리(미완료 간편 접수 요청 건수는 배지에 유지) */
   if (t === 'chat') wfMarkChatRead();
+  if (prevGTab !== t) wfSgArmResetTop();
   renderGuardian();
 }
 
@@ -9178,7 +9190,10 @@ function wfToggleRecCard(rid) {
   wfRenderPublicRecords();
   try {
     const btn = document.querySelector('#petRecordList [data-rec-toggle="' + String(rid).replace(/"/g, '\\"') + '"]');
-    if (btn && btn.focus) btn.focus();
+    /* 2026-12-30 · 스크롤 위치 유지: 펼친 카드로 포커스만 되돌리고 브라우저 자동 스크롤은 막는다 */
+    if (btn && btn.focus) {
+      try { btn.focus({ preventScroll: true }); } catch (e2) { btn.focus(); }
+    }
   } catch (e) {}
   return next;
 }
@@ -10123,6 +10138,150 @@ function wfRoomNameFix(s) {
   return String(s == null ? '' : s).replace(/상담\s*\/\s*결제실/g, '접수/결제실');
 }
 
+/* ============================================================
+   2026-12-30 · 전역 스크롤 위치 유지 (같은 탭·같은 화면 재렌더 시 화면이 위로 튀지 않게)
+   · 재렌더 직전 window.scrollY 와 열린 모달(.modal-bg.open .modal) · 분할 패널(.pane) 의 scrollTop 을 저장하고
+     재렌더 직후 같은 위치로 되돌린다(다음 프레임에 한 번 더 확인해 보정).
+   · 하단 탭 전환(setGTab · 다른 탭)과 새 모달 열기(openModal)는 맨 위에서 시작한다.
+   · 상담 채팅(#chatBox)은 기존처럼 최신 메시지로 자동 스크롤한다(기존 기능 유지 · 복원 대상에서 제외).
+   ============================================================ */
+var WF_SCROLL_GUARD_VER = '2026-12-30';
+var WF_SG_SELECTOR = '.modal-bg.open .modal, .pane';
+var WF_SG_DEPTH = 0;
+var WF_SG_PENDING = null;
+var WF_SG_RESET_NEXT = false;
+var WF_SG_TOKEN = 0;
+var WF_SG_WRAPPED = [];
+
+function wfSgWinY() {
+  var y = 0;
+  try { y = (window.scrollY != null ? window.scrollY : window.pageYOffset) || 0; } catch (e) { y = 0; }
+  y = Number(y) || 0;
+  return y > 0 ? y : 0;
+}
+function wfSgDocMaxY() {
+  var h = 0, vh = 0;
+  try {
+    var d = document.documentElement || {}, b = document.body || {};
+    h = Math.max(Number(d.scrollHeight) || 0, Number(b.scrollHeight) || 0);
+    vh = Number(window.innerHeight) || Number(d.clientHeight) || 0;
+  } catch (e) {}
+  return Math.max(0, h - vh);
+}
+function wfSgScrollTop() {
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function wfSgElKey(el) {
+  if (!el) return '';
+  if (el.id) return '#' + el.id;
+  try {
+    var bg = el.closest ? el.closest('.modal-bg') : null;
+    if (bg && bg.id) return '#' + bg.id + ' .modal';
+  } catch (e) {}
+  return '';
+}
+function wfSgFindEl(key) {
+  if (!key) return null;
+  try {
+    var s = String(key);
+    var sp = s.indexOf(' ');
+    if (sp === -1) return document.getElementById(s.charAt(0) === '#' ? s.slice(1) : s);
+    var head = s.slice(0, sp);
+    var tail = s.slice(sp + 1);
+    var box = document.getElementById(head.charAt(0) === '#' ? head.slice(1) : head);
+    return (box && box.querySelector) ? box.querySelector(tail) : null;
+  } catch (e) {}
+  return null;
+}
+function wfSgCapture() {
+  var snap = { y: wfSgWinY(), scrolls: [] };
+  try {
+    var nodes = document.querySelectorAll ? document.querySelectorAll(WF_SG_SELECTOR) : [];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var top = Number(el && el.scrollTop) || 0;
+      if (top <= 0) continue;
+      var key = wfSgElKey(el);
+      if (key) snap.scrolls.push({ key: key, top: top });
+    }
+  } catch (e) {}
+  return snap;
+}
+function wfSgApply(snap) {
+  if (!snap) return;
+  try { if (wfSgWinY() !== snap.y) window.scrollTo(0, snap.y); } catch (e) {}
+  var list = snap.scrolls || [];
+  for (var i = 0; i < list.length; i++) {
+    var el = wfSgFindEl(list[i].key);
+    if (!el) continue;
+    if ((Number(el.scrollTop) || 0) !== list[i].top) el.scrollTop = list[i].top;
+  }
+}
+/* 같은 프레임 뒤(레이아웃 뒤)에 한 번 더 확인 — 목표보다 위로 밀렸고 그만큼 스크롤 가능하면 되돌린다 */
+function wfSgRecheck(snap, token) {
+  try {
+    if (token !== WF_SG_TOKEN) return;
+    var cur = wfSgWinY();
+    if (cur < snap.y && wfSgDocMaxY() >= snap.y) window.scrollTo(0, snap.y);
+    var list = snap.scrolls || [];
+    for (var i = 0; i < list.length; i++) {
+      var el = wfSgFindEl(list[i].key);
+      if (!el) continue;
+      var top = Number(el.scrollTop) || 0;
+      if (top < list[i].top && ((Number(el.scrollHeight) || 0) - (Number(el.clientHeight) || 0)) >= list[i].top) el.scrollTop = list[i].top;
+    }
+  } catch (e) {}
+}
+function wfSgScheduleRecheck(snap) {
+  if (typeof requestAnimationFrame !== 'function') return;
+  var token = WF_SG_TOKEN;
+  try { requestAnimationFrame(function () { wfSgRecheck(snap, token); }); } catch (e) {}
+}
+function wfSgBefore() {
+  if (WF_SG_DEPTH > 0) { WF_SG_DEPTH += 1; return; }
+  WF_SG_DEPTH = 1;
+  WF_SG_TOKEN += 1;
+  if (WF_SG_RESET_NEXT) { WF_SG_RESET_NEXT = false; WF_SG_PENDING = { reset: true }; return; }
+  WF_SG_PENDING = wfSgCapture();
+}
+function wfSgAfter() {
+  if (WF_SG_DEPTH <= 0) return;
+  WF_SG_DEPTH -= 1;
+  if (WF_SG_DEPTH > 0) return;
+  var snap = WF_SG_PENDING;
+  WF_SG_PENDING = null;
+  if (!snap) return;
+  if (snap.reset) { wfSgScrollTop(); return; }
+  wfSgApply(snap);
+  if (snap.y > 0 || (snap.scrolls && snap.scrolls.length)) wfSgScheduleRecheck(snap);
+}
+/* 하단 탭 전환처럼 '새 화면으로 명시적 이동' 할 때 다음 재렌더의 스크롤 복원을 건너뛰고 맨 위로 보낸다 */
+function wfSgArmResetTop() { WF_SG_RESET_NEXT = true; }
+function wfSgGuardFn(fn) {
+  function guarded() {
+    wfSgBefore();
+    try { return fn.apply(this, arguments); }
+    finally { wfSgAfter(); }
+  }
+  guarded.__wfSgWrapped = true;
+  return guarded;
+}
+/* 같은 화면 재렌더 함수들에 스크롤 저장·복원 래퍼 씌우기 (한 번만 · 이미 씌운 함수는 건너뜀) */
+function wfSgInstall(names) {
+  var g = (typeof globalThis !== 'undefined') ? globalThis : (typeof window !== 'undefined' ? window : null);
+  if (!g) return 0;
+  var n = 0;
+  for (var i = 0; i < names.length; i++) {
+    var k = names[i];
+    var fn = g[k];
+    if (typeof fn !== 'function' || fn.__wfSgWrapped) continue;
+    g[k] = wfSgGuardFn(fn);
+    WF_SG_WRAPPED.push(k);
+    n += 1;
+  }
+  return n;
+}
+
 /* ---------- 화면 렌더 ---------- */
 function renderGuardian() {
   renderCalPetFilter();
@@ -10249,6 +10408,23 @@ function wfBoot() {
   if (!window._wfStaffCooldownTimer) window._wfStaffCooldownTimer = setInterval(wfUpdateStaffReqBtn, 1000);
   if (!window._wfPreregiTimer) window._wfPreregiTimer = setInterval(wfRenderPreregiEntry, 1200);
 }
+
+/* 2026-12-30 · 전역 스크롤 위치 유지 — 같은 탭·같은 화면에서 도는 재렌더 함수 전수(보호자 앱 화면)에 스크롤 저장·복원 래퍼 적용 */
+var WF_SG_WRAPPED_COUNT = wfSgInstall([
+  'renderGuardian',
+  'renderCalPetFilter', 'renderCalVetFilter', 'renderCalendar', 'renderCalDetail',
+  'renderHoursSummary', 'renderMyReservations',
+  'wfRenderGuardianChatBar', 'renderChatBoxes',
+  'renderPetsTab', 'wfRenderStarMemory', 'wfRenderPointsCard', 'wfRenderBillingCard',
+  'wfRenderInpatientPhotos', 'wfRenderResultNotices', 'wfRenderPublicRecords', 'wfToggleRecCard',
+  'renderGuardianReviews', 'toggleReviewForm', 'wfRenderHomeFaq', 'wfRenderWaitShortcut',
+  'wfRenderPreregiPetChips', 'wfRenderPreregiReasonChips',
+  'wfRenderQuickCheckinPetChips', 'wfRenderQuickCheckinReasonChips', 'wfRenderQuickCheckinTimeChips',
+  'wfRenderQuickCheckinBanner', 'wfRenderQuickCheckinChatCard',
+  'wfRenderRetail',
+  'wfRenderResvPetChips', 'wfSyncResvTimeSelect', 'wfRenderResvVetOptions', 'wfRenderResvVetSchedule',
+  'wfRenderCareChecks', 'wfRenderInpPresets', 'wfRenderInpPreview'
+]);
 
 wfBoot();
 
