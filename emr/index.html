@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>군산동물의료센터 로컬 EMR</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand-row">
+      <div class="brand-left">
+        <div class="brand-title-row">
+          <div class="brand-title">군산동물의료센터 · 로컬 EMR</div>
+          <button class="btn sm msg-btn" data-act="msg-toggle" id="msgBtn" aria-label="원내 메신저">💬 원내 메신저 <span class="cnt hot" id="msgUnread">0</span></button>
+        </div>
+        <div class="brand-sub">
+          <span><i class="led" aria-hidden="true"></i> LAN 내부망</span>
+          <span>구독료 0원</span>
+          <span class="mono" id="latency">0.03s</span>
+          <span id="backupBadge">백업 대기</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="row" id="actorBox"></span>
+        <span class="att-box" id="attBox"></span>
+      </div>    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="EMR 모듈">
+      <button class="tab on" data-tab="schedule" role="tab">① 일정</button>
+      <button class="tab" data-tab="reception" role="tab">② 접수</button>
+      <button class="tab" data-tab="clinic" role="tab">③ 진료 <span class="cnt" id="pillWait">0</span></button>
+      <button class="tab" data-tab="lab" role="tab">④ 검사 <span class="cnt" id="pillLab">0</span></button>
+      <button class="tab" data-tab="inpatient" role="tab">⑤ 입원 <span class="cnt" id="pillInp">0</span></button>
+      <button class="tab" data-tab="billing" role="tab">⑥ 수납 <span class="cnt" id="pillBill">0</span></button>
+      <button class="tab" data-tab="inquiries" role="tab">⑦ 어플관리 <span class="cnt" id="pillInq">0</span></button>
+      <button class="tab" data-tab="etc" role="tab">⑧ 기타 <span class="cnt" id="pillNims">0</span></button>
+    </nav>
+    <div class="kpis">
+      <span>대기 <b id="kpiWait">0</b></span>
+      <span>검사 <b id="kpiLab">0</b></span>
+      <span>입원 <b id="kpiInp">0</b></span>
+      <span>앱 문의 <b id="kpiInq">0</b></span>
+      <span>NIMS <b id="kpiNims">0</b></span>
+      <span>수납 <b id="kpiRev">0원</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="view" id="view-schedule" aria-label="① 일정"></section>
+  <section class="view hidden" id="view-reception" aria-label="② 접수"></section>
+  <section class="view hidden" id="view-clinic" aria-label="③ 진료"></section>
+  <section class="view hidden" id="view-lab" aria-label="④ 검사"></section>
+  <section class="view hidden" id="view-inpatient" aria-label="⑤ 입원"></section>
+  <section class="view hidden" id="view-billing" aria-label="⑥ 수납"></section>
+  <section class="view hidden" id="view-inquiries" aria-label="⑦ 어플관리"></section>
+  <section class="view hidden" id="view-etc" aria-label="⑧ 기타"></section>
+</main>
+
+<div id="zoomRoot" class="zoom-root hidden" role="dialog" aria-modal="true" aria-label="크게 보기">
+  <div class="zoom-panel">
+    <div class="zoom-hd">
+      <div class="zoom-hd-main">
+        <div class="zoom-title" id="zoomTitle">🔍 크게 보기</div>
+        <div class="zoom-pt-wrap" id="zoomPtBadge"></div>
+      </div>
+      <button type="button" class="sheet-close" data-act="zoom-close" id="zoomCloseBtn">✕ 닫기</button>
+    </div>
+    <div class="zoom-body" id="zoomBody"></div>
+  </div>
+</div>
+
+<div id="sheet-root"></div>
+<div id="msg-root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

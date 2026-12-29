@@ -1,0 +1,2149 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F8F4EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15130F" media="(prefers-color-scheme: dark)">
+<title>케어스쿨</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --ground:#F8F4EC;
+    --card:#FFFFFF;
+    --fill:#F2ECE0;
+    --fill-2:#EAE3D4;
+    --line:rgba(80,62,34,.14);
+    --text:#2A2620;
+    --quiet:#5B5448;
+    --faint:#6C6456;
+    --sage:#3E6B52;
+    --sage-ink:#274C3B;
+    --sage-soft:#E3EFE6;
+    --btn-bg:#3E6B52;
+    --btn-ink:#FFFFFF;
+    --apricot:#B4591C;
+    --apricot-ink:#8C4414;
+    --apricot-soft:#FBECDD;
+    --lav:#6A5D8C;
+    --lav-ink:#4A3F69;
+    --lav-soft:#ECE8F5;
+    --red:#A93A2C;
+    --red-soft:#FAE9E5;
+    --neutral-soft:#EFE9DC;
+    --nav-bg:rgba(255,252,246,.95);
+    --shadow:0 1px 2px rgba(70,52,24,.05), 0 6px 20px rgba(70,52,24,.05);
+    --sheet-shadow:0 -10px 40px rgba(40,28,10,.22);
+    --backdrop:rgba(24,18,8,.45);
+    --top-h:60px;
+    --nav-h:59px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ground:#15130F;
+      --card:#211E18;
+      --fill:#2B2720;
+      --fill-2:#38332A;
+      --line:rgba(255,240,215,.13);
+      --text:#F4EFE4;
+      --quiet:#C7BEAD;
+      --faint:#A79D8C;
+      --sage:#8FC7A6;
+      --sage-ink:#B4E0C5;
+      --sage-soft:rgba(143,199,166,.15);
+      --btn-bg:#8FC7A6;
+      --btn-ink:#10231A;
+      --apricot:#EBA676;
+      --apricot-ink:#F3BE96;
+      --apricot-soft:rgba(235,166,118,.16);
+      --lav:#B4A7D8;
+      --lav-ink:#CEC4E8;
+      --lav-soft:rgba(180,167,216,.16);
+      --red:#F09386;
+      --red-soft:rgba(240,147,134,.16);
+      --neutral-soft:#332E25;
+      --nav-bg:rgba(27,24,19,.95);
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+      --sheet-shadow:0 -10px 40px rgba(0,0,0,.5);
+      --backdrop:rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  html,body{
+    margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;
+    background:var(--ground);color:var(--text);
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+    font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%;
+  }
+  button,input,select,textarea{font:inherit;color:inherit;}
+  button{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  h1,h2,h3,p,dl,dd,dt,figure{margin:0;}
+  .hero-s,.sec-sub,.empty,.acc-body,.req-main,.req-sub,.ev-t,.ev-s,.next-s,.next-other,.row-t,.row-s,.mc-val,.mem-quote,.mem-meta,.mem-dday,.mem-hide-note,.cons-txt,.sw-s,.alert-note,.foot-note,.bubble{word-break:keep-all;overflow-wrap:anywhere;}
+  :focus-visible{outline:2.5px solid var(--sage);outline-offset:2px;}
+
+  /* ---------- header ---------- */
+  .top{
+    position:sticky;top:0;z-index:40;
+    padding-top:env(safe-area-inset-top);
+    height:calc(var(--top-h) + env(safe-area-inset-top));
+    background:var(--nav-bg);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{height:var(--top-h);max-width:900px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0;}
+  .logo{width:36px;height:36px;flex:0 0 auto;display:block;}
+  .brand-name{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.2;}
+  .brand-sub{font-size:11.5px;color:var(--quiet);line-height:1.3;white-space:nowrap;}
+  .top-note{font-size:11.5px;font-weight:700;color:var(--sage-ink);background:var(--sage-soft);padding:5px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto;}
+
+  /* ---------- panels ---------- */
+  main{display:block;}
+  .tabpanel{
+    max-width:760px;margin:0 auto;
+    padding:8px 16px calc(100px + env(safe-area-inset-bottom));
+  }
+  @media (min-width:900px){
+    .tabpanel{max-width:900px;padding-left:24px;padding-right:24px;}
+  }
+  .hero{padding:8px 2px 12px;}
+  .hero-k{font-size:12.5px;font-weight:700;color:var(--sage);margin-bottom:2px;}
+  .hero h1{font-size:21px;line-height:1.3;letter-spacing:-.02em;font-weight:800;}
+  .hero-s{margin-top:4px;color:var(--quiet);font-size:13.5px;line-height:1.5;}
+
+  .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
+  .col{display:flex;flex-direction:column;gap:14px;min-width:0;}
+  @media (min-width:900px){
+    .cols{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);align-items:start;gap:18px;}
+  }
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:14px;box-shadow:var(--shadow);min-width:0;
+  }
+  .sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .sec-h h2{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.35;min-width:0;}
+  .sec-t{font-size:14.5px;font-weight:800;}
+  .sec-sub{margin-top:4px;font-size:13px;color:var(--quiet);line-height:1.5;}
+  .sec-h + .sec-sub{margin-top:6px;}
+
+  .badge{display:inline-flex;align-items:center;white-space:nowrap;font-size:11px;font-weight:700;line-height:1.2;padding:4px 8px;border-radius:999px;letter-spacing:.01em;}
+  .badge.sage{background:var(--sage-soft);color:var(--sage-ink);}
+  .badge.apricot{background:var(--apricot-soft);color:var(--apricot-ink);}
+  .badge.lav{background:var(--lav-soft);color:var(--lav-ink);}
+  .badge.n{background:var(--neutral-soft);color:var(--quiet);}
+  .badge.warn{background:var(--apricot-soft);color:var(--apricot-ink);}
+  .badge.danger{background:var(--red-soft);color:var(--red);}
+
+  .empty{font-size:13.5px;color:var(--quiet);line-height:1.55;padding:6px 2px;}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:48px;padding:0 16px;border-radius:14px;border:1.5px solid transparent;
+    font-weight:800;font-size:15px;text-decoration:none;line-height:1.2;
+    transition:transform .06s ease, filter .15s ease;
+  }
+  .btn:active{transform:scale(.985);}
+  .btn.primary{background:var(--btn-bg);color:var(--btn-ink);}
+  .btn.ghost{background:var(--card);color:var(--sage-ink);border-color:var(--line);}
+  .btn.block{width:100%;}
+  .btn.big{min-height:54px;font-size:16px;}
+  .linkbtn{
+    display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin-left:-8px;
+    background:transparent;border:0;border-radius:10px;
+    font-size:13.5px;font-weight:700;color:var(--sage);text-decoration:underline;text-underline-offset:3px;
+  }
+  .linkbtn.danger{color:var(--red);}
+  .linkbtn.plain{text-decoration:none;}
+
+  /* ---------- schedule ---------- */
+  .week .week-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .week .week-head .sp{flex:1;}
+  .week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
+  .day{
+    appearance:none;border:1.5px solid transparent;background:transparent;border-radius:12px;
+    min-height:58px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    font-weight:600;color:var(--text);
+  }
+  .day .dw{font-size:11px;color:var(--quiet);font-weight:700;}
+  .day .dn{font-size:16px;font-weight:800;line-height:1.15;}
+  .day .dots{height:6px;display:flex;align-items:center;gap:2px;}
+  .day .dots i{width:4.5px;height:4.5px;border-radius:50%;background:var(--sage);display:block;}
+  .day.today{border-color:var(--sage);}
+  .day.today .dw{color:var(--sage);}
+  .day.sel{background:var(--sage-soft);border-color:var(--sage);}
+  .day.sel .dn{color:var(--sage-ink);}
+  .day:active{background:var(--fill);}
+
+  .action-row{display:flex;flex-direction:column;gap:8px;}
+  @media (min-width:560px){ .action-row{flex-direction:row;} .action-row .btn{flex:1;} }
+
+  .req-list{display:flex;flex-direction:column;gap:10px;margin-top:10px;}
+  .req{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--fill);display:flex;flex-direction:column;gap:4px;min-width:0;}
+  .req.new{animation:flash 1.6s ease;}
+  @keyframes flash{0%{background:var(--sage-soft);border-color:var(--sage);}100%{background:var(--fill);border-color:var(--line);}}
+  .req-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .req-when{margin-left:auto;font-size:12.5px;color:var(--quiet);font-weight:600;}
+  .req-main{font-size:15px;font-weight:800;overflow-wrap:anywhere;}
+  .req-sub{font-size:13px;color:var(--quiet);overflow-wrap:anywhere;}
+  .req-foot{display:flex;justify-content:flex-end;margin-top:2px;}
+  .req-foot .linkbtn{margin-left:0;}
+
+  .ev-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;}
+  .ev{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);min-width:0;}
+  .ev:first-child{border-top:0;}
+  .ev-time{flex:0 0 46px;font-size:13px;font-weight:800;color:var(--sage);padding-top:1px;font-variant-numeric:tabular-nums;}
+  .ev-time.ev-tag{font-size:11.5px;color:var(--apricot-ink);padding-top:3px;}
+  .ev-body{min-width:0;flex:1;}
+  .ev-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:3px;}
+  .ev-t{font-size:14.5px;font-weight:700;overflow-wrap:anywhere;}
+  .ev-s{font-size:12.5px;color:var(--quiet);margin-top:1px;overflow-wrap:anywhere;}
+
+  .accord{display:block;}
+  .accord + .accord{border-top:1px solid var(--line);margin-top:2px;padding-top:2px;}
+  .accord summary{
+    list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    min-height:48px;cursor:pointer;font-weight:800;font-size:14.5px;padding:2px 2px;
+  }
+  .accord summary::-webkit-details-marker{display:none;}
+  .accord summary .sum-l{display:flex;align-items:center;gap:6px;min-width:0;}
+  .accord summary .chev{width:9px;height:9px;border-right:2px solid var(--quiet);border-bottom:2px solid var(--quiet);transform:rotate(45deg);transition:transform .18s;flex:0 0 auto;margin-right:5px;}
+  .accord[open] summary .chev{transform:rotate(-135deg);}
+  .acc-body{padding:0 2px 10px;font-size:13.5px;color:var(--quiet);line-height:1.65;}
+  .acc-body b{color:var(--text);}
+  .acc-body .li{display:flex;gap:6px;padding:2px 0;min-width:0;}
+  .acc-body .li::before{content:'';flex:0 0 5px;width:5px;height:5px;border-radius:50%;background:var(--sage);margin-top:8px;}
+  .acc-body .qa{padding:6px 0;border-top:1px dashed var(--line);}
+  .acc-body .qa:first-child{border-top:0;padding-top:2px;}
+  .acc-body .q{font-weight:700;color:var(--text);font-size:13.5px;}
+  .acc-body .a{margin-top:2px;}
+
+  /* ---------- pets ---------- */
+  .pets-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .pet{padding:12px;display:flex;flex-direction:column;gap:8px;}
+  .pet-head{display:flex;align-items:center;gap:8px;min-width:0;}
+  .pavatar{width:46px;height:46px;border-radius:50%;flex:0 0 auto;overflow:hidden;display:block;}
+  .pavatar svg{width:100%;height:100%;display:block;}
+  .pet-id{min-width:0;}
+  .pet-name{font-size:15.5px;font-weight:800;line-height:1.25;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;}
+  .pet-kind{font-size:11.5px;font-weight:700;color:var(--quiet);}
+  .pet-meta{font-size:12px;color:var(--quiet);margin-top:1px;}
+  .pet-dl{display:flex;flex-direction:column;gap:5px;font-size:12.5px;}
+  .pet-dl > div{display:flex;gap:6px;min-width:0;}
+  .pet-dl dt{flex:0 0 52px;color:var(--faint);font-weight:600;}
+  .pet-dl dd{min-width:0;flex:1;overflow-wrap:anywhere;font-weight:600;}
+  .dday{display:inline-block;margin-left:4px;font-size:11px;font-weight:800;color:var(--apricot-ink);background:var(--apricot-soft);padding:1px 6px;border-radius:999px;vertical-align:1px;}
+
+  .next-card{margin-top:10px;border-radius:14px;background:var(--apricot-soft);padding:12px 14px;min-width:0;}
+  .next-k{font-size:11.5px;font-weight:800;color:var(--apricot-ink);}
+  .next-t{font-size:16px;font-weight:800;letter-spacing:-.01em;margin-top:1px;}
+  .next-t b{color:var(--apricot-ink);}
+  .next-s{font-size:12.5px;color:var(--quiet);margin-top:2px;}
+  .next-other{font-size:12.5px;color:var(--quiet);margin-top:8px;padding:0 2px;}
+  .alert-note{font-size:12.5px;color:var(--apricot-ink);margin-top:8px;line-height:1.5;}
+
+  .gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
+  @media (min-width:900px){
+    .gal-4w{grid-template-columns:repeat(4,minmax(0,1fr));}
+  }
+  .shot{min-width:0;display:flex;flex-direction:column;gap:4px;}
+  .shot-img{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--fill);border:1px solid var(--line);}
+  .shot-img svg,.shot-img img{width:100%;height:100%;display:block;object-fit:cover;}
+  .shot figcaption{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;}
+  .shot figcaption .shot-date{font-size:11px;font-weight:600;color:var(--faint);}
+  .shot .badge{align-self:flex-start;}
+  .playbtn{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .playbtn svg{width:18px;height:18px;margin-left:2px;}
+
+  .upload-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;position:relative;cursor:pointer;min-height:44px;}
+  .file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;}
+  .upload-btn{
+    display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;
+    border:1.5px dashed var(--sage);color:var(--sage-ink);font-size:13.5px;font-weight:800;background:var(--sage-soft);
+  }
+  .upload-row:focus-within .upload-btn{outline:2.5px solid var(--sage);outline-offset:2px;}
+  .upload-hint{font-size:12px;color:var(--quiet);}
+
+  /* memorial tone */
+  .memorial{background:linear-gradient(180deg, var(--lav-soft) 0%, var(--card) 42%);}
+  .mem-quote{margin-top:8px;font-size:13.5px;color:var(--lav-ink);font-weight:600;line-height:1.55;}
+  .mem-pet{margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);}
+  .mem-name{font-size:15px;font-weight:800;}
+  .mem-kind{font-size:11.5px;font-weight:700;color:var(--quiet);margin-left:4px;}
+  .mem-meta{font-size:12.5px;color:var(--quiet);margin-top:1px;}
+  .mem-dday{font-size:13px;font-weight:700;margin-top:4px;color:var(--lav-ink);}
+  .mem-dday b{font-weight:800;}
+  .mem-hide-note{font-size:13px;color:var(--quiet);line-height:1.55;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);}
+
+  /* switches */
+  .switch-list{display:flex;flex-direction:column;margin-top:8px;}
+  .switch-row{
+    appearance:none;width:100%;border:0;background:transparent;text-align:left;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-height:58px;padding:10px 2px;border-radius:12px;
+  }
+  .switch-row + .switch-row{border-top:1px solid var(--line);border-radius:0;}
+  .sw-txt{min-width:0;}
+  .sw-t{display:block;font-size:14.5px;font-weight:800;line-height:1.35;}
+  .sw-s{display:block;font-size:12.5px;color:var(--quiet);margin-top:2px;line-height:1.45;}
+  .sw-track{flex:0 0 auto;width:48px;height:28px;border-radius:999px;background:var(--fill-2);border:1px solid var(--line);position:relative;transition:background .18s ease;}
+  .sw-knob{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .18s ease;}
+  .switch-row.on .sw-track{background:var(--btn-bg);border-color:transparent;}
+  .switch-row.on .sw-knob{transform:translateX(20px);}
+
+  /* ---------- chat ---------- */
+  #panel-chat{
+    padding:0;display:flex;flex-direction:column;
+    height:calc(100vh - var(--top-h) - var(--nav-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+  @supports (height:100dvh){
+    #panel-chat{height:calc(100dvh - var(--top-h) - var(--nav-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+  }
+  .chat-head{flex:0 0 auto;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:10px;min-width:0;}
+  .chat-avatar{width:38px;height:38px;border-radius:50%;background:var(--sage-soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .chat-avatar svg{width:22px;height:22px;}
+  .chat-name{font-size:14.5px;font-weight:800;line-height:1.3;}
+  .chat-status{font-size:11.5px;color:var(--quiet);line-height:1.35;}
+  .chat-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 16px 8px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch;}
+  .chat-note{align-self:center;font-size:11.5px;color:var(--faint);background:var(--fill);padding:4px 10px;border-radius:999px;margin-bottom:2px;}
+  .msg{display:flex;gap:7px;align-items:flex-end;max-width:100%;}
+  .msg.me{justify-content:flex-end;}
+  .mavatar{width:26px;height:26px;border-radius:50%;background:var(--sage-soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-bottom:16px;}
+  .mavatar svg{width:16px;height:16px;}
+  .mwrap{display:flex;flex-direction:column;max-width:80%;min-width:0;}
+  .msg.me .mwrap{align-items:flex-end;}
+  .bubble{
+    padding:9px 12px;border-radius:16px;font-size:14.5px;line-height:1.5;
+    overflow-wrap:anywhere;white-space:pre-wrap;
+  }
+  .msg.school .bubble{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;}
+  .msg.me .bubble{background:var(--sage-soft);border:1px solid transparent;border-bottom-right-radius:6px;}
+  .mtime{font-size:10.5px;color:var(--faint);margin-top:3px;padding:0 2px;}
+  .typing .bubble{display:inline-flex;gap:4px;align-items:center;padding:12px 14px;}
+  .typing .dot{width:6px;height:6px;border-radius:50%;background:var(--quiet);display:block;animation:blink 1s infinite ease-in-out;}
+  .typing .dot:nth-child(2){animation-delay:.15s;}
+  .typing .dot:nth-child(3){animation-delay:.3s;}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .faq-chips{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px 4px;border-top:1px solid var(--line);background:var(--ground);min-width:0;}
+  .chip{
+    appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;
+    min-height:44px;padding:0 12px;font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;
+  }
+  .chip:active{background:var(--sage-soft);}
+  .chat-inputbar{flex:0 0 auto;display:flex;gap:8px;padding:8px 16px 12px;background:var(--ground);min-width:0;}
+  .chat-inputbar input{
+    flex:1 1 auto;min-width:0;min-height:48px;padding:0 14px;border-radius:24px;
+    border:1.5px solid var(--line);background:var(--card);font-size:15px;
+  }
+  .chat-inputbar input::placeholder{color:var(--faint);}
+  .sendbtn{
+    flex:0 0 auto;min-height:48px;min-width:64px;padding:0 16px;border-radius:24px;border:0;
+    background:var(--btn-bg);color:var(--btn-ink);font-weight:800;font-size:14.5px;
+  }
+  .sendbtn:active{filter:brightness(.95);}
+  @media (min-width:900px){
+    #panel-chat{margin:0 auto;}
+    .chat-head,.chat-list,.faq-chips,.chat-inputbar{padding-left:24px;padding-right:24px;}
+  }
+
+  /* ---------- members ---------- */
+  .member-card{
+    border-radius:20px;padding:18px 16px;color:#263A2F;
+    background:linear-gradient(135deg,#E3EFE6 0%,#F5EBDD 100%);
+    border:1px solid rgba(62,107,82,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    .member-card{color:#EAF3EC;background:linear-gradient(135deg,#27402F 0%,#3A3324 100%);border-color:rgba(143,199,166,.25);}
+  }
+  .mc-top{display:flex;align-items:center;gap:10px;min-width:0;}
+  .mc-logo{width:42px;height:42px;flex:0 0 auto;}
+  .mc-who{min-width:0;flex:1;}
+  .mc-name{font-size:16px;font-weight:800;line-height:1.3;}
+  .mc-no{font-size:12px;opacity:.85;line-height:1.35;font-variant-numeric:tabular-nums;}
+  .mc-grade{flex:0 0 auto;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.72);color:#274C3B;white-space:nowrap;}
+  @media (prefers-color-scheme: dark){ .mc-grade{background:rgba(255,255,255,.14);color:#EAF3EC;} }
+  .mc-line{margin-top:12px;display:flex;gap:8px;align-items:baseline;}
+  .mc-lbl{font-size:12px;font-weight:700;opacity:.85;flex:0 0 auto;}
+  .mc-val{font-size:14.5px;font-weight:800;min-width:0;overflow-wrap:anywhere;}
+
+  .rows{display:flex;flex-direction:column;margin-top:8px;}
+  .row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line);min-width:0;}
+  .row:first-child{border-top:0;}
+  .row-l{min-width:0;flex:1;}
+  .row-t{font-size:14.5px;font-weight:800;line-height:1.4;}
+  .row-s{font-size:12.5px;color:var(--quiet);margin-top:2px;line-height:1.5;overflow-wrap:anywhere;}
+  .row-r{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+  .row-v{font-size:14.5px;font-weight:800;color:var(--sage-ink);white-space:nowrap;}
+  .bar{width:100px;height:6px;border-radius:999px;background:var(--fill-2);overflow:hidden;}
+  .bar i{display:block;height:100%;border-radius:999px;background:var(--sage);}
+
+  .applink-card{background:var(--card);}
+  .applink-card .btn{margin-top:10px;}
+  .cons-det summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--sage);text-decoration:underline;text-underline-offset:3px;}
+  .cons-det summary::-webkit-details-marker{display:none;}
+  .cons-det .cons-txt{font-size:12.5px;color:var(--quiet);line-height:1.65;padding:0 0 6px;overflow-wrap:anywhere;}
+  .foot-note{font-size:12px;color:var(--faint);line-height:1.55;padding:2px 4px 0;}
+
+  /* ---------- tab bar ---------- */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:var(--nav-bg);border-top:1px solid var(--line);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .tabbar-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}
+  .tabbtn{
+    appearance:none;border:0;background:transparent;color:var(--quiet);
+    min-height:58px;padding:6px 2px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:11.5px;font-weight:700;line-height:1.25;letter-spacing:-.01em;
+  }
+  .tabbtn svg{width:24px;height:24px;display:block;}
+  .tabbtn[aria-selected="true"]{color:var(--sage);font-weight:800;}
+  .tabbtn:active{background:var(--fill);}
+  @media (min-width:620px){
+    .tabbar{left:50%;right:auto;transform:translateX(-50%);width:560px;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;overflow:hidden;}
+  }
+
+  /* ---------- sheets ---------- */
+  .sheet-backdrop{position:fixed;inset:0;z-index:80;background:var(--backdrop);}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:90;
+    max-width:560px;margin:0 auto;max-height:92vh;max-height:92dvh;overflow-y:auto;
+    background:var(--card);border-radius:22px 22px 0 0;
+    box-shadow:var(--sheet-shadow);
+    padding:6px 16px calc(18px + env(safe-area-inset-bottom));
+    animation:sheetUp .22s ease;
+  }
+  @keyframes sheetUp{from{transform:translateY(24px);opacity:.6;}to{transform:translateY(0);opacity:1;}}
+  .sheet-grab{width:40px;height:4px;border-radius:999px;background:var(--fill-2);margin:4px auto 6px;}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .sheet-head h2{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.35;}
+  .iconbtn{
+    appearance:none;border:0;background:var(--fill);color:var(--text);
+    width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-right:-6px;
+  }
+  .iconbtn svg{width:18px;height:18px;}
+  .sheet-sub{font-size:13px;color:var(--quiet);margin-top:2px;line-height:1.55;}
+
+  form{margin-top:10px;}
+  .field{display:block;border:0;margin:0 0 12px;padding:0;min-width:0;}
+  fieldset.field{min-width:0;}
+  .lbl,.field legend{display:block;font-size:13px;font-weight:800;margin-bottom:6px;padding:0;}
+  .reqstar{color:var(--apricot-ink);font-weight:800;}
+  .opt-tag{font-size:11px;font-weight:700;color:var(--faint);margin-left:3px;}
+  .opts{display:flex;flex-wrap:wrap;gap:6px;}
+  .opts.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+  .opt{
+    appearance:none;min-height:46px;padding:0 12px;border-radius:12px;
+    border:1.5px solid var(--line);background:var(--card);color:var(--text);
+    font-size:14px;font-weight:700;flex:1 1 auto;min-width:0;white-space:nowrap;
+  }
+  .opts.three .opt{padding:0 4px;font-size:13.5px;}
+  .opt[aria-pressed="true"]{border-color:var(--sage);background:var(--sage-soft);color:var(--sage-ink);font-weight:800;}
+  .opt:active{filter:brightness(.97);}
+  .field input[type="text"],.field input[type="date"],.field select,.field textarea{
+    width:100%;min-height:46px;padding:10px 12px;border-radius:12px;
+    border:1.5px solid var(--line);background:var(--fill);color:var(--text);
+    font-size:15px;line-height:1.4;
+  }
+  .field textarea{resize:vertical;min-height:70px;}
+  .field input::placeholder,.field textarea::placeholder{color:var(--faint);}
+  .field input[type="date"]{appearance:none;-webkit-appearance:none;display:block;}
+  .sel-wrap{position:relative;display:block;}
+  .sel-wrap select{appearance:none;-webkit-appearance:none;padding-right:34px;width:100%;}
+  .sel-wrap::after{
+    content:'';position:absolute;right:15px;top:50%;width:8px;height:8px;
+    border-right:2px solid var(--quiet);border-bottom:2px solid var(--quiet);
+    transform:translateY(-70%) rotate(45deg);pointer-events:none;
+  }
+  .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+  .row2 .field{margin-bottom:12px;}
+
+  .consent-box{margin:2px 0 10px;padding:8px 12px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--fill);min-width:0;}
+  .consent-box.need{border-color:var(--apricot);background:var(--apricot-soft);}
+  .check-row{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:14px;font-weight:700;line-height:1.4;}
+  .check-row input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--sage);margin:0;}
+  .check-row b{font-weight:800;}
+  .consent-text{font-size:12.5px;color:var(--quiet);line-height:1.65;padding:2px 0 8px;overflow-wrap:anywhere;}
+  .form-err{margin:0 0 8px;padding:9px 12px;border-radius:12px;background:var(--red-soft);color:var(--red);font-size:13.5px;font-weight:700;line-height:1.45;}
+  .consent-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;font-size:13.5px;}
+  .muted{color:var(--quiet);font-size:12.5px;}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:130;background:var(--text);color:var(--ground);
+    padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;line-height:1.4;
+    max-width:calc(100vw - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.22);
+    animation:toastIn .18s ease;
+  }
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,6px);}to{opacity:1;transform:translate(-50%,0);}}
+</style>
+</head>
+<body>
+
+<!-- shared silhouettes for memorial illustrations -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="silDog">
+      <circle cx="18" cy="17" r="10"/>
+      <ellipse cx="7.5" cy="15" rx="4" ry="7" transform="rotate(-18 7.5 15)"/>
+      <ellipse cx="28.5" cy="15" rx="4" ry="7" transform="rotate(18 28.5 15)"/>
+      <path d="M11 24 q7 6 14 0 l-1.5 9 h-11 Z"/>
+    </g>
+    <g id="silCat">
+      <circle cx="17" cy="18" r="9.5"/>
+      <path d="M8.5 14 L9.5 3.5 L16 9.5 Z"/>
+      <path d="M25.5 14 L24.5 3.5 L18 9.5 Z"/>
+      <path d="M10 25 q7 5 14 0 l-1 8 h-12 Z"/>
+    </g>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" role="img" aria-label="케어스쿨">
+        <rect x="1" y="1" width="46" height="46" rx="14" fill="var(--sage-soft)"/>
+        <rect x="31" y="10.5" width="6.5" height="11" rx="1.8" fill="var(--apricot)"/>
+        <path d="M8.5 26.5 L24 13.5 L39.5 26.5" fill="none" stroke="var(--sage)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13 26 V38.5 H35 V26" fill="var(--card)" stroke="var(--sage)" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M20.5 38.5 V33.5 a3.5 3.5 0 0 1 7 0 V38.5 Z" fill="var(--apricot-soft)" stroke="var(--sage)" stroke-width="1.8" stroke-linejoin="round"/>
+        <g fill="var(--sage-ink)">
+          <circle cx="15" cy="34.4" r="2.3"/>
+          <ellipse cx="12.9" cy="33.2" rx="1.4" ry="2.1" transform="rotate(-20 12.9 33.2)"/>
+          <path d="M13.2 38.5 q0 -2.6 1.8 -2.6 q1.8 0 1.8 2.6 Z"/>
+        </g>
+        <g fill="var(--apricot-ink)">
+          <circle cx="33.2" cy="34.6" r="2.3"/>
+          <path d="M30.8 33.8 L31 31.4 L32.7 32.8 Z"/>
+          <path d="M35.6 33.8 L35.4 31.4 L33.7 32.8 Z"/>
+          <path d="M31.4 38.5 q0 -2.6 1.8 -2.6 q1.8 0 1.8 2.6 Z"/>
+        </g>
+      </svg>
+      <div class="brand-txt">
+        <div class="brand-name">케어스쿨</div>
+        <div class="brand-sub">군산 · 반려동물 케어</div>
+      </div>
+    </div>
+    <span class="top-note">2027.07 오픈 예정</span>
+  </div>
+</header>
+
+<main>
+  <!-- ================= 일정 ================= -->
+  <section class="tabpanel" id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule">
+    <div class="hero">
+      <p class="hero-k">오늘 <span id="todayLabel"></span></p>
+      <h1>이번 주 케어 일정</h1>
+      <p class="hero-s">등원·픽드랍·캣 스테이 일정을 한눈에 보고, 픽드랍과 예약을 바로 신청할 수 있어요.</p>
+    </div>
+
+    <div class="cols">
+      <div class="col">
+        <div class="card week">
+          <div class="week-head">
+            <span class="sec-t" id="weekMonth">이번 주</span>
+            <span class="badge n">예시</span>
+            <span class="sp"></span>
+            <button type="button" class="linkbtn plain" id="todayBtn">오늘로</button>
+          </div>
+          <div class="week-grid" id="weekGrid" role="group" aria-label="이번 주 날짜"></div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn primary big" id="openPickdrop">🚐 픽드랍 신청</button>
+          <button type="button" class="btn ghost big" id="openReserve">+ 빠른 예약 요청</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-h">
+            <h2>내 예약·픽드랍 신청</h2>
+            <span class="badge n" id="reqCount" hidden></span>
+          </div>
+          <div class="req-list" id="reqList"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-h">
+            <h2 id="dayTitle">오늘 일정</h2>
+            <span class="badge n">예시</span>
+          </div>
+          <div id="dayList"></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <div class="sec-h" style="margin-bottom:2px;">
+            <h2>케어스쿨 안내</h2>
+            <span class="badge n">미정 항목은 예시</span>
+          </div>
+
+          <details class="accord" open>
+            <summary><span class="sum-l">운영시간 <span class="badge n">예시</span></span><span class="chev" aria-hidden="true"></span></summary>
+            <div class="acc-body">
+              <div class="li">월~토 <b>09:00 ~ 19:00</b> · 일요일·공휴일 휴무</div>
+              <div class="li">2027년 7월 군산동물의료센터와 함께 열어요.</div>
+              <div class="li">시간이 정해지면 앱에서 먼저 알려드려요.</div>
+            </div>
+          </details>
+
+          <details class="accord">
+            <summary><span class="sum-l">오시는 길 <span class="badge n">예시</span></span><span class="chev" aria-hidden="true"></span></summary>
+            <div class="acc-body">
+              <div class="li">전북 군산시 미장서로 122, 2층 (예정)</div>
+              <div class="li">군산동물의료센터와 같은 건물이에요. 주차는 건물 뒤편을 이용해 주세요. (예시)</div>
+            </div>
+          </details>
+
+          <details class="accord">
+            <summary><span class="sum-l">픽드랍 구역 <span class="badge n">예시</span></span><span class="chev" aria-hidden="true"></span></summary>
+            <div class="acc-body">
+              <div class="li">군산 시내권 왕복 · 미장동 · 수송동 · 나운동</div>
+              <div class="li">고양이는 이동장 필수, 강아지는 목줄이나 이동장을 준비해 주세요.</div>
+              <div class="li">공동현관 비밀번호는 신청서에 적지 말고, 신청 후 별도로 안내해 주세요.</div>
+              <div class="li">픽드랍 비용은 케어스쿨에서 따로 안내해요. (예시)</div>
+            </div>
+          </details>
+
+          <details class="accord">
+            <summary><span class="sum-l">자주 묻는 안내</span><span class="chev" aria-hidden="true"></span></summary>
+            <div class="acc-body">
+              <div class="qa">
+                <div class="q">픽드랍은 어떻게 신청하나요?</div>
+                <div class="a">일정 탭의 <b>🚐 픽드랍 신청</b>에서 아이, 이용 구분(등원(픽업)·하원(드랍)·왕복), 날짜와 시간대를 고르고 전자 동의서 확인에 체크하면 바로 신청돼요.</div>
+              </div>
+              <div class="qa">
+                <div class="q">캣 스테이는 합사하나요?</div>
+                <div class="a">1묘 1실로 지내고 합사는 하지 않아요. (예시)</div>
+              </div>
+              <div class="qa">
+                <div class="q">생일 사진과 추모 앨범은 어디서 보나요?</div>
+                <div class="a"><b>내 아이</b> 탭의 생일 앨범과 추모·기일 앨범(기억함)에서 볼 수 있어요. 케어스쿨 담당이 준비하고 발송 전에 한 번 더 확인해요.</div>
+              </div>
+              <div class="qa">
+                <div class="q">진료·예약·결제는 어디서 하나요?</div>
+                <div class="a">진료·예약·결제는 <b>군산동물의료센터 앱</b>에서 이용해요. 케어스쿨 앱은 유치원·캣 스테이·픽드랍·생일/추모 앨범을 담당해요.</div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 내 아이 ================= -->
+  <section class="tabpanel" id="panel-pets" role="tabpanel" aria-labelledby="tab-pets" hidden>
+    <div class="hero">
+      <h1>내 아이</h1>
+      <p class="hero-s">등록된 아이의 기록과 생일·추모 앨범을 모아 두었어요.</p>
+    </div>
+
+    <div class="cols">
+      <div class="col">
+        <div class="pets-grid">
+          <article class="pet card" aria-label="등록된 아이 보리">
+            <div class="pet-head">
+              <span class="pavatar" aria-hidden="true">
+                <svg viewBox="0 0 64 64">
+                  <rect width="64" height="64" fill="#FBE9D3"/>
+                  <ellipse cx="15" cy="30" rx="7" ry="11" fill="#F1E2CA" stroke="#E0CCA9" stroke-width="1.5" transform="rotate(-16 15 30)"/>
+                  <ellipse cx="49" cy="30" rx="7" ry="11" fill="#F1E2CA" stroke="#E0CCA9" stroke-width="1.5" transform="rotate(16 49 30)"/>
+                  <circle cx="32" cy="36" r="18" fill="#FFFCF5" stroke="#E0CCA9" stroke-width="1.5"/>
+                  <circle cx="25.5" cy="34" r="2.2" fill="#463424"/>
+                  <circle cx="38.5" cy="34" r="2.2" fill="#463424"/>
+                  <circle cx="19.5" cy="40" r="3.4" fill="#F6C4B4" opacity=".85"/>
+                  <circle cx="44.5" cy="40" r="3.4" fill="#F6C4B4" opacity=".85"/>
+                  <ellipse cx="32" cy="40.5" rx="3" ry="2.2" fill="#5A4332"/>
+                  <path d="M32 42.7 v2 M32 44.7 q-3 3 -6 0 M32 44.7 q3 3 6 0" fill="none" stroke="#5A4332" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div class="pet-id">
+                <h2 class="pet-name">보리 <span class="pet-kind">강아지</span></h2>
+                <p class="pet-meta">말티즈 · 7살 · 3.8kg</p>
+              </div>
+            </div>
+            <dl class="pet-dl">
+              <div><dt>생일</dt><dd>2019년 1월 12일 <span class="dday" data-bday-pet="bori">D-</span></dd></div>
+              <div><dt>알러지</dt><dd>없음</dd></div>
+              <div><dt>케어 노트</dt><dd>슬개골 주의 · 산책은 짧게 하루 2번 · 계단 조심</dd></div>
+            </dl>
+          </article>
+
+          <article class="pet card" aria-label="등록된 아이 구름">
+            <div class="pet-head">
+              <span class="pavatar" aria-hidden="true">
+                <svg viewBox="0 0 64 64">
+                  <rect width="64" height="64" fill="#E6F0E5"/>
+                  <path d="M14 28 L16 9 L28 20 Z" fill="#CFC8B8" stroke="#B3AA96" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M50 28 L48 9 L36 20 Z" fill="#CFC8B8" stroke="#B3AA96" stroke-width="1.5" stroke-linejoin="round"/>
+                  <circle cx="32" cy="37" r="18" fill="#CFC8B8" stroke="#B3AA96" stroke-width="1.5"/>
+                  <path d="M26 23 v5 M32 21 v6 M38 23 v5" stroke="#9E9480" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M23.5 36 q3.5 -4 7 0 M33.5 36 q3.5 -4 7 0" fill="none" stroke="#4A4032" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M29.8 41.5 h4.4 l-2.2 2.8 Z" fill="#D58F86"/>
+                  <path d="M32 44.3 q-2.5 2.6 -5 0.6 M32 44.3 q2.5 2.6 5 0.6" fill="none" stroke="#4A4032" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M15 40 h7 M15.5 45 l7 -2 M49 40 h-7 M48.5 45 l-7 -2" stroke="#8E8572" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div class="pet-id">
+                <h2 class="pet-name">구름 <span class="pet-kind">고양이</span></h2>
+                <p class="pet-meta">코리안 숏헤어 · 4살 · 4.6kg</p>
+              </div>
+            </div>
+            <dl class="pet-dl">
+              <div><dt>생일</dt><dd>2022년 3월 5일 <span class="dday" data-bday-pet="gurum">D-</span></dd></div>
+              <div><dt>알러지</dt><dd>닭고기</dd></div>
+              <div><dt>케어 노트</dt><dd>음수량 체크 · 이동장 필수 · 합사하지 않아요</dd></div>
+            </dl>
+          </article>
+        </div>
+
+        <section class="card album" id="birthdaySection" aria-labelledby="bdayTitle">
+          <div class="sec-h">
+            <h2 id="bdayTitle">🎂 생일 앨범 · 축하 사진</h2>
+            <span class="badge sage">케어스쿨 담당</span>
+          </div>
+          <p class="sec-sub">생일이 다가오면 생일 카드와 사진 1~3장을 담당자가 확인한 뒤 보내드려요.</p>
+          <div class="next-card" id="bdayNext"></div>
+          <p class="alert-note" id="bdayAlertNote" hidden>생일 사진 알림이 꺼져 있어요. 케어멤버스에서 다시 켤 수 있어요.</p>
+
+          <div class="gal gal-4w">
+            <figure class="shot">
+              <div class="shot-img">
+                <svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <rect width="200" height="150" fill="#FBE9D3"/>
+                  <circle cx="30" cy="28" r="14" fill="#F6D8BC" opacity=".7"/>
+                  <circle cx="172" cy="34" r="20" fill="#F3D2B4" opacity=".6"/>
+                  <circle cx="44" cy="18" r="2.6" fill="#E3A25E"/>
+                  <rect x="150" y="16" width="5" height="9" rx="2" fill="#9BBFA5" transform="rotate(24 152 20)"/>
+                  <circle cx="126" cy="22" r="2.2" fill="#D98A6A"/>
+                  <rect x="26" y="52" width="5" height="9" rx="2" fill="#D9A6A0" transform="rotate(-20 28 56)"/>
+                  <circle cx="176" cy="70" r="2.4" fill="#E3A25E"/>
+                  <ellipse cx="100" cy="132" rx="58" ry="9" fill="#EACBA9"/>
+                  <ellipse cx="100" cy="104" rx="37" ry="27" fill="#FFFCF5" stroke="#E0CCA9" stroke-width="2"/>
+                  <ellipse cx="69" cy="72" rx="10" ry="16" fill="#F1E2CA" stroke="#E0CCA9" stroke-width="2" transform="rotate(-18 69 72)"/>
+                  <ellipse cx="131" cy="72" rx="10" ry="16" fill="#F1E2CA" stroke="#E0CCA9" stroke-width="2" transform="rotate(18 131 72)"/>
+                  <circle cx="100" cy="72" r="25" fill="#FFFCF5" stroke="#E0CCA9" stroke-width="2"/>
+                  <circle cx="91" cy="70" r="2.8" fill="#463424"/>
+                  <circle cx="109" cy="70" r="2.8" fill="#463424"/>
+                  <circle cx="82" cy="79" r="4.5" fill="#F6C4B4" opacity=".8"/>
+                  <circle cx="118" cy="79" r="4.5" fill="#F6C4B4" opacity=".8"/>
+                  <ellipse cx="100" cy="78" rx="4" ry="3" fill="#5A4332"/>
+                  <path d="M100 81 v3 M100 84 q-4 4 -8 0 M100 84 q4 4 8 0" fill="none" stroke="#5A4332" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M100 32 L87 55 L113 55 Z" fill="#E39A54"/>
+                  <path d="M91 48 L109 48 M95 40 L105 40" stroke="#FBEDDC" stroke-width="2.4" stroke-linecap="round"/>
+                  <circle cx="100" cy="31" r="4.5" fill="#FFF6E8" stroke="#E0CCA9" stroke-width="1.5"/>
+                  <ellipse cx="86" cy="130" rx="10" ry="5.5" fill="#FFFCF5" stroke="#E0CCA9" stroke-width="2"/>
+                  <ellipse cx="114" cy="130" rx="10" ry="5.5" fill="#FFFCF5" stroke="#E0CCA9" stroke-width="2"/>
+                  <path d="M36 34 q4 22 -2 44" fill="none" stroke="#B9986F" stroke-width="1.4"/>
+                  <ellipse cx="36" cy="26" rx="11" ry="13" fill="#A9C8AE"/>
+                </svg>
+              </div>
+              <figcaption>
+                <span class="badge n">발송 완료 (예시)</span>
+                <span>보리 생일 카드</span>
+                <span class="shot-date">2026.01.12</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot">
+              <div class="shot-img">
+                <svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <rect width="200" height="150" fill="#F5ECDD"/>
+                  <circle cx="160" cy="30" r="22" fill="#EFE0C8" opacity=".8"/>
+                  <circle cx="26" cy="112" r="18" fill="#EFE0C8" opacity=".7"/>
+                  <rect x="0" y="118" width="200" height="32" fill="#E8D4B8"/>
+                  <ellipse cx="100" cy="118" rx="62" ry="8" fill="#FFFDF8" stroke="#E0CCA9" stroke-width="2"/>
+                  <rect x="65" y="72" width="70" height="46" rx="9" fill="#F9E3C6" stroke="#DDB183" stroke-width="2"/>
+                  <path d="M65 82 v-4 a9 9 0 0 1 9 -9 h52 a9 9 0 0 1 9 9 v4 q-8.75 9 -17.5 0 q-8.75 9 -17.5 0 q-8.75 9 -17.5 0 q-8.75 9 -17.5 0 Z" fill="#FFFDF8" stroke="#E0CCA9" stroke-width="1.6"/>
+                  <rect x="81" y="46" width="5" height="20" rx="2" fill="#A9C8AE"/>
+                  <rect x="97.5" y="44" width="5" height="22" rx="2" fill="#E8A473"/>
+                  <rect x="114" y="46" width="5" height="20" rx="2" fill="#D9A6A0"/>
+                  <ellipse cx="83.5" cy="40" rx="3" ry="5" fill="#F2B24C"/>
+                  <ellipse cx="100" cy="37.5" rx="3" ry="5" fill="#F2B24C"/>
+                  <ellipse cx="116.5" cy="40" rx="3" ry="5" fill="#F2B24C"/>
+                  <circle cx="93" cy="96" r="3" fill="#D8A878"/>
+                  <circle cx="100" cy="92.5" r="3" fill="#D8A878"/>
+                  <circle cx="107" cy="96" r="3" fill="#D8A878"/>
+                  <circle cx="111.5" cy="102.5" r="2.6" fill="#D8A878"/>
+                  <circle cx="88.5" cy="102.5" r="2.6" fill="#D8A878"/>
+                  <path d="M100 97 q9 0 11 7 q1 6 -5 7 q-3.5 0 -6 -2 q-2.5 2 -6 2 q-6 -1 -5 -7 q2 -7 11 -7 Z" fill="#D8A878"/>
+                </svg>
+              </div>
+              <figcaption>
+                <span class="badge n">발송 완료 (예시)</span>
+                <span>생일 케이크 앞에서</span>
+                <span class="shot-date">2026.01.12</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot">
+              <div class="shot-img">
+                <svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <rect width="200" height="150" fill="#E6F0E5"/>
+                  <circle cx="32" cy="28" r="15" fill="#D5E6D4" opacity=".8"/>
+                  <circle cx="170" cy="120" r="20" fill="#D5E6D4" opacity=".7"/>
+                  <circle cx="58" cy="20" r="2.4" fill="#E3A25E"/>
+                  <circle cx="142" cy="24" r="2.4" fill="#D98A6A"/>
+                  <rect x="150" y="30" width="5" height="9" rx="2" fill="#E3A25E" transform="rotate(28 152 34)"/>
+                  <rect x="40" y="46" width="5" height="9" rx="2" fill="#9BBFA5" transform="rotate(-24 42 50)"/>
+                  <path d="M100 58 L80 104" stroke="#B9986F" stroke-width="1.4" fill="none"/>
+                  <ellipse cx="76" cy="46" rx="12" ry="15" fill="#E8A473"/>
+                  <path d="M148 62 L136 104" stroke="#B9986F" stroke-width="1.4" fill="none"/>
+                  <ellipse cx="152" cy="50" rx="11" ry="14" fill="#B4A7D8"/>
+                  <path d="M76 68 L78 44 L94 58 Z" fill="#CFC8B8" stroke="#B3AA96" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M124 68 L122 44 L106 58 Z" fill="#CFC8B8" stroke="#B3AA96" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="100" cy="84" r="24" fill="#CFC8B8" stroke="#B3AA96" stroke-width="2"/>
+                  <path d="M92 68 v6 M100 66 v7 M108 68 v6" stroke="#9E9480" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M89 84 q4 -5 8 0 M103 84 q4 -5 8 0" fill="none" stroke="#4A4032" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M97.5 91 h5 l-2.5 3.2 Z" fill="#D58F86"/>
+                  <path d="M100 94.2 q-3 3 -6 0.8 M100 94.2 q3 3 6 0.8" fill="none" stroke="#4A4032" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M74 88 h9 M74.5 94 l9 -2.5 M126 88 h-9 M125.5 94 l-9 -2.5" stroke="#8E8572" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M88 106 q12 8 24 0" fill="none" stroke="#A9C8AE" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="100" cy="112" r="4.5" fill="#F2B24C"/>
+                </svg>
+              </div>
+              <figcaption>
+                <span class="badge n">발송 완료 (예시)</span>
+                <span>구름 4살 생일</span>
+                <span class="shot-date">2026.03.05</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot">
+              <div class="shot-img">
+                <svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#FBE3C8"/><stop offset="1" stop-color="#DCEBDD"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="200" height="150" fill="url(#bg5)"/>
+                  <circle cx="34" cy="104" r="16" fill="#F6D3B0" opacity=".7"/>
+                  <circle cx="170" cy="34" r="20" fill="#C9DEC9" opacity=".7"/>
+                  <circle cx="52" cy="26" r="2.6" fill="#E3A25E"/>
+                  <circle cx="146" cy="22" r="2.2" fill="#D98A6A"/>
+                  <rect x="160" y="84" width="5" height="9" rx="2" fill="#9BBFA5" transform="rotate(24 162 88)"/>
+                  <circle cx="36" cy="58" r="2.4" fill="#D9A6A0"/>
+                  <path d="M168 96 q4 16 -2 34" fill="none" stroke="#B9986F" stroke-width="1.4"/>
+                  <ellipse cx="168" cy="88" rx="10" ry="12" fill="#E8A473"/>
+                </svg>
+                <span class="playbtn" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M6 3.8 L20 12 L6 20.2 Z" fill="#3E6B52"/></svg>
+                </span>
+              </div>
+              <figcaption>
+                <span class="badge n">준비 중 (예시)</span>
+                <span>보리 성장 영상 · 15초</span>
+                <span class="shot-date">생일 한 주 전 발송 예정</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <label class="upload-row">
+            <input type="file" accept="image/*" id="bdayUpload" class="file-input">
+            <span class="upload-btn">사진 미리보기</span>
+            <span class="upload-hint">내 사진을 넣어 자리를 미리 봐요 (저장되지 않아요)</span>
+          </label>
+          <div class="gal gal-4w" id="bdayPreview" hidden></div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card album memorial" id="memorialSection" aria-labelledby="memTitle">
+          <div class="sec-h">
+            <h2 id="memTitle">🌈 추모·기일 앨범 · 기억함</h2>
+            <span class="badge lav">케어스쿨 담당</span>
+          </div>
+          <p class="mem-quote">“별이 된 아이들을 조용히 기억하는 공간이에요.”</p>
+          <div class="mem-pet" id="memPet"></div>
+
+          <div class="switch-list">
+            <button type="button" class="switch-row" role="switch" aria-checked="true" data-key="cs.set.memorialAlert">
+              <span class="sw-txt">
+                <span class="sw-t">추모·기일 사진 받기</span>
+                <span class="sw-s">수신에 동의한 경우에만 기일 전에 조용히 알려드려요.</span>
+              </span>
+              <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span>
+            </button>
+            <button type="button" class="switch-row" role="switch" aria-checked="false" data-key="cs.set.memorialHide">
+              <span class="sw-txt">
+                <span class="sw-t">기억함 숨기기</span>
+                <span class="sw-s">마음이 힘든 날에는 잠시 접어 둘 수 있어요.</span>
+              </span>
+              <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span>
+            </button>
+          </div>
+          <p class="alert-note" id="memAlertNote" hidden>지금은 추모·기일 사진 수신을 꺼 두었어요. 켜면 기일 전에 조용히 알려드려요.</p>
+
+          <div id="memBody">
+            <div class="gal gal-4w">
+              <figure class="shot">
+                <div class="shot-img">
+                  <svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#DED7F0"/><stop offset="1" stop-color="#F6EDE6"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="200" height="150" fill="url(#mg1)"/>
+                    <circle cx="30" cy="24" r="2.2" fill="#FFFDF8"/>
+                    <circle cx="62" cy="14" r="1.6" fill="#FFFDF8"/>
+                    <circle cx="150" cy="18" r="2.4" fill="#FFFDF8"/>
+                    <circle cx="180" cy="42" r="1.6" fill="#FFFDF8"/>
+                    <path d="M22 138 A78 78 0 0 1 178 138" fill="none" stroke="#F1C3B3" stroke-width="6"/>
+                    <path d="M32 138 A68 68 0 0 1 168 138" fill="none" stroke="#F5DCB0" stroke-width="6"/>
+                    <path d="M42 138 A58 58 0 0 1 158 138" fill="none" stroke="#C6DCBE" stroke-width="6"/>
+                    <path d="M52 138 A48 48 0 0 1 148 138" fill="none" stroke="#BDC9E8" stroke-width="6"/>
+                    <g fill="#FFFDF8">
+                      <circle cx="24" cy="134" r="12"/><circle cx="42" cy="140" r="10"/><circle cx="12" cy="143" r="9"/>
+                      <circle cx="176" cy="134" r="12"/><circle cx="158" cy="140" r="10"/><circle cx="188" cy="143" r="9"/>
+                    </g>
+                    <path d="M0 150 Q60 130 100 137 Q150 144 200 133 V150 Z" fill="#CFC7DE" opacity=".75"/>
+                    <use href="#silDog" x="72" y="101" fill="#5C5375"/>
+                    <use href="#silCat" x="105" y="106" fill="#6B5F82"/>
+                  </svg>
+                </div>
+                <figcaption>
+                  <span class="badge lav">보관 중 (예시)</span>
+                  <span>무지개다리 위로</span>
+                  <span class="shot-date" id="memAnnivLabel">첫 기일 · 12월 30일</span>
+                </figcaption>
+              </figure>
+
+              <figure class="shot">
+                <div class="shot-img">
+                  <svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#6E6796"/><stop offset="1" stop-color="#4B456B"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="200" height="150" fill="url(#mg2)"/>
+                    <circle cx="34" cy="26" r="2" fill="#FDEEE0"/>
+                    <circle cx="62" cy="46" r="1.5" fill="#F4E7F5"/>
+                    <circle cx="152" cy="24" r="2.3" fill="#FDEEE0"/>
+                    <circle cx="176" cy="58" r="1.6" fill="#F4E7F5"/>
+                    <circle cx="44" cy="112" r="1.5" fill="#F4E7F5"/>
+                    <circle cx="160" cy="118" r="2" fill="#FDEEE0"/>
+                    <path d="M150 40 l2.2 5.4 5.4 2.2 -5.4 2.2 -2.2 5.4 -2.2 -5.4 -5.4 -2.2 5.4 -2.2 Z" fill="#FDEEE0"/>
+                    <path d="M52 66 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#F4E7F5"/>
+                    <g fill="#F6EDE0">
+                      <ellipse cx="86" cy="68" rx="5" ry="6.6" transform="rotate(-20 86 68)"/>
+                      <ellipse cx="95.5" cy="59" rx="5" ry="7"/>
+                      <ellipse cx="105.5" cy="59" rx="5" ry="7"/>
+                      <ellipse cx="114.5" cy="68" rx="5" ry="6.6" transform="rotate(20 114.5 68)"/>
+                      <path d="M100 73 q14 0 18.5 12 q2.5 10 -7 12.5 q-6.5 1 -11.5 -3 q-5 4 -11.5 3 q-9.5 -2.5 -7 -12.5 q4.5 -12 18.5 -12 Z"/>
+                    </g>
+                  </svg>
+                </div>
+                <figcaption>
+                  <span class="badge lav">보관 중 (예시)</span>
+                  <span>남겨진 발자국</span>
+                  <span class="shot-date">2026.12.16 · 추모 카드</span>
+                </figcaption>
+              </figure>
+
+              <figure class="shot">
+                <div class="shot-img">
+                  <svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="mg3" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#F4D6BE"/><stop offset=".6" stop-color="#EFD3D6"/><stop offset="1" stop-color="#E3D3E6"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="200" height="150" fill="url(#mg3)"/>
+                    <circle cx="100" cy="92" r="30" fill="#F5C98E" opacity=".9"/>
+                    <path d="M0 122 Q50 102 100 113 Q150 124 200 109 V150 H0 Z" fill="#D9B8A6" opacity=".8"/>
+                    <path d="M0 135 Q70 118 140 129 Q170 134 200 127 V150 H0 Z" fill="#8D7568"/>
+                    <use href="#silDog" x="74" y="99" fill="#5E4C47"/>
+                    <use href="#silCat" x="104" y="104" fill="#6E5A55"/>
+                  </svg>
+                </div>
+                <figcaption>
+                  <span class="badge lav">보관 중 (예시)</span>
+                  <span>함께한 16년</span>
+                  <span class="shot-date">2026.04.02 · 생일이던 날</span>
+                </figcaption>
+              </figure>
+
+              <figure class="shot">
+                <div class="shot-img">
+                  <svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="mg4" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#4E486F"/><stop offset="1" stop-color="#2E2A48"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="200" height="150" fill="url(#mg4)"/>
+                    <circle cx="40" cy="28" r="2" fill="#FDEEE0"/>
+                    <circle cx="72" cy="18" r="1.5" fill="#F4E7F5"/>
+                    <circle cx="140" cy="30" r="2.2" fill="#FDEEE0"/>
+                    <circle cx="170" cy="64" r="1.5" fill="#F4E7F5"/>
+                    <circle cx="30" cy="96" r="1.5" fill="#F4E7F5"/>
+                    <circle cx="164" cy="112" r="2" fill="#FDEEE0"/>
+                    <circle cx="150" cy="42" r="11" fill="#F6E9D2" opacity=".18"/>
+                    <path d="M150 32 l2.6 6.6 6.6 2.6 -6.6 2.6 -2.6 6.6 -2.6 -6.6 -6.6 -2.6 6.6 -2.6 Z" fill="#F6E9D2"/>
+                    <path d="M0 150 Q60 124 120 136 Q160 143 200 132 V150 Z" fill="#252140"/>
+                  </svg>
+                  <span class="playbtn" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M6 3.8 L20 12 L6 20.2 Z" fill="#4E486F"/></svg>
+                  </span>
+                </div>
+                <figcaption>
+                  <span class="badge lav">준비 중 (예시)</span>
+                  <span>추모 영상 · 12초</span>
+                  <span class="shot-date">주치의 확인 후 발송</span>
+                </figcaption>
+              </figure>
+            </div>
+
+            <label class="upload-row">
+              <input type="file" accept="image/*" id="memUpload" class="file-input">
+              <span class="upload-btn">사진 미리보기</span>
+              <span class="upload-hint">콩이 사진을 넣어 자리를 미리 봐요 (저장되지 않아요)</span>
+            </label>
+            <div class="gal gal-4w" id="memPreview" hidden></div>
+          </div>
+
+          <p class="mem-hide-note" id="memHideNote" hidden>기억함을 접어 두었어요. 다시 보고 싶을 때 위의 <b>기억함 숨기기</b>를 꺼 주세요.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 상담 ================= -->
+  <section class="tabpanel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+    <div class="chat-head">
+      <span class="chat-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="7" cy="10" r="2.2"/><circle cx="11" cy="6.5" r="2.2"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="18.5" cy="11" r="2"/>
+          <path d="M12.5 12.2c3 0 5.3 2.2 5.3 4.6 0 2-1.7 3.2-3.6 3.2-.9 0-1.3-.4-1.9-.4s-1 .4-1.9.4c-1.9 0-3.6-1.2-3.6-3.2 0-2.4 2.7-4.6 5.7-4.6Z"/>
+        </svg>
+      </span>
+      <div>
+        <div class="chat-name">1:1 케어 상담 · 케어스쿨</div>
+        <div class="chat-status">평일 09:00~19:00 · 담당자가 확인해요 (예시)</div>
+      </div>
+    </div>
+    <div class="chat-list" id="chatList" aria-live="polite"></div>
+    <div class="faq-chips" id="faqChips" role="group" aria-label="자주 묻는 질문">
+      <button type="button" class="chip" data-q="픽드랍 비용이 얼마예요?">픽드랍 비용</button>
+      <button type="button" class="chip" data-q="캣 스테이 2박 가능한가요?">캣 스테이 2박</button>
+      <button type="button" class="chip" data-q="생일 사진은 언제 오나요?">생일 사진</button>
+      <button type="button" class="chip" data-q="추모 앨범은 어떻게 받나요?">추모 앨범</button>
+      <button type="button" class="chip" data-q="유치원 정액권 남은 횟수">정액권 남은 횟수</button>
+    </div>
+    <form class="chat-inputbar" id="chatForm" autocomplete="off">
+      <input type="text" id="chatInput" placeholder="궁금한 점을 남겨 주세요" aria-label="상담 메시지" maxlength="300">
+      <button type="submit" class="sendbtn" id="chatSend">전송</button>
+    </form>
+  </section>
+
+  <!-- ================= 케어멤버스 ================= -->
+  <section class="tabpanel" id="panel-members" role="tabpanel" aria-labelledby="tab-members" hidden>
+    <div class="hero">
+      <h1>케어멤버스</h1>
+      <p class="hero-s">이용권과 케어스쿨 혜택, 전자 동의서와 알림 설정을 한곳에서 볼 수 있어요.</p>
+    </div>
+
+    <div class="cols">
+      <div class="col">
+        <div class="member-card">
+          <div class="mc-top">
+            <svg class="mc-logo" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="1" y="1" width="46" height="46" rx="14" fill="rgba(255,255,255,.55)"/>
+              <rect x="31" y="10.5" width="6.5" height="11" rx="1.8" fill="var(--apricot)"/>
+              <path d="M8.5 26.5 L24 13.5 L39.5 26.5" fill="none" stroke="var(--sage)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13 26 V38.5 H35 V26" fill="none" stroke="var(--sage)" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M20.5 38.5 V33.5 a3.5 3.5 0 0 1 7 0 V38.5 Z" fill="var(--apricot-soft)" stroke="var(--sage)" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <div class="mc-who">
+              <div class="mc-name">이용빈 보호자님</div>
+              <div class="mc-no">멤버 번호 CS-2027-0001 (예시)</div>
+            </div>
+            <span class="mc-grade">함께 등급</span>
+          </div>
+          <div class="mc-line">
+            <span class="mc-lbl">이번 달 이용</span>
+            <span class="mc-val">유치원 2회 · 픽드랍 3회 · 캣 스테이 1박 (예시)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-h">
+            <h2>이용권 현황</h2>
+            <span class="badge n">예시</span>
+          </div>
+          <div class="rows">
+            <div class="row">
+              <div class="row-l">
+                <div class="row-t">유치원 정액권 · 보리</div>
+                <div class="row-s">주 2회 (화·목) · 유효기간 2027-02-28까지</div>
+              </div>
+              <div class="row-r">
+                <span class="row-v">6 / 8회 남음</span>
+                <span class="bar" aria-hidden="true"><i style="width:75%"></i></span>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-l">
+                <div class="row-t">캣 스테이 적립 · 구름</div>
+                <div class="row-s">1묘 1실 · 2박 이용 적립</div>
+              </div>
+              <div class="row-r"><span class="row-v">2박 적립</span></div>
+            </div>
+            <div class="row">
+              <div class="row-l">
+                <div class="row-t">픽드랍 혜택</div>
+                <div class="row-s">정액권 보유 시 월 2회 왕복 무료 (예시)</div>
+              </div>
+              <div class="row-r"><span class="row-v">2회 남음</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-h">
+            <h2>케어스쿨 전용 혜택</h2>
+            <span class="badge n">가격은 예시</span>
+          </div>
+          <div class="rows">
+            <div class="row">
+              <div class="row-l">
+                <div class="row-t">🎂 생일 기념 사진 촬영·발송</div>
+                <div class="row-s">생일 카드 + 사진 1~3장 · 발송 전 담당자 확인 · 무료 (예시)</div>
+              </div>
+              <div class="row-r"><span class="badge sage">케어스쿨 담당</span></div>
+            </div>
+            <div class="row">
+              <div class="row-l">
+                <div class="row-t">🌈 추모·기일 앨범 보관·발송</div>
+                <div class="row-s">첫 기일 추모 영상 · 주치의 확인 후 · 무료 (예시)</div>
+              </div>
+              <div class="row-r"><span class="badge lav">케어스쿨 담당</span></div>
+            </div>
+            <div class="row">
+              <div class="row-l">
+                <div class="row-t">🏥 병원 연계 할인</div>
+                <div class="row-s">군산동물의료센터 예방접종·검진 연계 혜택 · 금액 미정 (예시)</div>
+              </div>
+              <div class="row-r"><span class="badge n">예시</span></div>
+            </div>
+            <div class="row">
+              <div class="row-l">
+                <div class="row-t">🛍️ 일반 용품·사료</div>
+                <div class="row-s">케어스쿨 매장 구매 시 멤버스 혜택 (미정 · 예시)</div>
+              </div>
+              <div class="row-r"><span class="badge n">예시</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card applink-card">
+          <div class="sec-h">
+            <h2>병원 앱 바로가기</h2>
+            <span class="badge n">역할 안내</span>
+          </div>
+          <p class="sec-sub">진료·예약·결제는 <b>군산동물의료센터 앱</b>에서 이용해요.<br>케어스쿨 앱은 유치원·캣 스테이·픽드랍·생일/추모 앨범을 담당해요.</p>
+          <a class="btn primary block" href="pickle://mini-app?id=f4e07ff7-0973-48bc-a1fe-c0e3bffb694e">군산동물의료센터 앱 열기</a>
+        </div>
+
+        <div class="card">
+          <div class="sec-h">
+            <h2>전자 동의서</h2>
+          </div>
+          <div class="rows">
+            <div class="row">
+              <div class="row-l">
+                <div class="row-t">케어스쿨 기본 이용 동의서</div>
+                <div class="row-s" id="consBasicDesc">유치원·캣 스테이·그루밍 이용 안내와 안전 수칙</div>
+                <details class="cons-det">
+                  <summary>내용 보기</summary>
+                  <p class="cons-txt">케어스쿨 유치원·캣 스테이·그루밍 이용에 동의해요. 아이의 건강 상태와 주의사항을 사실대로 알리고, 이용 중 상태가 나빠지면 안내에 따라 조치하는 데 동의해요. 요금은 이용 전에 안내받고, 결제는 케어스쿨에서 따로 해요. (예시)</p>
+                </details>
+                <div class="consent-row" id="consBasicRow" hidden>
+                  <button type="button" class="linkbtn plain" id="consBasicAgree">확인하고 동의</button>
+                </div>
+              </div>
+              <div class="row-r" id="consBasicChip"></div>
+            </div>
+            <div class="row">
+              <div class="row-l">
+                <div class="row-t">픽드랍·이동 동의서</div>
+                <div class="row-s">픽드랍 신청할 때 확인에 체크하면 돼요</div>
+                <details class="cons-det">
+                  <summary>내용 보기</summary>
+                  <p class="cons-txt">케어스쿨 픽드랍 이용에 동의해요. 이동 중 안전을 위해 이동장·목줄 등 안전장치를 준비하고, 아이의 상태(공격성·병력 등)를 미리 알려요. 픽드랍 비용은 케어스쿨에서 별도로 안내해요. (예시)</p>
+                </details>
+              </div>
+              <div class="row-r" id="consPickdropChip"></div>
+            </div>
+            <div class="row">
+              <div class="row-l">
+                <div class="row-t">사진·영상 촬영 및 발송 동의서</div>
+                <div class="row-s">생일·기일 앨범 사진과 추모 영상 발송</div>
+                <details class="cons-det">
+                  <summary>내용 보기</summary>
+                  <p class="cons-txt">생일·기일 등 기념일에 아이의 사진과 짧은 영상을 만들어 보내드리는 데 동의해요. 발송 전 담당자가 한 번 더 확인하고, 언제든 케어멤버스에서 수신을 끌 수 있어요. (예시)</p>
+                </details>
+              </div>
+              <div class="row-r"><span class="badge sage">서명 완료 (예시)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-h">
+            <h2>알림 수신 설정</h2>
+          </div>
+          <div class="switch-list">
+            <button type="button" class="switch-row" role="switch" aria-checked="true" data-key="cs.set.birthdayAlert">
+              <span class="sw-txt">
+                <span class="sw-t">생일 사진 알림</span>
+                <span class="sw-s">생일 한 주 전과 당일에 알려드려요.</span>
+              </span>
+              <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span>
+            </button>
+            <button type="button" class="switch-row" role="switch" aria-checked="true" data-key="cs.set.memorialAlert">
+              <span class="sw-txt">
+                <span class="sw-t">추모·기일 사진 수신</span>
+                <span class="sw-s">기일 전에 조용히 알려드려요. 내 아이 탭과 같은 설정이에요.</span>
+              </span>
+              <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span>
+            </button>
+            <button type="button" class="switch-row" role="switch" aria-checked="true" data-key="cs.set.pickdropAlert">
+              <span class="sw-txt">
+                <span class="sw-t">픽드랍 신청 알림</span>
+                <span class="sw-s">픽드랍 신청이 접수되면 알려드려요.</span>
+              </span>
+              <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span>
+            </button>
+          </div>
+        </div>
+
+        <p class="foot-note">케어스쿨 · 2027년 7월 군산 오픈 예정 · ‘예시’ 표시가 붙은 내용은 아직 정해지지 않은 예시예요.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= 하단 4탭 ================= -->
+<nav class="tabbar" id="tabbar" role="tablist" aria-label="케어스쿨 메뉴">
+  <div class="tabbar-in">
+    <button type="button" class="tabbtn" role="tab" id="tab-schedule" data-tab="schedule" aria-controls="panel-schedule" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3.2M8 17h6.5"/></svg>
+      <span>일정</span>
+    </button>
+    <button type="button" class="tabbtn" role="tab" id="tab-pets" data-tab="pets" aria-controls="panel-pets" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="10" r="2.2"/><circle cx="11" cy="6.5" r="2.2"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="18.5" cy="11" r="2"/><path d="M12.5 12.2c3 0 5.3 2.2 5.3 4.6 0 2-1.7 3.2-3.6 3.2-.9 0-1.3-.4-1.9-.4s-1 .4-1.9.4c-1.9 0-3.6-1.2-3.6-3.2 0-2.4 2.7-4.6 5.7-4.6Z"/></svg>
+      <span>내 아이</span>
+    </button>
+    <button type="button" class="tabbtn" role="tab" id="tab-chat" data-tab="chat" aria-controls="panel-chat" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A3.5 3.5 0 0 1 7.5 3h9A3.5 3.5 0 0 1 20 6.5v6A3.5 3.5 0 0 1 16.5 16H11l-4.5 3.6V16A3.5 3.5 0 0 1 4 12.5Z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>
+      <span>상담</span>
+    </button>
+    <button type="button" class="tabbtn" role="tab" id="tab-members" data-tab="members" aria-controls="panel-members" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 14.5h4"/><path d="M16.5 14.2c-.7-.7-2-.2-2 .8 0 .9 1.2 1.7 2 2.3.8-.6 2-1.4 2-2.3 0-1-1.3-1.5-2-.8Z" fill="currentColor" stroke="none"/></svg>
+      <span>케어멤버스</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ================= 픽드랍 신청 시트 ================= -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+<div class="sheet" id="pickdropSheet" role="dialog" aria-modal="true" aria-labelledby="pdTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="pdTitle">🚐 픽드랍 신청</h2>
+    <button type="button" class="iconbtn" id="pdClose" aria-label="픽드랍 신청 닫기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <p class="sheet-sub">등원·하원 시간에 맞춰 데리러 가거나 데려다드려요. 신청하면 담당자가 확인한 뒤 알려드려요.</p>
+  <form id="pdForm" novalidate>
+    <fieldset class="field">
+      <legend>아이 <span class="reqstar">*</span></legend>
+      <div class="opts" id="pdPets" role="group" aria-label="아이 선택"></div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>이용 구분 <span class="reqstar">*</span></legend>
+      <div class="opts three" id="pdTypes" role="group" aria-label="이용 구분">
+        <button type="button" class="opt" data-val="등원(픽업)" aria-pressed="false">등원(픽업)</button>
+        <button type="button" class="opt" data-val="하원(드랍)" aria-pressed="false">하원(드랍)</button>
+        <button type="button" class="opt" data-val="왕복" aria-pressed="false">왕복</button>
+      </div>
+    </fieldset>
+
+    <div class="row2">
+      <label class="field">
+        <span class="lbl">희망 날짜 <span class="reqstar">*</span></span>
+        <input type="date" id="pdDate" required>
+      </label>
+      <label class="field">
+        <span class="lbl">시간대 <span class="reqstar">*</span></span>
+        <span class="sel-wrap">
+          <select id="pdSlot">
+            <option value="오전 7~9시">오전 7~9시</option>
+            <option value="오전 9~11시">오전 9~11시</option>
+            <option value="낮 12~14시">낮 12~14시</option>
+            <option value="오후 14~16시">오후 14~16시</option>
+            <option value="오후 16~18시">오후 16~18시</option>
+            <option value="저녁 18~20시">저녁 18~20시</option>
+          </select>
+        </span>
+      </label>
+    </div>
+
+    <label class="field">
+      <span class="lbl">픽업 / 드랍 위치 <span class="reqstar">*</span></span>
+      <input type="text" id="pdPlace" placeholder="예: 미장동 자택 공동현관 앞" maxlength="60">
+    </label>
+
+    <label class="field">
+      <span class="lbl">특이사항 메모 <span class="opt-tag">선택</span></span>
+      <textarea id="pdMemo" rows="2" maxlength="200" placeholder="예: 이동장 있음, 경비실에 맡김 (공동현관 비밀번호는 적지 마세요)"></textarea>
+    </label>
+
+    <div class="consent-box" id="consentBox">
+      <label class="check-row">
+        <input type="checkbox" id="pdAgree">
+        <span><b>픽드랍·이동 전자 동의서</b>를 확인했어요</span>
+      </label>
+      <button type="button" class="linkbtn plain" id="pdConsentToggle" aria-expanded="false">동의서 내용 보기</button>
+      <div class="consent-text" id="pdConsentText" hidden>이동 중 안전을 위해 이동장·목줄을 준비하고, 아이의 상태(공격성·병력 등)를 미리 알려요. 픽드랍 비용은 케어스쿨에서 별도로 안내해요. (예시)</div>
+    </div>
+
+    <p class="form-err" id="pdErr" role="alert" hidden></p>
+    <button type="submit" class="btn primary block big" id="pdSubmit">픽드랍 신청 보내기</button>
+  </form>
+</div>
+
+<!-- ================= 빠른 예약 요청 시트 ================= -->
+<div class="sheet" id="reserveSheet" role="dialog" aria-modal="true" aria-labelledby="rsTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="rsTitle">빠른 예약 요청</h2>
+    <button type="button" class="iconbtn" id="rsClose" aria-label="빠른 예약 요청 닫기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <p class="sheet-sub">원하는 서비스와 날짜를 고르면 담당자가 확인한 뒤 알려드려요.</p>
+  <form id="rsForm" novalidate>
+    <fieldset class="field">
+      <legend>서비스 <span class="reqstar">*</span></legend>
+      <div class="opts three" id="rsServices" role="group" aria-label="서비스 선택">
+        <button type="button" class="opt" data-val="유치원" aria-pressed="false">유치원</button>
+        <button type="button" class="opt" data-val="캣 스테이" aria-pressed="false">캣 스테이</button>
+        <button type="button" class="opt" data-val="그루밍·케어" aria-pressed="false">그루밍·케어</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>아이 <span class="reqstar">*</span></legend>
+      <div class="opts" id="rsPets" role="group" aria-label="아이 선택"></div>
+    </fieldset>
+
+    <label class="field">
+      <span class="lbl">희망 날짜 <span class="reqstar">*</span></span>
+      <input type="date" id="rsDate" required>
+    </label>
+
+    <div class="consent-box">
+      <label class="check-row">
+        <input type="checkbox" id="rsPickdrop">
+        <span><b>픽드랍 포함</b> <span class="opt-tag">등원·하원 이동도 함께</span></span>
+      </label>
+      <p class="muted" style="margin-top:2px;">픽드랍 전용 동의서는 🚐 픽드랍 신청에서 함께 확인해요.</p>
+    </div>
+
+    <div class="field">
+      <span class="lbl">전자 동의서</span>
+      <div class="consent-row" id="rsConsentRow"></div>
+    </div>
+
+    <p class="form-err" id="rsErr" role="alert" hidden></p>
+    <button type="submit" class="btn primary block big" id="rsSubmit">예약 요청 보내기</button>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- helpers ---------- */
+  var $ = function(sel, root){ return (root || document).querySelector(sel); };
+  var $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  var store = {
+    get: function(k, d){
+      try { var v = localStorage.getItem(k); return v === null ? (d === undefined ? null : d) : v; } catch(e){ return d === undefined ? null : d; }
+    },
+    set: function(k, v){ try { localStorage.setItem(k, String(v)); } catch(e){} },
+    del: function(k){ try { localStorage.removeItem(k); } catch(e){} },
+    keys: function(prefix){
+      var out = [];
+      try {
+        for (var i = 0; i < localStorage.length; i++){
+          var k = localStorage.key(i);
+          if (k && k.indexOf(prefix) === 0) out.push(k);
+        }
+      } catch(e){}
+      return out.sort();
+    }
+  };
+
+  function iso(dt){
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+  function addDays(dt, n){ return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n); }
+  function parseISO(s){
+    var p = String(s || '').split('-').map(Number);
+    return new Date(p[0] || 1970, (p[1] || 1) - 1, p[2] || 1);
+  }
+  function startOfDay(dt){ return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  function fmtMD(dt){ return (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일'; }
+  function fmtMDW(dt){ return fmtMD(dt) + ' (' + WD[dt.getDay()] + ')'; }
+  function fmtFull(dt){ return dt.getFullYear() + '년 ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + WD[dt.getDay()] + ')'; }
+  function ddayLabel(days){ return days === 0 ? '오늘' : 'D-' + days; }
+
+  var TODAY = startOfDay(new Date());
+  var TODAY_ISO = iso(TODAY);
+
+  function nextAnniv(ymd){
+    var p = String(ymd).split('-').map(Number);
+    var t = new Date(TODAY.getFullYear(), p[1] - 1, p[2]);
+    if (t < TODAY) t = new Date(TODAY.getFullYear() + 1, p[1] - 1, p[2]);
+    var days = Math.round((t.getTime() - TODAY.getTime()) / 86400000);
+    return { date: t, days: days };
+  }
+
+  /* ---------- data ---------- */
+  var PETS = [
+    { id: 'bori', name: '보리', kind: '강아지', breed: '말티즈', age: '7살', weight: '3.8kg', birth: '2019-01-12', allergy: '없음', note: '슬개골 주의 · 산책은 짧게 하루 2번 · 계단 조심' },
+    { id: 'gurum', name: '구름', kind: '고양이', breed: '코리안 숏헤어', age: '4살', weight: '4.6kg', birth: '2022-03-05', allergy: '닭고기', note: '음수량 체크 · 이동장 필수 · 합사하지 않아요' }
+  ];
+  var MEM = { name: '콩이', kind: '강아지', breed: '믹스', years: '2009.04.02 ~ 2025.12.30', passed: '2025-12-30' };
+
+  var EVENTS = (function(){
+    var start = weekStart(TODAY);
+    var sunday = addDays(start, 6);
+    var all = [
+      { off: 0, time: '09:00', title: '유치원 등원', pet: '보리', sub: '케어스쿨' },
+      { off: 0, time: '17:30', title: '하원 픽드랍', pet: '보리', sub: '케어스쿨' },
+      { off: 1, time: '14:00', title: '캣 스테이 체크인', pet: '구름', sub: '1묘 1실' },
+      { off: 2, time: '11:00', title: '그루밍·케어', pet: '보리', sub: '케어스쿨' },
+      { off: 4, time: '11:00', title: '캣 스테이 체크아웃', pet: '구름', sub: '케어스쿨' },
+      { off: 6, time: '09:00', title: '유치원 등원', pet: '보리', sub: '케어스쿨' }
+    ];
+    return all.filter(function(e){
+      var d = addDays(TODAY, e.off);
+      return d <= sunday;
+    }).map(function(e){
+      return { date: iso(addDays(TODAY, e.off)), time: e.time, title: e.title, pet: e.pet, sub: e.sub };
+    });
+  })();
+
+  function weekStart(dt){
+    var diff = (dt.getDay() + 6) % 7;
+    return addDays(dt, -diff);
+  }
+
+  /* ---------- seed (first load only) ---------- */
+  function seedOnce(){
+    if (store.get('cs.seeded.v1') === '1') return;
+    function put(k, v){ if (store.get(k) === null) store.set(k, v); }
+    put('cs.set.birthdayAlert', '1');
+    put('cs.set.memorialAlert', '1');
+    put('cs.set.memorialHide', '0');
+    put('cs.set.pickdropAlert', '1');
+    put('cs.consent.basic', '0');
+    put('cs.consent.pickdrop', '0');
+    if (store.keys('cs.chat.').length === 0){
+      var base = Date.now() - 3600 * 1000;
+      var seeds = [
+        { from: 'school', text: '안녕하세요, 보호자님. 케어스쿨이에요. 아이 소식이나 이용 관련 궁금한 점 편하게 남겨 주세요.', ts: base },
+        { from: 'me', text: '보리가 어제 유치원 다녀오고 나서 좀 지쳐 보여요.', ts: base + 120000 },
+        { from: 'school', text: '하루 적응하느라 피곤했을 수 있어요. 저녁에 물 잘 마시는지 봐 주시고 산책은 짧게 해 주세요. 내일 등원할 때 담당 선생님이 컨디션을 확인할게요.', ts: base + 240000 },
+        { from: 'school', text: '일정 탭의 🚐 픽드랍 신청에서 등원·하원 이동을 바로 신청하실 수 있어요. 픽드랍 비용은 케어스쿨에서 따로 안내드려요.', ts: base + 300000 }
+      ];
+      seeds.forEach(function(m, i){
+        store.set('cs.chat.' + String(i + 1).padStart(4, '0'), JSON.stringify(m));
+      });
+    }
+    store.set('cs.seeded.v1', '1');
+  }
+
+  /* ---------- state ---------- */
+  var TABS = ['schedule', 'pets', 'chat', 'members'];
+  var state = { selTab: 'schedule', selDate: TODAY_ISO };
+  var pdState = { petId: null, type: null };
+  var rsState = { service: null, petId: null };
+  var highlightId = null;
+  var lastTs = 0;
+  function nowTs(){ var t = Date.now(); lastTs = Math.max(t, lastTs + 1); return lastTs; }
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('#toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.hidden = true; }, 2300);
+  }
+
+  /* ---------- tabs ---------- */
+  function setTab(name, save){
+    if (TABS.indexOf(name) < 0) name = 'schedule';
+    state.selTab = name;
+    TABS.forEach(function(n){
+      var btn = document.getElementById('tab-' + n);
+      var panel = document.getElementById('panel-' + n);
+      var on = (n === name);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      panel.hidden = !on;
+    });
+    if (save !== false){
+      try { sessionStorage.setItem('cs.tab', name); } catch(e){}
+    }
+    if (name === 'chat') scrollChat();
+    try { window.scrollTo(0, 0); } catch(e){}
+  }
+
+  /* ---------- schedule ---------- */
+  function getRequests(){
+    var out = [];
+    store.keys('cs.pickdrop.').forEach(function(k){
+      try {
+        var o = JSON.parse(store.get(k, 'null'));
+        if (o && o.id){ o._kind = 'pickdrop'; o._key = k; out.push(o); }
+      } catch(e){}
+    });
+    store.keys('cs.reserve.').forEach(function(k){
+      try {
+        var o = JSON.parse(store.get(k, 'null'));
+        if (o && o.id){ o._kind = 'reserve'; o._key = k; out.push(o); }
+      } catch(e){}
+    });
+    out.sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); });
+    return out;
+  }
+
+  function renderWeek(){
+    var start = weekStart(TODAY);
+    var a = start, b = addDays(start, 6);
+    var monthText = (a.getMonth() === b.getMonth())
+      ? (a.getFullYear() + '년 ' + (a.getMonth() + 1) + '월')
+      : ((a.getMonth() + 1) + '월 ~ ' + (b.getMonth() + 1) + '월');
+    $('#weekMonth').textContent = monthText;
+
+    var reqs = getRequests();
+    var html = '';
+    for (var i = 0; i < 7; i++){
+      var d = addDays(start, i);
+      var ds = iso(d);
+      var cnt = EVENTS.filter(function(e){ return e.date === ds; }).length
+              + reqs.filter(function(r){ return r.date === ds; }).length;
+      var dots = Math.min(cnt, 3);
+      var dotHtml = '';
+      for (var j = 0; j < dots; j++) dotHtml += '<i></i>';
+      html += '<button type="button" class="day' + (ds === TODAY_ISO ? ' today' : '') + (ds === state.selDate ? ' sel' : '')
+        + '" data-date="' + ds + '" aria-pressed="' + (ds === state.selDate ? 'true' : 'false')
+        + '" aria-label="' + esc(fmtMDW(d)) + ', 일정 ' + cnt + '개">'
+        + '<span class="dw">' + WD[d.getDay()] + '</span>'
+        + '<span class="dn">' + d.getDate() + '</span>'
+        + '<span class="dots">' + dotHtml + '</span>'
+        + '</button>';
+    }
+    $('#weekGrid').innerHTML = html;
+  }
+
+  function renderDay(){
+    var date = state.selDate;
+    var dt = parseISO(date);
+    $('#dayTitle').textContent = (date === TODAY_ISO ? '오늘 일정 · ' : '') + fmtMDW(dt);
+
+    var evs = EVENTS.filter(function(e){ return e.date === date; })
+      .slice().sort(function(x, y){ return x.time.localeCompare(y.time); });
+    var reqs = getRequests().filter(function(r){ return r.date === date; })
+      .slice().sort(function(x, y){ return (x.createdAt || 0) - (y.createdAt || 0); });
+
+    var el = $('#dayList');
+    if (!evs.length && !reqs.length){
+      el.innerHTML = '<p class="empty" style="margin-top:8px;">이 날은 예정된 일정이 없어요.</p>';
+      return;
+    }
+    var html = '<ul class="ev-list">';
+    evs.forEach(function(e){
+      html += '<li class="ev"><span class="ev-time">' + esc(e.time) + '</span>'
+        + '<div class="ev-body"><div class="ev-t">' + esc(e.title) + ' · ' + esc(e.pet) + '</div>'
+        + '<div class="ev-s">' + esc(e.sub) + ' · 예시</div></div></li>';
+    });
+    reqs.forEach(function(r){
+      if (r._kind === 'pickdrop'){
+        html += '<li class="ev"><span class="ev-time ev-tag">신청</span>'
+          + '<div class="ev-body"><div class="ev-badges"><span class="badge sage">픽드랍 신청완료</span></div>'
+          + '<div class="ev-t">' + esc(r.petName) + ' · ' + esc(r.type) + ' · ' + esc(r.slot) + '</div>'
+          + '<div class="ev-s">위치 · ' + esc(r.place) + '</div></div></li>';
+      } else {
+        html += '<li class="ev"><span class="ev-time ev-tag">신청</span>'
+          + '<div class="ev-body"><div class="ev-badges"><span class="badge apricot">예약요청 접수</span>'
+          + (r.pickdrop ? '<span class="badge sage">픽드랍 포함</span>' : '') + '</div>'
+          + '<div class="ev-t">' + esc(r.service) + ' · ' + esc(r.petName) + '</div></div></li>';
+      }
+    });
+    html += '</ul>';
+    el.innerHTML = html;
+  }
+
+  function reqCardHtml(r){
+    var when;
+    if (r._kind === 'pickdrop'){
+      when = fmtMDW(parseISO(r.date)) + ' · ' + r.slot;
+      return '<article class="req' + (r.id === highlightId ? ' new' : '') + '" data-id="' + esc(r.id) + '">'
+        + '<div class="req-top"><span class="badge sage">픽드랍 신청완료</span><span class="req-when">' + esc(when) + '</span></div>'
+        + '<div class="req-main">' + esc(r.petName) + ' · ' + esc(r.type) + '</div>'
+        + '<div class="req-sub">위치 · ' + esc(r.place) + '</div>'
+        + (r.memo ? '<div class="req-sub">메모 · ' + esc(r.memo) + '</div>' : '')
+        + '<div class="req-foot"><button type="button" class="linkbtn danger plain" data-cancel="' + esc(r._key) + '">신청 취소</button></div>'
+        + '</article>';
+    }
+    when = fmtMDW(parseISO(r.date));
+    return '<article class="req' + (r.id === highlightId ? ' new' : '') + '" data-id="' + esc(r.id) + '">'
+      + '<div class="req-top"><span class="badge apricot">예약요청 접수</span>'
+      + (r.pickdrop ? '<span class="badge sage">픽드랍 포함</span>' : '')
+      + '<span class="req-when">' + esc(when) + '</span></div>'
+      + '<div class="req-main">' + esc(r.service) + ' · ' + esc(r.petName) + '</div>'
+      + '<div class="req-foot"><button type="button" class="linkbtn danger plain" data-cancel="' + esc(r._key) + '">신청 취소</button></div>'
+      + '</article>';
+  }
+
+  function renderRequests(){
+    var reqs = getRequests();
+    var el = $('#reqList');
+    var cnt = $('#reqCount');
+    if (reqs.length){ cnt.hidden = false; cnt.textContent = reqs.length + '건'; }
+    else { cnt.hidden = true; cnt.textContent = ''; }
+    if (!reqs.length){
+      el.innerHTML = '<p class="empty">아직 신청한 픽드랍이나 예약이 없어요. 위의 <b>픽드랍 신청</b>으로 바로 보낼 수 있어요.</p>';
+      return;
+    }
+    el.innerHTML = reqs.map(reqCardHtml).join('');
+  }
+
+  function renderAll(){
+    renderWeek();
+    renderDay();
+    renderRequests();
+  }
+
+  /* ---------- birthday / memorial ---------- */
+  function renderBirthday(){
+    var list = PETS.map(function(p){ return { pet: p, a: nextAnniv(p.birth) }; })
+      .sort(function(x, y){ return x.a.days - y.a.days; });
+    var first = list[0], rest = list[1];
+    var html = '<div class="next-k">다음 생일</div>'
+      + '<div class="next-t">' + esc(first.pet.name) + ' 생일까지 <b>' + ddayLabel(first.a.days) + '</b></div>'
+      + '<div class="next-s">' + fmtFull(first.a.date) + ' · 생일 카드 + 사진 1~3장</div>';
+    $('#bdayNext').innerHTML = html;
+    var other = $('#bdayOther');
+    if (other) other.textContent = '';
+    if (rest){
+      var o = document.createElement('div');
+      o.className = 'next-other';
+      o.textContent = rest.pet.name + ' 생일까지 ' + ddayLabel(rest.a.days) + ' · ' + fmtFull(rest.a.date);
+      $('#bdayNext').appendChild(o);
+    }
+
+    $$('[data-bday-pet]').forEach(function(el){
+      var p = PETS.filter(function(x){ return x.id === el.dataset.bdayPet; })[0];
+      if (p) el.textContent = ddayLabel(nextAnniv(p.birth).days);
+    });
+
+    var a = nextAnniv(MEM.passed);
+    var yrs = a.date.getFullYear() - Number(MEM.passed.split('-')[0]);
+    var label = yrs === 1 ? '첫 기일' : yrs + '주기';
+    $('#memPet').innerHTML = '<div class="mem-name">' + esc(MEM.name) + ' <span class="mem-kind">' + esc(MEM.kind) + ' · ' + esc(MEM.breed) + '</span></div>'
+      + '<div class="mem-meta">' + esc(MEM.years) + ' · ' + label + ' ' + fmtMDW(a.date) + '</div>'
+      + '<div class="mem-dday">' + label + '까지 <b>' + ddayLabel(a.days) + '</b></div>';
+    var cap = $('#memAnnivLabel');
+    if (cap) cap.textContent = label + ' · ' + fmtMD(parseISO(MEM.passed));
+  }
+
+  /* ---------- switches ---------- */
+  function applySwitches(){
+    $$('.switch-row').forEach(function(btn){
+      var on = store.get(btn.dataset.key, '1') === '1';
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      btn.classList.toggle('on', on);
+    });
+    var memAlertOn = store.get('cs.set.memorialAlert', '1') === '1';
+    var memHideOn = store.get('cs.set.memorialHide', '0') === '1';
+    var bdayAlertOn = store.get('cs.set.birthdayAlert', '1') === '1';
+    $('#memAlertNote').hidden = memAlertOn;
+    $('#memBody').hidden = memHideOn;
+    $('#memHideNote').hidden = !memHideOn;
+    $('#bdayAlertNote').hidden = bdayAlertOn;
+  }
+
+  /* ---------- consent ---------- */
+  function renderReserveConsent(){
+    var row = $('#rsConsentRow');
+    var ok = store.get('cs.consent.basic', '0') === '1';
+    if (ok){
+      row.innerHTML = '<span class="badge sage">✓ 확인됨</span><span class="muted">케어스쿨 기본 이용 동의서에 동의했어요</span>';
+    } else {
+      row.innerHTML = '<span class="badge warn">미확인</span><span class="muted">보내기 전에 동의서를 확인해 주세요</span>'
+        + '<button type="button" class="linkbtn plain" id="rsAgree">확인하고 동의</button>';
+    }
+  }
+  function renderConsent(){
+    var okBasic = store.get('cs.consent.basic', '0') === '1';
+    var pdVal = store.get('cs.consent.pickdrop', '0');
+    var okPd = pdVal && pdVal !== '0';
+    $('#consBasicChip').innerHTML = okBasic ? '<span class="badge sage">✓ 확인됨</span>' : '<span class="badge warn">미확인</span>';
+    $('#consBasicRow').hidden = okBasic;
+    $('#consPickdropChip').innerHTML = okPd
+      ? '<span class="badge sage">✓ 확인됨 · ' + esc(pdVal.replace(/-/g, '.')) + '</span>'
+      : '<span class="badge warn">미확인</span>';
+    $('#consBasicDesc').textContent = okBasic
+      ? '유치원·캣 스테이·그루밍 이용에 동의했어요'
+      : '유치원·캣 스테이·그루밍 이용 안내와 안전 수칙';
+    renderReserveConsent();
+  }
+
+  /* ---------- sheets ---------- */
+  var lastFocus = null;
+  function openSheet(sheet){
+    lastFocus = document.activeElement;
+    $('#sheetBackdrop').hidden = false;
+    sheet.hidden = false;
+    sheet.scrollTop = 0;
+    try { document.body.style.overflow = 'hidden'; } catch(e){}
+    setTimeout(function(){
+      try {
+        var f = sheet.querySelector('[data-autofocus]') || sheet.querySelector('button, input, select, textarea');
+        if (f) f.focus({ preventScroll: true });
+      } catch(e){}
+    }, 40);
+  }
+  function closeSheet(){
+    $$('.sheet').forEach(function(s){ s.hidden = true; });
+    $('#sheetBackdrop').hidden = true;
+    try { document.body.style.overflow = ''; } catch(e){}
+    if (lastFocus && lastFocus.focus){ try { lastFocus.focus({ preventScroll: true }); } catch(e){} }
+    lastFocus = null;
+  }
+  function showErr(el, msg){
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function hideErr(el){ el.hidden = true; el.textContent = ''; }
+
+  function openPickdrop(){
+    pdState = { petId: null, type: null };
+    $$('#pdPets .opt, #pdTypes .opt').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+    var d = $('#pdDate');
+    d.min = TODAY_ISO;
+    d.value = iso(addDays(TODAY, 1));
+    $('#pdSlot').value = '오전 9~11시';
+    $('#pdPlace').value = '';
+    $('#pdMemo').value = '';
+    $('#pdAgree').checked = false;
+    $('#consentBox').classList.remove('need');
+    $('#pdConsentText').hidden = true;
+    $('#pdConsentToggle').setAttribute('aria-expanded', 'false');
+    $('#pdConsentToggle').textContent = '동의서 내용 보기';
+    hideErr($('#pdErr'));
+    openSheet($('#pickdropSheet'));
+  }
+
+  function openReserve(){
+    rsState = { service: null, petId: null };
+    $$('#rsServices .opt, #rsPets .opt').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+    var d = $('#rsDate');
+    d.min = TODAY_ISO;
+    d.value = iso(addDays(TODAY, 1));
+    $('#rsPickdrop').checked = false;
+    hideErr($('#rsErr'));
+    renderReserveConsent();
+    openSheet($('#reserveSheet'));
+  }
+
+  /* ---------- chat ---------- */
+  function fmtTime(ts){
+    var d = new Date(ts);
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    var today = new Date();
+    var sameDay = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
+    return (sameDay ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ') + hh + ':' + mm;
+  }
+
+  function getChat(){
+    var out = [];
+    store.keys('cs.chat.').forEach(function(k){
+      try {
+        var o = JSON.parse(store.get(k, 'null'));
+        if (o && o.text != null){ o._key = k; out.push(o); }
+      } catch(e){}
+    });
+    out.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+    return out;
+  }
+
+  var PAW_SMALL = '<svg viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="10" r="2.2"/><circle cx="11" cy="6.5" r="2.2"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="18.5" cy="11" r="2"/><path d="M12.5 12.2c3 0 5.3 2.2 5.3 4.6 0 2-1.7 3.2-3.6 3.2-.9 0-1.3-.4-1.9-.4s-1 .4-1.9.4c-1.9 0-3.6-1.2-3.6-3.2 0-2.4 2.7-4.6 5.7-4.6Z"/></svg>';
+
+  function scrollChat(){
+    var list = $('#chatList');
+    if (list) list.scrollTop = list.scrollHeight;
+  }
+
+  function renderChat(){
+    var list = $('#chatList');
+    var msgs = getChat();
+    var html = '<span class="chat-note">예시 대화예요. 궁금한 점을 편하게 남겨 주세요.</span>';
+    msgs.forEach(function(m){
+      if (m.from === 'me'){
+        html += '<div class="msg me"><div class="mwrap"><div class="bubble">' + esc(m.text) + '</div><div class="mtime">' + fmtTime(m.ts) + '</div></div></div>';
+      } else {
+        html += '<div class="msg school"><span class="mavatar" aria-hidden="true">' + PAW_SMALL + '</span><div class="mwrap"><div class="bubble">' + esc(m.text) + '</div><div class="mtime">' + fmtTime(m.ts) + '</div></div></div>';
+      }
+    });
+    list.innerHTML = html;
+    scrollChat();
+  }
+
+  function addMsg(from, text){
+    var ts = nowTs();
+    var key = 'cs.chat.' + ts + '-' + Math.floor(Math.random() * 900 + 100);
+    store.set(key, JSON.stringify({ from: from, text: text, ts: ts }));
+    return key;
+  }
+
+  var REPLY_RULES = [
+    [/(안녕|하이|반가|헬로)/, '안녕하세요, 보호자님. 케어스쿨이에요. 궁금한 점 편하게 남겨 주세요.'],
+    [/(추모|기일|기억함|무지개|하늘|떠났|죽|별이)/, '기억함에 추모 사진과 기일을 조용히 보관하고 있어요. 추모·기일 사진은 수신에 동의하신 경우에만 보내드리고, 내 아이 탭의 기억함에서 잠시 숨길 수도 있어요.'],
+    [/(픽드랍|픽업|드랍|데리|등원|하원)/, '픽드랍은 일정 탭의 픽드랍 신청에서 아이·날짜·시간대를 고르고 전자 동의서 확인만 체크하면 바로 신청돼요. 등원(픽업)·하원(드랍)·왕복 중에 고를 수 있고, 비용은 케어스쿨에서 따로 안내드려요. (예시)'],
+    [/(호텔|캣\s?스테이|고양이|합사|숙박|2박|1박)/, '캣 스테이는 1묘 1실로 지내고 합사는 하지 않아요. 원하시는 날짜를 말씀해 주시면 자리 확인 후 알려드려요. (예시)'],
+    [/(생일|축하)/, '생일이 다가오면 생일 카드와 사진 1~3장을 준비해요. 발송 전에 담당자가 한 번 더 확인한 뒤 보내드려요. 내 아이 탭의 생일 앨범에서 지난 사진도 볼 수 있어요.'],
+    [/(동의서|서명)/, '전자 동의서는 케어멤버스 탭에서 확인할 수 있어요. 픽드랍 신청 때는 픽드랍·이동 동의서 확인에 체크해 주세요.'],
+    [/(정액권|횟수|멤버|혜택|적립|등급|이용권)/, '이용권 잔여 횟수와 멤버스 혜택은 케어멤버스 탭에서 볼 수 있어요. 지금 유치원 정액권은 8회 중 6회 남아 있어요. (예시)'],
+    [/(운영|몇\s?시|위치|어디|주소|오시는|길|언제\s?오픈|오픈)/, '케어스쿨은 2027년 7월 군산동물의료센터와 함께 열어요. 운영시간과 오시는 길은 일정 탭 아래 케어스쿨 안내에서 확인하실 수 있어요. (예시)'],
+    [/(예약|신청)/, '예약과 픽드랍은 일정 탭에서 바로 요청하실 수 있어요. 빠른 예약 요청에서 서비스와 날짜를 고르고 보내 주시면 담당자가 확인 후 알려드려요.']
+  ];
+  function autoReply(text){
+    for (var i = 0; i < REPLY_RULES.length; i++){
+      if (REPLY_RULES[i][0].test(text)) return REPLY_RULES[i][1];
+    }
+    return '말씀 주신 내용 확인했어요. 담당자가 확인한 뒤 답변드릴게요. 급한 일은 케어스쿨로 연락 주세요. (예시)';
+  }
+
+  function sendChat(text){
+    var t = String(text || '').trim();
+    if (!t) return;
+    addMsg('me', t);
+    renderChat();
+    var list = $('#chatList');
+    var ind = document.createElement('div');
+    ind.className = 'msg school typing';
+    ind.id = 'typing';
+    ind.innerHTML = '<span class="mavatar" aria-hidden="true">' + PAW_SMALL + '</span><div class="mwrap"><div class="bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>';
+    list.appendChild(ind);
+    scrollChat();
+    setTimeout(function(){
+      var tw = document.getElementById('typing');
+      if (tw) tw.remove();
+      addMsg('school', autoReply(t));
+      renderChat();
+    }, 420);
+  }
+
+  /* ---------- uploads ---------- */
+  function wireUpload(inputSel, previewSel, label){
+    var inp = $(inputSel), prev = $(previewSel);
+    if (!inp || !prev) return;
+    inp.addEventListener('change', function(){
+      var f = inp.files && inp.files[0];
+      inp.value = '';
+      if (!f) return;
+      if (!/^image\//.test(f.type)){ toast('이미지 파일만 고를 수 있어요'); return; }
+      var reader = new FileReader();
+      reader.onload = function(){
+        prev.hidden = false;
+        var fig = document.createElement('figure');
+        fig.className = 'shot preview';
+        fig.innerHTML = '<div class="shot-img"><img alt="내가 고른 사진 미리보기"></div>'
+          + '<figcaption><span class="badge n">미리보기</span><b>' + esc(label) + '</b><span class="shot-date">저장되지 않아요</span></figcaption>';
+        fig.querySelector('img').src = String(reader.result);
+        prev.appendChild(fig);
+        toast('사진을 미리보기로 넣었어요');
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+
+  /* ---------- wire ---------- */
+  function init(){
+    seedOnce();
+
+    $('#todayLabel').textContent = fmtMDW(TODAY);
+
+    // pet option buttons
+    var petOpts = PETS.map(function(p){
+      return '<button type="button" class="opt" data-pet="' + p.id + '" aria-pressed="false">' + esc(p.name) + ' · ' + esc(p.kind) + '</button>';
+    }).join('');
+    $('#pdPets').innerHTML = petOpts;
+    $('#rsPets').innerHTML = petOpts;
+
+    // tabs
+    $$('.tabbtn').forEach(function(btn){
+      btn.addEventListener('click', function(){ setTab(btn.dataset.tab); });
+    });
+    $('#tabbar').addEventListener('keydown', function(ev){
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      var cur = TABS.indexOf(state.selTab);
+      var next = (cur + (ev.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
+      setTab(TABS[next]);
+      document.getElementById('tab-' + TABS[next]).focus();
+    });
+
+    // week day selection
+    $('#weekGrid').addEventListener('click', function(ev){
+      var b = ev.target.closest('.day');
+      if (!b) return;
+      state.selDate = b.dataset.date;
+      renderWeek();
+      renderDay();
+    });
+    $('#todayBtn').addEventListener('click', function(){
+      state.selDate = TODAY_ISO;
+      renderWeek();
+      renderDay();
+    });
+
+    // sheets open/close
+    $('#openPickdrop').addEventListener('click', openPickdrop);
+    $('#openReserve').addEventListener('click', openReserve);
+    $('#pdClose').addEventListener('click', closeSheet);
+    $('#rsClose').addEventListener('click', closeSheet);
+    $('#sheetBackdrop').addEventListener('click', closeSheet);
+    document.addEventListener('keydown', function(ev){
+      if (ev.key === 'Escape'){
+        var anyOpen = $$('.sheet').some(function(s){ return !s.hidden; });
+        if (anyOpen) closeSheet();
+      }
+    });
+
+    // pickdrop option buttons
+    $('#pdPets').addEventListener('click', function(ev){
+      var b = ev.target.closest('.opt');
+      if (!b) return;
+      pdState.petId = b.dataset.pet;
+      $$('.opt', this).forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      hideErr($('#pdErr'));
+    });
+    $('#pdTypes').addEventListener('click', function(ev){
+      var b = ev.target.closest('.opt');
+      if (!b) return;
+      pdState.type = b.dataset.val;
+      $$('.opt', this).forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      hideErr($('#pdErr'));
+    });
+    $('#pdAgree').addEventListener('change', function(){
+      if (this.checked){ $('#consentBox').classList.remove('need'); hideErr($('#pdErr')); }
+    });
+    $('#pdConsentToggle').addEventListener('click', function(){
+      var t = $('#pdConsentText');
+      t.hidden = !t.hidden;
+      this.setAttribute('aria-expanded', String(!t.hidden));
+      this.textContent = t.hidden ? '동의서 내용 보기' : '동의서 내용 접기';
+    });
+
+    // pickdrop submit
+    $('#pdForm').addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var errEl = $('#pdErr');
+      function fail(msg, sel){
+        showErr(errEl, msg);
+        if (sel){
+          var f = $(sel);
+          if (f){ try { f.focus({ preventScroll: true }); } catch(e){} }
+        }
+      }
+      if (!pdState.petId) return fail('아이를 선택해 주세요.', '#pdPets .opt');
+      if (!pdState.type) return fail('이용 구분을 선택해 주세요.', '#pdTypes .opt');
+      var date = $('#pdDate').value;
+      if (!date) return fail('희망 날짜를 골라 주세요.', '#pdDate');
+      if (date < TODAY_ISO) return fail('오늘 이후 날짜로 골라 주세요.', '#pdDate');
+      var slot = $('#pdSlot').value;
+      var place = $('#pdPlace').value.trim();
+      if (!place) return fail('픽업 / 드랍 위치를 적어 주세요.', '#pdPlace');
+      var memo = $('#pdMemo').value.trim();
+      if (!$('#pdAgree').checked){
+        $('#consentBox').classList.add('need');
+        return fail('전자 동의서 확인에 체크해 주세요.', '#pdAgree');
+      }
+      $('#consentBox').classList.remove('need');
+      hideErr(errEl);
+
+      var pet = PETS.filter(function(p){ return p.id === pdState.petId; })[0];
+      var id = 'pd' + Date.now() + Math.floor(Math.random() * 900 + 100);
+      var obj = { id: id, petId: pet.id, petName: pet.name, type: pdState.type, date: date, slot: slot, place: place, memo: memo, createdAt: Date.now() };
+      store.set('cs.pickdrop.' + id, JSON.stringify(obj));
+      store.set('cs.consent.pickdrop', TODAY_ISO);
+      highlightId = id;
+
+      closeSheet();
+      renderAll();
+      renderConsent();
+      toast('픽드랍을 신청했어요');
+      try {
+        var card = document.querySelector('#reqList .req.new');
+        if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } catch(e){}
+    });
+
+    // reserve option buttons
+    $('#rsServices').addEventListener('click', function(ev){
+      var b = ev.target.closest('.opt');
+      if (!b) return;
+      rsState.service = b.dataset.val;
+      $$('.opt', this).forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      hideErr($('#rsErr'));
+    });
+    $('#rsPets').addEventListener('click', function(ev){
+      var b = ev.target.closest('.opt');
+      if (!b) return;
+      rsState.petId = b.dataset.pet;
+      $$('.opt', this).forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      hideErr($('#rsErr'));
+    });
+    $('#rsConsentRow').addEventListener('click', function(ev){
+      if (!ev.target.closest('#rsAgree')) return;
+      store.set('cs.consent.basic', '1');
+      renderConsent();
+      hideErr($('#rsErr'));
+      toast('기본 이용 동의서에 동의했어요');
+    });
+    $('#consBasicRow').addEventListener('click', function(ev){
+      if (!ev.target.closest('#consBasicAgree')) return;
+      store.set('cs.consent.basic', '1');
+      renderConsent();
+      toast('기본 이용 동의서에 동의했어요');
+    });
+
+    // reserve submit
+    $('#rsForm').addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var errEl = $('#rsErr');
+      function fail(msg, sel){
+        showErr(errEl, msg);
+        if (sel){
+          var f = $(sel);
+          if (f){ try { f.focus({ preventScroll: true }); } catch(e){} }
+        }
+      }
+      if (store.get('cs.consent.basic', '0') !== '1') return fail('전자 동의서를 먼저 확인하고 동의해 주세요.', '#rsAgree, #rsSubmit');
+      if (!rsState.service) return fail('서비스를 선택해 주세요.', '#rsServices .opt');
+      if (!rsState.petId) return fail('아이를 선택해 주세요.', '#rsPets .opt');
+      var date = $('#rsDate').value;
+      if (!date) return fail('희망 날짜를 골라 주세요.', '#rsDate');
+      if (date < TODAY_ISO) return fail('오늘 이후 날짜로 골라 주세요.', '#rsDate');
+      hideErr(errEl);
+
+      var pet = PETS.filter(function(p){ return p.id === rsState.petId; })[0];
+      var id = 'rs' + Date.now() + Math.floor(Math.random() * 900 + 100);
+      var obj = { id: id, service: rsState.service, petId: pet.id, petName: pet.name, date: date, pickdrop: $('#rsPickdrop').checked, createdAt: Date.now() };
+      store.set('cs.reserve.' + id, JSON.stringify(obj));
+      highlightId = id;
+
+      closeSheet();
+      renderAll();
+      toast('예약 요청을 보냈어요');
+      try {
+        var card = document.querySelector('#reqList .req.new');
+        if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } catch(e){}
+    });
+
+    // cancel requests (delegation)
+    document.addEventListener('click', function(ev){
+      var c = ev.target.closest('[data-cancel]');
+      if (!c) return;
+      var key = c.getAttribute('data-cancel');
+      if (key.indexOf('cs.pickdrop.') !== 0 && key.indexOf('cs.reserve.') !== 0) return;
+      var isPd = key.indexOf('cs.pickdrop.') === 0;
+      store.del(key);
+      highlightId = null;
+      toast(isPd ? '픽드랍 신청을 취소했어요' : '예약 요청을 취소했어요');
+      renderAll();
+    });
+
+    // switches (delegation)
+    document.addEventListener('click', function(ev){
+      var sw = ev.target.closest('.switch-row');
+      if (!sw || !sw.dataset.key) return;
+      var cur = store.get(sw.dataset.key, '1') === '1';
+      store.set(sw.dataset.key, cur ? '0' : '1');
+      applySwitches();
+    });
+
+    // chat
+    $('#chatForm').addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var inp = $('#chatInput');
+      var v = inp.value;
+      inp.value = '';
+      sendChat(v);
+      try { inp.focus(); } catch(e){}
+    });
+    $('#faqChips').addEventListener('click', function(ev){
+      var c = ev.target.closest('.chip');
+      if (!c) return;
+      sendChat(c.dataset.q);
+    });
+
+    // uploads
+    wireUpload('#bdayUpload', '#bdayPreview', '생일 앨범 미리보기');
+    wireUpload('#memUpload', '#memPreview', '추모 앨범 미리보기');
+
+    // first render
+    renderAll();
+    renderBirthday();
+    applySwitches();
+    renderConsent();
+    renderChat();
+
+    var saved = null;
+    try { saved = sessionStorage.getItem('cs.tab'); } catch(e){}
+    setTab(saved && TABS.indexOf(saved) >= 0 ? saved : 'schedule', false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
