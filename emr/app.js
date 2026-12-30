@@ -4526,8 +4526,8 @@
     messenger: (function () { const s = LS.get(PREFIX + 'messenger', null); return (s && Array.isArray(s.messages)) ? s : buildMsgSeed(); })(),
     followups: (function () { const s = LS.get(PREFIX + 'followups', null); return Array.isArray(s) ? s : []; })(),
     msgNickname: (function () { const s = LS.get(PREFIX + 'msgNickname', ''); return typeof s === 'string' ? s : ''; })(),
-    /* 2026-12-30 02:33 · 인라인 Rx 빠른 입력 프리셋 (이름 + 항목 목록) — 저장·새로고침 유지 (null 이면 기본 프리셋) */
-    rxQuickPresets: (function () { const s = LS.get(PREFIX + 'rxQuickPresets', null); return Array.isArray(s) ? s : null; })(),
+    /* 2026-12-31 · [주차장] #1 내복약 Rx 세트(약물 묶음) — 저장·새로고침 유지 (null 이면 기본 시드 구토세트 · 피부세트) */
+    rxSets: (function () { const s = LS.get(PREFIX + 'rxSets', null); return Array.isArray(s) ? s : null; })(),
     quickCheckins: (function () { const s = LS.get(PREFIX + 'quickCheckins', null); return Array.isArray(s) ? s : []; })(),
     qcSeen: (function () { const s = LS.get(PREFIX + 'qcSeen', null); return (s && typeof s === 'object' && !Array.isArray(s)) ? s : {}; })(),
     quickReqLog: (function () { const s = LS.get(PREFIX + 'quickReqLog', null); return Array.isArray(s) ? s : []; })(),
@@ -5946,7 +5946,7 @@
   ============================================================ */
   /* 2026-12-30 · [10] 모달 크기 등급 — 소형 확인 모달(sheet-mini 560px) · 일반 모달(기본 min(1040px,92vw)) · 표/복합 편집 모달(sheet-wide min(1280px,95vw)) */
   const SHEET_MINI_TYPES = ['chartDelConfirm', 'qcReqConfirm', 'boothConfirm', 'rxHolidayWarn'];
-  const SHEET_WIDE_TYPES = ['vaccMgr', 'feeEdit', 'feeAdd', 'feeReg', 'feeRecalcAll', 'rec', 'bill', 'explain', 'history', 'receipt', 'consentReq', 'consentReqPreview', 'labCheck', 'labOrder', 'labResult', 'docTransfer', 'docInsurance', 'soapTpl', 'soapTplSave', 'vaccItems', 'vaccV2', 'vaccAdd', 'toneTest', 'goodsAdd', 'goodsOnly', 'pubPreview', 'admit', 'nimsInv', 'skmAddCol', 'skmExcludeCol', 'skmRestoreCol', 'ai', 'backup', 'appt', 'hsched', 'newOwner', 'ownerAdv', 'newPet', 'recallEdit', 'dxConfirm', 'copilotLetter', 'photoView', 'addLab', 'newInp', 'rooms', 'costpref', 'pubRevoke', 'appSendPreview'];
+  const SHEET_WIDE_TYPES = ['vaccMgr', 'feeEdit', 'feeAdd', 'feeReg', 'feeRecalcAll', 'rec', 'bill', 'explain', 'history', 'receipt', 'consentReq', 'consentReqPreview', 'labCheck', 'labOrder', 'labResult', 'docTransfer', 'docInsurance', 'soapTpl', 'soapTplSave', 'vaccItems', 'vaccV2', 'vaccAdd', 'toneTest', 'goodsAdd', 'goodsOnly', 'pubPreview', 'admit', 'nimsInv', 'skmAddCol', 'skmExcludeCol', 'skmRestoreCol', 'ai', 'backup', 'appt', 'hsched', 'newOwner', 'ownerAdv', 'newPet', 'recallEdit', 'dxConfirm', 'copilotLetter', 'photoView', 'addLab', 'newInp', 'rooms', 'costpref', 'pubRevoke', 'appSendPreview', 'rxSetMgr'];
   function openSheet(type, extra) {
     ui.sheet = Object.assign({ type: type }, extra || {});
     renderSheet();
@@ -6020,6 +6020,7 @@
     else if (s.type === 'pubPreview') body = sheetPubPreview(s);
     else if (s.type === 'soapAll') body = sheetSoapAll(s);
     else if (s.type === 'pcostAdd') body = sheetPCostAdd(s);
+    else if (s.type === 'rxSetMgr') body = sheetRxSetMgr();
     else if (s.type === 'txrx') body = sheetTxRx(s);
     else if (s.type === 'rxHolidayWarn') body = sheetRxHolidayWarn(s);
     else if (s.type === 'toneTest') body = sheetToneTest(s);
@@ -9546,60 +9547,228 @@
       '</div>';
     }).join('');
   }
-  /* 2026-12-30 02:32~02:33 · 인라인 Rx '빠른 입력' 프리셋 — FEE_SEED_DATA '약' 항목 중 실제 존재·활성인 것만 사용
-     · 프리셋 이름 + 포함할 Rx 항목(들)을 [+ 편집]에서 직접 만들어 추가/삭제 · store.rxQuickPresets 에 저장(새로고침 유지) */
-  /* 2026-12-30 · [21] 빠른 입력 기본 프리셋도 레거시 3종 제거 → 내복약 · 내복약 (조제비 0원) · 외용제 */
-  const RX_QUICK_PRESETS_DEFAULT = [
-    { id: 'rxq_oral', name: '내복약', items: ['rx_oral_basic'] },
-    { id: 'rxq_oral_free', name: '내복약 (조제비 0원)', items: ['rx_oral_free'] },
-    { id: 'rxq_ext', name: '외용제', items: ['rx_ext_basic'] }
+  /* ============================================================
+     2026-12-31 · [주차장] #1 내복약 빠른 입력 = Rx 세트(약물 묶음)
+     · 세트 클릭 → 새 Tx 행을 만들지 않고, 이 방문의 기존 내복약(autoType 'oral') 행에 Rx 약물을 바로 부착
+       (내복약 행이 없으면 기본 내복약 행 1개만 만들고 거기에 부착 — 중복 내복약 행 방지)
+     · 기본 시드: 구토세트(아목시실린·파모티딘·마로피탄트) · 피부세트(세팔렉신·파모티딘·가바펜틴·마로피탄트)
+     · 사용자 커스텀 세트: 이름 · Rx 약물 검색 추가/삭제 · 선택적 기본 Dose(mg/kg)/일투/일수 · 순서 · 삭제
+       → store.rxSets (localStorage) 에 영구 저장 · ③ 진료 · ⑥ 수납 빠른 입력 즉시 동기화
+  ============================================================ */
+  const RX_SETS_DEFAULT = [
+    { id: 'rxset_vomit', name: '구토세트', items: [{ drugId: 'drg_amox_tab' }, { drugId: 'drg_famo_tab' }, { drugId: 'drg_maro_tab' }] },
+    { id: 'rxset_skin', name: '피부세트', items: [{ drugId: 'drg_cepha_cap' }, { drugId: 'drg_famo_tab' }, { drugId: 'drg_gaba_cap' }, { drugId: 'drg_maro_tab' }] }
   ];
-  function rxQuickPresetList() {
-    if (Array.isArray(store.rxQuickPresets)) {
-      return store.rxQuickPresets.filter(function (p) { return p && p.name; }).map(function (p) { return { id: String(p.id || uid('rxq')), name: String(p.name), items: Array.isArray(p.items) ? p.items.slice() : [] }; });
-    }
-    return RX_QUICK_PRESETS_DEFAULT.map(function (p) { return { id: p.id, name: p.name, items: p.items.slice() }; });
+  /* 칩 표시용 짧은 이름 — 제형·함량 뺀 첫 단어 (예: 아목시실린 정 500mg → 아목시실린) */
+  function rxSetDrugShort(d) {
+    if (!d) return '';
+    const nm = String(d.name || '').trim();
+    const head = nm.split(/\s+/)[0] || nm;
+    return head.replace(/(정|캡슐|시럽|츄어블)$/, '') || head;
   }
-  function rxQuickSavePresets(list) {
-    store.rxQuickPresets = (list || []).filter(function (p) { return p && p.name; }).map(function (p) { return { id: String(p.id || uid('rxq')), name: String(p.name), items: (p.items || []).slice() }; });
-    persist('rxQuickPresets');
-    return store.rxQuickPresets;
+  function rxSetNormItem(it) {
+    if (!it) return null;
+    const drugId = String(it.drugId || it.drug || it.id || '');
+    if (!drugId) return null;
+    const o = { drugId: drugId };
+    const dose = Number(it.doseMgKg != null && it.doseMgKg !== '' ? it.doseMgKg : it.dose);
+    if (isFinite(dose) && dose > 0) o.doseMgKg = Math.round(dose * 1000) / 1000;
+    return o;
   }
-  function rxQuickFeeItems() {
-    const out = [];
-    try {
-      (feeStore().items || []).forEach(function (it) { if (it && it.category === '약' && it.active !== false) out.push(it); });
-    } catch (e) {}
+  function rxSetNorm(s) {
+    if (!s || !String(s.name || '').trim()) return null;
+    const out = { id: String(s.id || uid('rxset')), name: String(s.name).trim(), items: (Array.isArray(s.items) ? s.items : []).map(rxSetNormItem).filter(Boolean) };
+    const f = Number(s.freq), d = Number(s.days);
+    if (isFinite(f) && Math.round(f) > 0) out.freq = Math.round(f);
+    if (isFinite(d) && Math.round(d) > 0) out.days = Math.round(d);
     return out;
   }
-  function rxQuickChipHtml(p, v, it) {
-    const names = (p.items || []).map(function (fid) { const f = feeItemById(fid); return f ? feeStripTag(f.name) : null; }).filter(Boolean);
-    if (!names.length) return '';
-    return '<button type="button" class="cxr-quick-chip" data-act="cost-quick-add" data-iid="' + esc(it ? billItemIid(v, it) : '') + '" data-pid="' + esc(p.id) + '" title="누르면 확인 없이 바로 추가">⚡ ' + esc(p.name) + ' <span class="sub">' + esc(names.join(' + ')) + '</span></button>';
+  function rxSetList() {
+    if (Array.isArray(store.rxSets)) return store.rxSets.map(rxSetNorm).filter(Boolean);
+    return RX_SETS_DEFAULT.map(function (s) { return rxSetNorm(JSON.parse(JSON.stringify(s))); });
   }
-  function rxQuickEditHtml(v, it, row) {
-    const list = rxQuickPresetList();
-    const cur = list.find(function (p) { return p.id === String(ui.costQuickEditPid || ''); });
-    const feeOpts = rxQuickFeeItems();
-    const rows = list.length ? list.map(function (p) {
-      const names = (p.items || []).map(function (fid) { const f = feeItemById(fid); return f ? feeStripTag(f.name) : null; }).filter(Boolean);
-      return '<div class="cxr-ed-row" data-cxr-preset="' + esc(p.id) + '"><b>' + esc(p.name) + '</b> <span class="sub">' + esc(names.join(' + ') || '항목 없음') + '</span>' +
-        '<button type="button" class="btn sm cxr-ed-pick" data-act="cost-quick-edit-pick" data-pid="' + esc(p.id) + '" data-rid="' + esc(row.id) + '">✎</button>' +
-        '<button type="button" class="btn sm danger cxr-ed-del" data-act="cost-quick-del" data-pid="' + esc(p.id) + '">삭제</button></div>';
-    }).join('') : '<div class="sub">저장된 빠른 입력 프리셋이 없어요 — 아래에서 새로 만들어 추가하세요</div>';
-    const checks = feeOpts.length ? feeOpts.map(function (f) {
-      const on = cur && (cur.items || []).indexOf(f.id) !== -1;
-      return '<label class="chk cxr-ed-chk"><input type="checkbox" data-cxr-ed-item="' + esc(f.id) + '"' + (on ? ' checked' : '') + '>' + esc(feeStripTag(f.name)) + ' <span class="sub">' + esc(fmt(costBasePriceOf(f)) + '원~') + '</span></label>';
-    }).join('') : '<div class="sub">추가할 수 있는 약 항목이 없어요 (수가표 › 약 카테고리)</div>';
-    return '<div class="cxr-edit" id="cxrEdit-' + esc(row.id) + '">' +
-      '<div class="cxr-ed-list">' + rows + '</div>' +
-      '<div class="cxr-ed-form">' +
-        '<input class="inp sm cxr-ed-name" id="cxrEdName" value="' + esc(cur ? cur.name : '') + '" placeholder="프리셋 이름 (예: 피부 기본 세트 · 장기 복용 세트)" aria-label="빠른 입력 프리셋 이름">' +
-        '<div class="cxr-ed-checks">' + checks + '</div>' +
-        '<div class="row"><button type="button" class="btn sm key cxr-ed-save" data-act="cost-quick-save" data-pid="' + esc(cur ? cur.id : '') + '" data-rid="' + esc(row.id) + '">' + (cur ? '프리셋 저장' : '새 프리셋 추가') + '</button>' +
-        '<button type="button" class="btn sm" data-act="cost-quick-cancel">닫기</button></div>' +
-      '</div>' +
+  function rxSetSaveList(list) {
+    store.rxSets = (list || []).map(rxSetNorm).filter(Boolean);
+    persist('rxSets');
+    return store.rxSets;
+  }
+  function rxSetChipHtml(p, rid, scope) {
+    const names = (p.items || []).map(function (it) { const d = txrxDrugById(it.drugId); return d ? rxSetDrugShort(d) : null; }).filter(Boolean);
+    return '<button type="button" class="cxr-quick-chip rxset-chip" data-act="cost-quick-add" data-pid="' + esc(p.id) + '"' + (rid ? ' data-rid="' + esc(rid) + '"' : '') + (scope && !rid ? ' data-scope="' + esc(scope) + '"' : '') + ' title="' + esc('누르면 내복약 행에 Rx ' + (names.join(' · ') || '') + ' 를 바로 붙여요 (새 Tx 행 안 만듦)') + '">⚡ ' + esc(p.name) + ' <span class="sub">' + esc(names.join(' · ') || '약물 없음') + '</span></button>';
+  }
+  function rxSetChipsHtml(rid, scope) {
+    const sets = rxSetList();
+    if (!sets.length) return '<span class="sub">세트 없음 — [⚙ 세트]에서 추가</span>';
+    return sets.map(function (p) { return rxSetChipHtml(p, rid, scope); }).join('');
+  }
+  /* ③ 진료 P/Rx · ⑥ 수납 연동 비용 차트 아래 상시 노출 — 내복약 행이 아직 없어도 세트 클릭 한 번으로 내복약 행 1개 생성 + Rx 부착
+     · scope 'chart' = ③ 진료: 이 차트의 내복약 행만 재사용(다른 차트 행에 붙여 안 보이는 일 방지) · 'visit' = ⑥ 수납: 이 방문 전체 차트의 내복약 행 재사용 */
+  function rxSetBarHtml(scope) {
+    return '<div class="rxset-bar" data-rxset-bar="1" data-rxset-scope="' + esc(scope || 'visit') + '">' +
+      '<div class="rxset-hd"><span class="rxset-lbl">⚡ 내복약 Rx 세트</span>' +
+      '<button type="button" class="btn sm rxset-edit-btn" data-act="rxset-open">⚙ 세트 편집</button></div>' +
+      '<span class="rxset-chips">' + rxSetChipsHtml('', scope || 'visit') + '</span>' +
     '</div>';
+  }
+  /* 기존 내복약 행 찾기 — ① 이 인라인 블록의 행(rid) ② scope: chart = 이 차트 청구와 연결된 내복약 행 / visit = 이 방문 어느 차트든 연결된 내복약 행 ③ (visit) 방문의 내복약 행 ④ 없을 때만 기본 내복약 행 1개 생성 */
+  function rxSetFindOralRow(v, ch, preferRid, scope) {
+    const rows = txRowsOf(v);
+    if (preferRid) { const r = rows.find(function (x) { return x && x.id === preferRid && x.autoType === 'oral'; }); if (r) return r; }
+    const orderC = [];
+    if (ch) orderC.push(ch);
+    if (scope !== 'chart') (v.charts || []).forEach(function (cc) { if (cc && cc !== ch) orderC.push(cc); });
+    for (let i = 0; i < orderC.length; i++) {
+      const its = (orderC[i] && Array.isArray(orderC[i].items)) ? orderC[i].items : [];
+      for (let j = 0; j < its.length; j++) {
+        const it = its[j];
+        if (!it || !it.txRowId) continue;
+        const r = rows.find(function (x) { return x && x.id === it.txRowId && x.autoType === 'oral'; });
+        if (r) return r;
+      }
+    }
+    if (scope !== 'chart') {
+      const anyR = rows.find(function (x) { return x && x.autoType === 'oral'; });
+      if (anyR) return anyR;
+    }
+    return null;
+  }
+  function rxSetEnsureOralRow(v, ch, preferRid, scope) {
+    const rows = txRowsOf(v);
+    let row = rxSetFindOralRow(v, ch, preferRid, scope);
+    if (row) return { row: row, created: false };
+    const masters = txMaster();
+    const m = masters.find(function (x) { return x && x.id === 'tm_tx_oral'; }) || masters.find(function (x) { return x && x.autoType === 'oral' && !(Number(x.baseFee) === 0); }) || null;
+    if (m) row = txrxAddMasterRow(v, m);
+    if (!row) {
+      row = { id: uid('tr'), rxGroupId: uid('rg'), masterId: '', code: '', name: '내복약', cat: '9', kind: 'Tx', species: '공통', autoType: 'oral', dose: '', doseX: 1, qty: 1, unit: '포', freq: TXRX_ORAL_DEF_FREQ, days: TXRX_ORAL_DEF_DAYS, total: TXRX_ORAL_DEF_FREQ * TXRX_ORAL_DEF_DAYS, totalDoses: TXRX_ORAL_DEF_FREQ * TXRX_ORAL_DEF_DAYS, route: 'PO', tax: '면세', price: 0, priceOv: false, adj: 0, comps: [], rxForm: 'powder', nameOv: false, baseName: '내복약', basePrice: 0, qtyOv: false };
+      rows.push(row);
+    }
+    return { row: row, created: true };
+  }
+  function rxSetApply(v, ch, setId, preferRid, scope) {
+    if (!v || !ch) return { ok: false, reason: '차트를 먼저 선택하세요' };
+    const set = rxSetList().find(function (s) { return s.id === String(setId || ''); });
+    if (!set) return { ok: false, reason: '세트를 찾지 못했어요' };
+    const tgt = rxSetEnsureOralRow(v, ch, preferRid, scope || 'visit');
+    const row = tgt.row;
+    if (!row) return { ok: false, reason: '내복약 행을 만들지 못했어요' };
+    if (set.freq) row.freq = set.freq;
+    if (set.days) row.days = set.days;
+    if (set.freq || set.days) { row.total = (Number(row.freq) || 0) * (Number(row.days) || 0); row.totalDoses = row.total; }
+    const have = {};
+    (row.comps || []).forEach(function (c) { if (c && c.drugId) have[c.drugId] = c; });
+    const added = [], skipped = [], missing = [];
+    (set.items || []).forEach(function (it) {
+      const d = txrxDrugById(it.drugId);
+      if (!d) { missing.push(it.drugId); return; }
+      if (have[d.id]) { skipped.push(d); return; }
+      const comp = txrxAttachDrug(row, d);
+      if (!comp) return;
+      if (it.doseMgKg > 0) comp.doseMgKg = Number(it.doseMgKg);
+      have[d.id] = comp;
+      added.push(d);
+    });
+    /* 세트 기본 Dose(mg/kg)는 부착 즉시 T수로 환산(Dose×체중÷함량) — 렌더 전에 금액이 맞아떨어지게 */
+    (row.comps || []).forEach(function (c) { try { txrxDoseInfo(row, c); } catch (eDose) {} });
+    if (!row.priceOv) row.price = txrxParentAutoPrice(row);
+    /* 차트 청구 연결 — 이미 이 행이 붙은 차트가 있으면 그 차트에 반영(다른 차트에 중복 청구 금지), 없으면 지금 차트에 추가 */
+    let chUse = ch;
+    (v.charts || []).forEach(function (cc) { if (cc && Array.isArray(cc.items) && cc.items.some(function (it) { return it && it.txRowId === row.id; })) chUse = chUse === ch ? cc : chUse; });
+    txrxApplyRowsToChart(v, chUse, [row]);
+    /* 이미 세트 약물이 전부 붙어 있으면 skipped 로 ok (handler 가 "이미 … 붙어 있어요" 안내) */
+    return { ok: (added.length > 0 || tgt.created || skipped.length > 0), set: set, row: row, chart: chUse, created: tgt.created, added: added, skipped: skipped, missing: missing, amount: txRowAmount(row) };
+  }
+  /* ---------- 세트 편집 모달 (sheet: rxSetMgr) ---------- */
+  function rxSetBlankDraft() { return { id: '', name: '', items: [], freq: '', days: '' }; }
+  function rxSetMgrState(reset) {
+    if (reset || !ui.rxSetMgr || typeof ui.rxSetMgr !== 'object' || !ui.rxSetMgr.draft) {
+      ui.rxSetMgr = { q: '', draft: rxSetBlankDraft() };
+    }
+    if (!Array.isArray(ui.rxSetMgr.draft.items)) ui.rxSetMgr.draft.items = [];
+    return ui.rxSetMgr;
+  }
+  function rxSetDraftOf(s) {
+    const d = rxSetBlankDraft();
+    if (!s) return d;
+    d.id = String(s.id || ''); d.name = String(s.name || '');
+    d.items = (s.items || []).map(function (it) { return { drugId: it.drugId, doseMgKg: (it.doseMgKg > 0 ? txrxNumText(it.doseMgKg) : '') }; });
+    d.freq = s.freq > 0 ? String(s.freq) : '';
+    d.days = s.days > 0 ? String(s.days) : '';
+    return d;
+  }
+  function rxSetSearchResultsHtml(draft, q) {
+    const lq = String(q || '').trim();
+    const list = txrxDrugFilter('내복약', lq).slice(0, 30);
+    const have = {};
+    ((draft && draft.items) || []).forEach(function (it) { have[it.drugId] = true; });
+    if (!list.length) return '<div class="empty">"' + esc(lq) + '"에 맞는 내복약 성분이 없어요</div>';
+    return list.map(function (d) {
+      const on = !!have[d.id];
+      const cst = txrxDrugUnitCost(d);
+      const miss = d.unitMissing || !(cst > 0);
+      return '<div class="rxset-sres-row" data-rxset-res="' + esc(d.id) + '">' +
+        '<div class="rxset-sres-main"><b>' + esc(d.name) + '</b> <span class="sub">' + (miss ? '⚠ 단위 미기재' : ('1' + esc(d.unit || 'T') + '당 ' + fmt(txrxAutoUnitPrice(d.kind, cst)) + '원')) + ((d.tags || []).length ? ' · ' + esc((d.tags || []).slice(0, 3).join(' ')) : '') + '</span></div>' +
+        (on ? '<span class="badge green rxset-in-badge">✓ 포함</span>'
+          : '<button type="button" class="btn sm key rxset-add-drug" data-act="rxset-add-drug" data-drug="' + esc(d.id) + '">+ 추가</button>') +
+      '</div>';
+    }).join('');
+  }
+  function sheetRxSetMgr() {
+    const st = rxSetMgrState();
+    const list = rxSetList();
+    const d = st.draft;
+    const listHtml = list.length ? list.map(function (s, idx) {
+      const on = s.id === d.id;
+      const names = (s.items || []).map(function (it) { const dr = txrxDrugById(it.drugId); return dr ? rxSetDrugShort(dr) : null; }).filter(Boolean);
+      const meta = [];
+      if (s.freq > 0) meta.push('일투 ' + s.freq);
+      if (s.days > 0) meta.push(s.days + '일');
+      return '<div class="rxset-row' + (on ? ' on' : '') + '" data-rxset-row="' + esc(s.id) + '">' +
+        '<div class="rxset-row-main"><b>' + esc(s.name) + '</b> <span class="badge blue">' + (s.items || []).length + '종</span> <span class="sub">' + esc(names.join(' · ') || '약물 없음') + (meta.length ? ' · ' + esc(meta.join(' · ')) : '') + '</span></div>' +
+        '<div class="rxset-row-acts">' +
+          '<button type="button" class="btn sm rxset-mv" data-act="rxset-move" data-pid="' + esc(s.id) + '" data-dir="-1"' + (idx === 0 ? ' disabled' : '') + ' title="위로" aria-label="위로">▲</button>' +
+          '<button type="button" class="btn sm rxset-mv" data-act="rxset-move" data-pid="' + esc(s.id) + '" data-dir="1"' + (idx === list.length - 1 ? ' disabled' : '') + ' title="아래로" aria-label="아래로">▼</button>' +
+          '<button type="button" class="btn sm key rxset-pick" data-act="rxset-pick" data-pid="' + esc(s.id) + '"' + (on ? ' disabled' : '') + ' title="불러와서 수정">✎ 수정</button>' +
+          '<button type="button" class="btn sm danger rxset-del" data-act="rxset-del" data-pid="' + esc(s.id) + '" title="세트 삭제">삭제</button>' +
+        '</div></div>';
+    }).join('') : '<div class="empty">저장된 세트가 없어요 — 오른쪽에서 첫 세트를 만들어 보세요</div>';
+
+    const itemRows = (d.items || []).length ? d.items.map(function (it, i) {
+      const dr = txrxDrugById(it.drugId);
+      const nm = dr ? dr.name : (it.drugId + ' (등록되지 않은 약물)');
+      return '<div class="rxset-item" data-rxset-item-row="' + esc(it.drugId) + '">' +
+        '<span class="rxset-item-n"><span class="sub mono">' + (i + 1) + '</span> <b>' + esc(nm) + '</b>' + (dr && dr.kind ? ' <span class="badge green">' + esc(dr.kind) + '</span>' : '') + '</span>' +
+        '<label class="rxset-dose-w"><span class="sub">Dose</span><input class="inp sm num rxset-dose-inp" data-rxset-item="' + esc(it.drugId) + '" data-rxset-field="dose" type="number" inputmode="decimal" min="0" step="0.1" value="' + esc(it.doseMgKg != null ? it.doseMgKg : '') + '" placeholder="선택" aria-label="' + esc(nm) + ' 기본 Dose mg/kg"><span class="sub">mg/kg</span></label>' +
+        '<button type="button" class="btn sm danger rxset-rm" data-act="rxset-del-drug" data-drug="' + esc(it.drugId) + '" aria-label="' + esc(nm) + ' 빼기">× 빼기</button>' +
+      '</div>';
+    }).join('') : '<div class="sub rxset-items-empty">아직 약물이 없어요 — 아래 검색에서 Rx 약물을 추가하세요</div>';
+
+    return '<div class="sheet-hd"><div><div class="sheet-title">⚙ 내복약 Rx 세트 편집</div>' +
+        '<div class="sheet-sub">세트를 저장해 두면 ③ 진료 · ⑥ 수납 「⚡ 내복약 Rx 세트」 버튼 한 번으로 기존 내복약 행에 Rx 약물이 바로 붙어요 · 새로고침 후에도 유지</div></div>' +
+        '<button class="sheet-close" data-act="sheet-close">✕ 닫기</button></div>' +
+      '<div class="sheet-body rxset-body"><div class="rxset-mgr">' +
+        '<section class="rxset-col rxset-col-list">' +
+          '<div class="row between rxset-col-hd"><b>저장된 세트 <span class="sub">' + list.length + '개</span></b><button type="button" class="btn sm key" data-act="rxset-new">＋ 새 세트</button></div>' +
+          '<div class="rxset-list" id="rxsetList">' + listHtml + '</div>' +
+          '<div class="sub rxset-tip">▲▼ 순서 변경 · 기본 세트(구토세트 · 피부세트)도 이름·약물·Dose 수정과 삭제를 그대로 할 수 있어요</div>' +
+        '</section>' +
+        '<section class="rxset-col rxset-col-edit">' +
+          '<div class="rxset-col-hd"><b id="rxsetEditTitle">' + (d.id ? ('세트 수정 — ' + esc(d.name || '(이름 없음)')) : '새 세트 만들기') + '</b></div>' +
+          '<div class="rxset-form-row">' +
+            '<label class="rxset-f"><span>세트 이름</span><input class="inp rxset-name-inp" id="rxsetName" data-rxset-f="name" value="' + esc(d.name || '') + '" placeholder="예: 설사세트 · 호흡기세트" autocomplete="off" aria-label="세트 이름"></label>' +
+            '<label class="rxset-f rxset-f-sm"><span>일투 (선택)</span><input class="inp sm num" id="rxsetFreq" data-rxset-f="freq" type="number" inputmode="numeric" min="1" step="1" value="' + esc(d.freq || '') + '" placeholder="유지" aria-label="세트 기본 일투"></label>' +
+            '<label class="rxset-f rxset-f-sm"><span>일수 (선택)</span><input class="inp sm num" id="rxsetDays" data-rxset-f="days" type="number" inputmode="numeric" min="1" step="1" value="' + esc(d.days || '') + '" placeholder="유지" aria-label="세트 기본 일수"></label>' +
+          '</div>' +
+          '<div class="sec-label">세트에 들어갈 Rx 약물 <span class="sub">' + (d.items || []).length + '종 · Dose(mg/kg)는 선택 입력</span></div>' +
+          '<div class="rxset-items" id="rxsetItems">' + itemRows + '</div>' +
+          '<div class="sec-label">Rx 약물 검색해서 추가</div>' +
+          '<input class="inp sm rxset-search" id="rxsetSearch" data-rxset-search="1" value="' + esc(st.q || '') + '" placeholder="약물 이름·성분 검색 (예: 아목시실린 · 파모티딘 · 세레니아 · 가바)" autocomplete="off" aria-label="세트에 추가할 Rx 약물 검색">' +
+          '<div class="rxset-results" id="rxsetResults">' + rxSetSearchResultsHtml(d, st.q || '') + '</div>' +
+          '<div class="row rxset-form-acts"><button type="button" class="btn key rxset-save" data-act="rxset-save">' + (d.id ? '세트 저장 (수정)' : '세트 저장 (추가)') + '</button>' +
+            '<button type="button" class="btn" data-act="rxset-reset">입력 비우기</button>' +
+            '<span class="sub">저장하면 ③ 진료 · ⑥ 수납 버튼에 즉시 반영</span></div>' +
+        '</section>' +
+      '</div></div>';
   }
   function costBasePriceOf(f) {
     if (!f) return 0;
@@ -9657,12 +9826,11 @@
         '<div class="cxr-comps" data-cxr-comps="' + esc(row.id) + '">' + costRxCompsHtml(row) + '</div>' +
         '<div class="cxr-search-row">' +
           '<input class="inp sm cxr-search" data-cost-rx-search="1" data-rid="' + esc(row.id) + '" value="' + esc(q) + '" autocomplete="off" placeholder="' + kind + ' 검색 (예: ' + (kind === '내복약' ? '아목시실린 · 메트로니다졸' : '아목시클라 · 케토프로펜') + ')" aria-label="' + kind + ' 성분 검색">' +
-          '<button type="button" class="btn sm cxr-quick-edit" data-act="cost-quick-edit" data-rid="' + esc(row.id) + '">+ 편집</button>' +
+          '<button type="button" class="btn sm cxr-quick-edit" data-act="rxset-open" data-rid="' + esc(row.id) + '" title="내복약 Rx 세트 편집 (이름 · 약물 · 기본 Dose/일투/일수)">⚙ 세트</button>' +
         '</div>' +
-        '<details class="cxr-quick-fold" data-cxr-quick="' + esc(row.id) + '"><summary>⚡ 빠른 입력</summary>' +
-          '<div class="cxr-quick-row">' + (rxQuickPresetList().map(function (p) { return rxQuickChipHtml(p, v, it); }).join('') || '<span class="sub">프리셋 없음 — [+ 편집]으로 추가</span>') + '</div>' +
+        '<details class="cxr-quick-fold" data-cxr-quick="' + esc(row.id) + '"><summary>⚡ 빠른 입력 (Rx 세트)</summary>' +
+          '<div class="cxr-quick-row">' + rxSetChipsHtml(row.id) + '</div>' +
         '</details>' +
-        (ui.costQuickEdit === row.id ? rxQuickEditHtml(v, it, row) : '') +
         '<div class="cxr-results" id="cxrResults-' + esc(row.id) + '">' + (qTrim ? costRxListHtml(v, row, it, q) : '') + '</div>' +
       '</div></td></tr>';
   }
@@ -11413,6 +11581,7 @@
         '</span></div>' +
       '<div class="tbl-wrap"><table class="tbl pc-tbl cost-tbl"><thead><tr><th class="cost-name-th">[×] 항목</th><th class="num">수량</th><th class="num">단가</th><th class="num">총금액</th><th class="num">청구금액</th><th class="cost-save-th">저장</th></tr></thead><tbody>' + body + '</tbody>' +
         '<tfoot><tr><td colspan="3" class="num pc-total-lbl">합계</td><td class="num pc-total-amt" data-bcost-gross-total="1">' + fmt(grossSum) + '</td><td class="num pc-total-amt pc-total-bill" data-bcost-total="1">' + fmt(billSum) + '</td><td></td></tr></tfoot></table></div>' +
+        rxSetBarHtml('visit') +
     '</div>';
   }
   function chartTotalSumOf(v) { return ((v && v.charts) || []).reduce(function (s, c) { return s + chartTotal(c); }, 0); }
@@ -14065,6 +14234,7 @@
         '<span class="row"><button type="button" class="btn sm key pc-add-btn" data-act="pcost-add-open" data-cid="' + esc(c.id) + '" data-src="p">+ 추가</button></span></div>' +
       '<div class="tbl-wrap"><table class="tbl pc-tbl cost-tbl"><thead><tr><th class="cost-name-th">[×] 항목</th><th class="num">수량</th><th class="num">단가</th><th class="num">총금액</th><th class="num">청구금액</th><th class="cost-save-th">저장</th></tr></thead><tbody>' + rows + '</tbody>' +
         '<tfoot><tr><td colspan="3" class="num pc-total-lbl">합계</td><td class="num pc-total-amt" data-pcost-total="1">' + fmt(grossSum) + '</td><td class="num pc-total-amt pc-total-bill" data-pcost-bill-total="1">' + fmt(chartTotal(c)) + '</td><td></td></tr></tfoot></table></div>' +
+        rxSetBarHtml('chart') +
     '</div>';
   }
   function pSoapRow(c) {
@@ -20823,83 +20993,141 @@
         const boxB = $('txMasterListBill'); if (boxB) boxB.innerHTML = txMasterItemsHtml();
         break;
       }
-      /* 2026-12-30 02:32~02:33 · 인라인 Rx '빠른 입력' — 프리셋 탭 한 번으로 FEE_SEED_DATA Rx 항목 즉시 추가 · [+ 편집]으로 프리셋 관리 */
+      /* 2026-12-31 · [주차장] #1 내복약 빠른 입력 = Rx 세트 — 기존 내복약 행(없으면 기본 1개 생성)에 Rx 약물 부착 · 새 Tx 행을 만들지 않음 */
       case 'cost-quick-add': {
         if (!ui.actor) { blockNeedLogin(); break; }
         if (!v) break;
-        const pidQA = String(t.dataset.pid || '');
-        const presQA = rxQuickPresetList().find(function (p) { return p.id === pidQA; });
-        if (!presQA) break;
+        const setQA = rxSetList().find(function (p) { return p.id === String(t.dataset.pid || ''); });
+        if (!setQA) { toast('세트를 찾지 못했어요 · [⚙ 세트 편집]에서 확인해 주세요'); break; }
         const hitQA = billFindItemByIid(v, String(t.dataset.iid || ''));
-        const chQA = (hitQA && hitQA.chart) || curChart(v);
+        const chQA = (hitQA && hitQA.chart) || curChart(v) || (v.charts || [])[0] || null;
         if (!chQA) { toast('차트를 먼저 선택하세요'); break; }
-        let addedQA = 0, sumQA = 0; const namesQA = [];
-        (presQA.items || []).forEach(function (fid) {
-          const defQA = feeItemById(fid);
-          if (!defQA || defQA.active === false) return;   /* FEE_SEED_DATA·수가표에 실제 존재하는 항목만 */
-          const frQA = feeAddItemRow(v, chQA, defQA, { name: feeStripTag(defQA.name || ''), detailPrefix: '빠른 입력 · ' + presQA.name });
-          if (frQA && frQA.ok) { addedQA++; sumQA += Number(frQA.row.price) || 0; namesQA.push(feeStripTag(defQA.name || '')); }
-        });
-        if (!addedQA) { toast('추가할 수 있는 항목이 없어요 · 프리셋을 편집해 주세요'); break; }
-        mark(chQA, '빠른 입력(' + presQA.name + ')'); mark(v, '빠른 입력(' + presQA.name + ')');
-        logAudit(((getPet(v.petId) || {}).name || '') + ' 빠른 입력: ' + presQA.name + ' → ' + namesQA.join(' + ') + ' · ' + fmt(sumQA) + '원 · ' + ui.actor.name);
+        const resQA = rxSetApply(v, chQA, setQA.id, String(t.dataset.rid || ''), String(t.dataset.scope || 'visit'));
+        if (!resQA || !resQA.ok) { toast((resQA && resQA.reason) || '세트를 적용하지 못했어요'); break; }
+        const rQA = resQA.row;
+        const addNQA = resQA.added.map(function (d) { return rxSetDrugShort(d); });
+        const skipNQA = resQA.skipped.map(function (d) { return rxSetDrugShort(d); });
+        mark(resQA.chart || chQA, '빠른 입력(' + setQA.name + ')'); mark(v, '빠른 입력(' + setQA.name + ')');
+        logAudit(((getPet(v.petId) || {}).name || '') + ' 내복약 세트 적용: ' + setQA.name + ' → ' + rQA.name + '에 Rx ' + resQA.added.length + '종(' + addNQA.join(' · ') + ')' + (skipNQA.length ? ' · 이미 붙음 ' + skipNQA.join(' · ') : '') + (resQA.created ? ' · 내복약 행 신규 1개 생성' : ' · 기존 내복약 행') + ' · ' + fmt(txRowAmount(rQA)) + '원 · ' + ui.actor.name);
         persist('visits'); renderAll();
-        toast('⚡ ' + presQA.name + ' — ' + namesQA.join(' + ') + ' 추가 · ' + won(sumQA));
+        if (!resQA.added.length && skipNQA.length) toast('이미 ' + rQA.name + '에 붙어 있어요 · ' + skipNQA.join(' · '));
+        else toast('⚡ ' + setQA.name + ' → ' + rQA.name + '에 Rx ' + resQA.added.length + '종(' + addNQA.join(' · ') + ')' + (skipNQA.length ? ' · 이미 있음 ' + skipNQA.join(' · ') : '') + ' · ' + won(txRowAmount(rQA)) + (resQA.created ? ' · 내복약 행 1개 생성' : ''));
         break;
       }
-      case 'cost-quick-edit': {
+      case 'cost-quick-edit':
+      case 'rxset-open': {
         if (!ui.actor) { blockNeedLogin(); break; }
-        ui.costQuickEdit = String(t.dataset.rid || '');
-        ui.costQuickEditPid = null;
-        renderAll();
+        rxSetMgrState(true);
+        openSheet('rxSetMgr');
         break;
       }
-      case 'cost-quick-cancel': {
-        ui.costQuickEdit = null;
-        ui.costQuickEditPid = null;
-        renderAll();
-        break;
-      }
-      case 'cost-quick-edit-pick': {
+      case 'rxset-new': {
         if (!ui.actor) { blockNeedLogin(); break; }
-        ui.costQuickEditPid = String(t.dataset.pid || '');
-        renderAll();
+        const stN = rxSetMgrState();
+        stN.draft = rxSetBlankDraft(); stN.q = '';
+        renderSheet();
+        try { const elN = $('rxsetName'); if (elN) elN.focus(); } catch (eN) {}
         break;
       }
-      case 'cost-quick-save': {
+      case 'rxset-pick': {
         if (!ui.actor) { blockNeedLogin(); break; }
-        const ridQS = String(t.dataset.rid || '');
-        const pidQS = String(t.dataset.pid || '');
-        const nmQS = String(($('cxrEdName') || {}).value || '').trim();
-        if (!nmQS) { toast('프리셋 이름을 입력해 주세요'); break; }
-        const pickedQS = [];
-        const chksQS = document.querySelectorAll('[data-cxr-ed-item]');
-        for (let iQS = 0; iQS < chksQS.length; iQS++) { if (chksQS[iQS].checked) pickedQS.push(String(chksQS[iQS].getAttribute('data-cxr-ed-item') || '')); }
-        const validQS = pickedQS.filter(function (fid) { const f = feeItemById(fid); return !!(f && f.active !== false); });
-        if (!validQS.length) { toast('포함할 Rx 항목을 1개 이상 체크해 주세요'); break; }
-        const listQS = rxQuickPresetList();
-        const exQS = pidQS ? listQS.find(function (p) { return p.id === pidQS; }) : null;
-        if (exQS) { exQS.name = nmQS; exQS.items = validQS; }
-        else listQS.push({ id: 'rxq_' + Date.now().toString(36), name: nmQS, items: validQS });
-        rxQuickSavePresets(listQS);
-        mark(v, '빠른 입력 프리셋 ' + (exQS ? '수정' : '추가') + '(' + nmQS + ')');
-        logAudit('빠른 입력 프리셋 ' + (exQS ? '수정' : '추가') + ': ' + nmQS + ' · ' + validQS.join(', ') + ' · ' + ui.actor.name);
-        ui.costQuickEdit = ridQS || null;
-        ui.costQuickEditPid = null;
+        const stP = rxSetMgrState();
+        const sP = rxSetList().find(function (p) { return p.id === String(t.dataset.pid || ''); });
+        if (!sP) break;
+        stP.draft = rxSetDraftOf(sP); stP.q = '';
+        renderSheet();
+        break;
+      }
+      case 'rxset-reset': {
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const stR = rxSetMgrState();
+        stR.draft = rxSetBlankDraft(); stR.q = '';
+        renderSheet();
+        break;
+      }
+      case 'rxset-add-drug': {
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const stA = rxSetMgrState();
+        const dA = txrxDrugById(String(t.dataset.drug || ''));
+        if (!dA) break;
+        if (stA.draft.items.some(function (x) { return x.drugId === dA.id; })) { toast('이미 세트에 들어 있어요 · ' + dA.name); break; }
+        stA.draft.items.push({ drugId: dA.id, doseMgKg: '' });
+        renderSheet();
+        try { const elA = $('rxsetSearch'); if (elA) { elA.focus(); try { elA.setSelectionRange(elA.value.length, elA.value.length); } catch (eSelA) {} } } catch (eA) {}
+        toast('＋ ' + dA.name);
+        break;
+      }
+      case 'rxset-del-drug': {
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const stDD = rxSetMgrState();
+        const ddI = String(t.dataset.drug || '');
+        stDD.draft.items = stDD.draft.items.filter(function (x) { return x.drugId !== ddI; });
+        renderSheet();
+        break;
+      }
+      case 'rxset-move': {
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const pidM = String(t.dataset.pid || '');
+        const dirM = Number(t.dataset.dir) === 1 ? 1 : -1;
+        const listM = rxSetList();
+        const iM = listM.findIndex(function (p) { return p.id === pidM; });
+        const jM = iM + dirM;
+        if (iM < 0 || jM < 0 || jM >= listM.length) break;
+        const tmpM = listM[iM]; listM[iM] = listM[jM]; listM[jM] = tmpM;
+        rxSetSaveList(listM);
+        mark(v, '내복약 세트 순서 변경');
+        logAudit('내복약 Rx 세트 순서 변경: ' + listM[iM].name + ' ↔ ' + listM[jM].name + ' · ' + ui.actor.name);
+        renderAll();
+        toast('세트 순서 변경');
+        break;
+      }
+      case 'rxset-del': {
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const pidD = String(t.dataset.pid || '');
+        const listD = rxSetList();
+        const goneD = listD.find(function (p) { return p.id === pidD; });
+        if (!goneD) break;
+        rxSetSaveList(listD.filter(function (p) { return p.id !== pidD; }));
+        const stD2 = rxSetMgrState();
+        if (stD2.draft.id === pidD) stD2.draft = rxSetBlankDraft();
+        mark(v, '내복약 세트 삭제(' + goneD.name + ')');
+        logAudit('내복약 Rx 세트 삭제: ' + goneD.name + ' · ' + ui.actor.name);
+        renderAll();
+        toast('세트 삭제 · ' + goneD.name);
+        break;
+      }
+      case 'rxset-save': {
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const stS = rxSetMgrState();
+        const nameS = String(($('rxsetName') || {}).value || '').trim();
+        if (!nameS) { toast('세트 이름을 입력해 주세요'); break; }
+        if (!stS.draft.items.length) { toast('세트에 넣을 Rx 약물을 1개 이상 추가해 주세요'); break; }
+        const itemsS = [];
+        for (let iS = 0; iS < stS.draft.items.length; iS++) {
+          const itS = stS.draft.items[iS];
+          const oS = { drugId: itS.drugId };
+          const elS = document.querySelector('.rxset-dose-inp[data-rxset-item="' + String(itS.drugId).replace(/"/g, '') + '"]');
+          const rawS = elS ? elS.value : itS.doseMgKg;
+          const dvS = Number(String(rawS == null ? '' : rawS).replace(/,/g, ''));
+          if (isFinite(dvS) && dvS > 0) oS.doseMgKg = dvS;
+          itemsS.push(oS);
+        }
+        const fS = Math.round(Number(String(($('rxsetFreq') || {}).value || stS.draft.freq || '').replace(/[^\d.-]/g, '')) || 0);
+        const dS = Math.round(Number(String(($('rxsetDays') || {}).value || stS.draft.days || '').replace(/[^\d.-]/g, '')) || 0);
+        const setNew = { id: stS.draft.id || ('rxset_' + Date.now().toString(36)), name: nameS, items: itemsS };
+        if (fS > 0) setNew.freq = fS;
+        if (dS > 0) setNew.days = dS;
+        const listS = rxSetList();
+        const exS = stS.draft.id ? listS.find(function (p) { return p.id === stS.draft.id; }) : null;
+        if (exS) { exS.name = setNew.name; exS.items = setNew.items; if (setNew.freq) exS.freq = setNew.freq; else delete exS.freq; if (setNew.days) exS.days = setNew.days; else delete exS.days; }
+        else listS.push(setNew);
+        rxSetSaveList(listS);
+        stS.draft = rxSetDraftOf(setNew);
+        const itemShortS = itemsS.map(function (it) { const dr = txrxDrugById(it.drugId); return dr ? rxSetDrugShort(dr) : it.drugId; });
+        mark(v, '내복약 세트 ' + (exS ? '수정' : '추가') + '(' + nameS + ')');
+        logAudit('내복약 Rx 세트 ' + (exS ? '수정' : '추가') + ': ' + nameS + ' · ' + itemShortS.join(' · ') + (fS > 0 ? ' · 일투 ' + fS : '') + (dS > 0 ? ' · ' + dS + '일' : '') + ' · ' + ui.actor.name);
         persist('visits'); renderAll();
-        toast('⚡ 빠른 입력 프리셋 저장 · ' + nmQS);
-        break;
-      }
-      case 'cost-quick-del': {
-        if (!ui.actor) { blockNeedLogin(); break; }
-        const pidQD = String(t.dataset.pid || '');
-        const listQD = rxQuickPresetList().filter(function (p) { return p.id !== pidQD; });
-        rxQuickSavePresets(listQD);
-        if (String(ui.costQuickEditPid || '') === pidQD) ui.costQuickEditPid = null;
-        mark(v, '빠른 입력 프리셋 삭제');
-        logAudit('빠른 입력 프리셋 삭제: ' + pidQD + ' · ' + ui.actor.name);
-        renderAll();
-        toast('빠른 입력 프리셋 삭제됨');
+        toast('⚙ 세트 저장 · ' + nameS + ' (' + itemsS.length + '종) — ③ 진료 · ⑥ 수납 버튼에 반영');
         break;
       }
       /* 2026-12-30 02:32 · 인라인 Rx 검색 [+ 추가] — 새 창·확인 없이 즉시 그 내복약/주사 아래 Rx 자식으로 부착 + 가격 반영 */
@@ -23105,6 +23333,24 @@
       return;
     }
     if (t.id && t.id.indexOf('feeEd') === 0) { updateFeeEditPreview(); return; }
+    /* 2026-12-31 · [주차장] #1 내복약 Rx 세트 편집 모달 — 검색·이름·Dose·일투·일수 입력은 부분 갱신(포커스 유지) */
+    if (t.dataset && t.dataset.rxsetSearch !== undefined) {
+      const stQS = rxSetMgrState();
+      stQS.q = String(t.value || '');
+      const boxQS = $('rxsetResults'); if (boxQS) boxQS.innerHTML = rxSetSearchResultsHtml(stQS.draft, stQS.q);
+      return;
+    }
+    if (t.dataset && t.dataset.rxsetF) {
+      const stFS = rxSetMgrState();
+      stFS.draft[t.dataset.rxsetF] = t.value;
+      return;
+    }
+    if (t.dataset && t.dataset.rxsetItem) {
+      const stIS = rxSetMgrState();
+      const itIS = stIS.draft.items.find(function (x) { return x.drugId === String(t.dataset.rxsetItem || ''); });
+      if (itIS && t.dataset.rxsetField === 'dose') itIS.doseMgKg = t.value;
+      return;
+    }
 
     const spec = t.dataset && t.dataset.in; if (!spec) return;
     if (!ui.actor) { blockNeedLogin(); return; }
@@ -23853,6 +24099,10 @@
     txrxOutCtrlOf: txrxOutCtrlOf, txrxMaskRrn: txrxMaskRrn, txrxSetRrnGate: txrxSetRrnGate, txrxRrnGateHtml: txrxRrnGateHtml,
     txrxAddMasterRow: txrxAddMasterRow, txrxAttachByName: txrxAttachByName, txrxApplyRowInput: txrxApplyRowInput, txrxRowNameDefault: txrxRowNameDefault,
     txrxRowPriceDefault: txrxRowPriceDefault, txrxRowInstrText: txrxRowInstrText, txrxSetRxForm: txrxSetRxForm, txrxSetSidSlot: txrxSetSidSlot, txrxSetCtrlPlace: txrxSetCtrlPlace,
+    /* 2026-12-31 · [주차장] #1 내복약 Rx 세트 테스트 훅 */
+    RX_SETS_DEFAULT: RX_SETS_DEFAULT, rxSetList: rxSetList, rxSetSaveList: rxSetSaveList, rxSetApply: rxSetApply, rxSetEnsureOralRow: rxSetEnsureOralRow,
+    rxSetChipsHtml: rxSetChipsHtml, rxSetBarHtml: rxSetBarHtml, rxSetDrugShort: rxSetDrugShort, sheetRxSetMgr: sheetRxSetMgr, rxSetMgrState: rxSetMgrState,
+    rxSetSearchResultsHtml: rxSetSearchResultsHtml, rxSetDraftOf: rxSetDraftOf, rxSetNorm: rxSetNorm,
     txrxBlankRxRowHtml: txrxBlankRxRowHtml, txrxRxDatalistsHtml: txrxRxDatalistsHtml, txrxMasterOfRow: txrxMasterOfRow,
     txrxFeeFormInit: txrxFeeFormInit, txrxFeeDefaultCat: txrxFeeDefaultCat, txrxFeeEditCollect: txrxFeeEditCollect, txrxFeeSnapDom: txrxFeeSnapDom,
     /* 2026-12-29 · 주차장 확정 8건 테스트 훅 */
