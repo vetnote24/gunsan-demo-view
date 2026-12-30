@@ -8911,6 +8911,62 @@
     if (!(isFinite(pu) && pu > 0)) return true;
     return !(txrxDrugUnitCost(d) > 0);
   }
+  /* 2026-12-30 · [주차장] 제형 함량(mg/단위) 파싱 — 8열 Rx 표 수의학 계산식
+     Dose(mg/kg) × 체중(kg) = 총량(mg) → T수 = 총량 ÷ 함량 · 금액 = 1T단가 × T수 × 총투
+     · 주사제 "10mg/mL" → mL당 mg · "(1%)" → 10mg/mL(w/v) · 정/캡슐 "500mg" → T당 mg · "1g" → 1000mg
+     · IU 제형(인슐린)·복합 함량("16/40mg")·함량 미기재 → 0 (함량 없으면 Dose 칸에서 T수 직접 입력) */
+  function txrxDrugStrengthOf(drug) {
+    if (!drug) return 0;
+    if (Number(drug.strengthMg) > 0) return Number(drug.strengthMg);
+    const s = String(drug.name || '') + ' ' + String(drug.packLabel || '');
+    if (/\d+\s*\/\s*\d+(?:\.\d+)?\s*mg/i.test(s)) return 0;
+    let m = s.match(/(\d+(?:\.\d+)?)\s*mg\s*\/\s*mL/i);
+    if (m) return Number(m[1]);
+    if (/IU/i.test(s)) return 0;
+    m = s.match(/(\d+(?:\.\d+)?)\s*%/);
+    if (m) return Math.round(Number(m[1]) * 10 * 100) / 100;
+    m = s.match(/(\d+(?:\.\d+)?)\s*mg(?![a-zA-Z])/i);
+    if (m) return Number(m[1]);
+    m = s.match(/(\d+(?:\.\d+)?)\s*g(?![a-zA-Z])/i);
+    if (m) return Number(m[1]) * 1000;
+    return 0;
+  }
+  function txrxCompStrength(c) {
+    if (!c) return 0;
+    if (Number(c.strengthMg) > 0) return Number(c.strengthMg);
+    const d = c.drugId ? txrxDrugById(c.drugId) : null;
+    return txrxDrugStrengthOf(d);
+  }
+  function txrxDoseWeightKg() {
+    try { const v = (typeof curVisit === 'function') ? curVisit() : null; return v ? feeWeightOf(v) : 0; } catch (e) { return 0; }
+  }
+  /* Dose(mg/kg) 표기 — 1 이상은 소수 2자리 · 1 미만은 소수 4자리(예: 펜타닐 0.0147) */
+  function txrxDoseText(n) {
+    const x = Number(n);
+    if (!isFinite(x) || x <= 0) return '0';
+    if (x >= 1) return String(Math.round(x * 100) / 100);
+    return String(Math.round(x * 10000) / 10000);
+  }
+  /* Dose(mg/kg) · 총량(mg) · T수 — c.doseX = T수(1회 투여 배수). txrxCompCalc 금액 = 1T단가 × T수 × 총투 계약 그대로 */
+  function txrxDoseInfo(parent, c) {
+    const w = txrxDoseWeightKg();
+    const st = txrxCompStrength(c);
+    const dStored = Number(c && c.doseMgKg);
+    let tsuInput = txrxCompDose(c);
+    if (st > 0 && w > 0 && dStored > 0) {
+      const tSync = Math.max(0.01, Math.round((dStored * w / st) * 100) / 100);
+      if (Math.abs(tSync - tsuInput) > 0.0001) { c.doseX = tSync; tsuInput = tSync; }
+    }
+    const k = txrxCompCalc(parent, c);
+    const tsu = Number(k.doseX) > 0 ? Number(k.doseX) : 1;
+    let totalMg = 0, mgKg = 0;
+    if (st > 0) {
+      totalMg = tsu * st;
+      if (w > 0) mgKg = totalMg / w;
+      if (dStored > 0 && w > 0) { mgKg = dStored; totalMg = dStored * w; }
+    }
+    return { k: k, weightKg: w, strengthMg: st, tsu: tsu, totalMg: totalMg, mgKg: mgKg, hasStrength: st > 0, hasWeight: w > 0 };
+  }
   function txrxFindDrugByName(name) {
     const q = String(name || '').trim().toLowerCase();
     if (!q) return null;
@@ -9131,6 +9187,8 @@
       packUnits: drug.packUnits != null ? drug.packUnits : null,
       packPrice: drug.packPrice != null ? drug.packPrice : null,
       unitCost: drug.unitCost != null ? drug.unitCost : null,
+      strengthMg: txrxDrugStrengthOf(drug),
+      doseMgKg: 0,
       unitMissing: !!drug.unitMissing || !(Number(drug.packUnits) > 0),
       costMissing: miss,
       doseX: 1, qty: 1, freq: 0, days: 0, freqOv: false, daysOv: false,
@@ -9153,6 +9211,7 @@
       const c = (row.comps || []).find(function (x) { return x && x.cid === cid; });
       if (!c) return null;
       if (f === 'doseX') c.doseX = 1;
+      else if (f === 'doseMgKg') { c.doseMgKg = 0; c.doseX = 1; }
       else if (f === 'freq') { c.freqOv = false; c.freq = 0; }
       else if (f === 'days') { c.daysOv = false; c.days = 0; }
       else if (f === 'unit') { c.unitPriceOv = false; c.unitPrice = 0; }
@@ -9549,29 +9608,37 @@
     try { const cc = feeCalc(f, { weightKg: feeWeightOf(curVisit()), qty: 1 }); if (cc && cc.amount != null) return Number(cc.amount); } catch (e) {}
     return 0;
   }
-  /* 2026-12-30 · 붙은 Rx 항목 — 떠다니는 칩 대신 엑셀형 컴팩트 1줄 표
-     [×] 약물명 | Dose | 총량 | T/C | 일투 | 일수 | 총투 | 금액  (글씨는 부모 행보다 한 단계 작게 11~11.5px · 평소 비어 있으면 아무것도 안 보임)
-     · Dose(doseX)·일투(freq)·일수(days) 는 기존 Tx/Rx 성분 입력(data-txr·data-txc·data-txf) 그대로 연결 — txrxCompCalc 계산식 무변경 */
+  /* 2026-12-30 · 붙은 Rx 항목 — 엑셀형 컴팩트 1줄 표 8열
+     [×] Item | Dose | 총량 | T수 | 일투 | 일수 | 총투 | 금액  (T/C → T수 · 금액 = 1T단가 × T수 × 총투)
+     · 수의학 계산식: Dose(mg/kg) × 체중(kg) = 총량(mg) → T수 = 총량 ÷ 제형 함량 (0.25 · 0.5 소수점 허용 · 직접 수정)
+     · 함량 미상 약물은 Dose 칸 = T수(1회 배수) 직접 입력 — 기존 데이터(doseX) 그대로 호환 · txrxCompCalc 금액 계약 무변경 */
   function costRxCompsHtml(row) {
     const comps = (row && row.comps) || [];
     if (!comps.length) return '';
-    const head = '<thead><tr><th class="cxr-th-item">Item</th><th class="num">Dose</th><th class="num">총량</th><th class="num">T/C</th><th class="num">일투</th><th class="num">일수</th><th class="num">총투</th><th class="num">금액</th></tr></thead>';
+    const head = '<thead><tr><th class="cxr-th-item">Item</th><th class="num">Dose</th><th class="num">총량</th><th class="num">T수</th><th class="num">일투</th><th class="num">일수</th><th class="num">총투</th><th class="num">금액</th></tr></thead>';
     const body = comps.map(function (cc) {
-      let k = null; try { k = txrxCompCalc(row, cc); } catch (eCx) { k = null; }
-      if (!k) return '';
+      let di = null; try { di = txrxDoseInfo(row, cc); } catch (eCx) { di = null; }
+      if (!di || !di.k) return '';
+      const k = di.k;
       const isOralC = k.isOral;
-      const inpC = function (field, val) {
-        return '<input class="cxr-cinp num" data-txr="' + esc(row.id) + '" data-txc="' + esc(cc.cid) + '" data-txf="' + field + '" type="number" inputmode="decimal" min="0" step="0.1" value="' + esc(txrxNumText(val)) + '" aria-label="' + esc(cc.name) + ' ' + field + '">';
+      const inpC = function (field, val, step, title, raw) {
+        return '<input class="cxr-cinp num" data-txr="' + esc(row.id) + '" data-txc="' + esc(cc.cid) + '" data-txf="' + field + '" type="number" inputmode="decimal" min="0" step="' + (step || '0.1') + '" value="' + esc(raw ? val : txrxNumText(val)) + '"' + (title ? ' title="' + esc(title) + '"' : '') + ' aria-label="' + esc(cc.name) + ' ' + field + '">';
       };
+      const doseTitle = 'mg/kg · Dose × 체중 ' + txrxNumText(di.weightKg) + 'kg = 총량 → T수 = 총량 ÷ ' + txrxNumText(di.strengthMg) + 'mg';
+      const doseCell = di.hasStrength
+        ? inpC('doseMgKg', txrxDoseText(di.mgKg), '0.1', doseTitle, true)
+        : inpC('doseX', k.doseX, '0.25', '함량 미기재 — 1회 배수(T수) 직접 입력 (금액 = 1T단가 × T수 × 총투)');
+      const totalTxt = (di.hasStrength && di.totalMg > 0) ? (txrxDoseText(di.totalMg) + 'mg') : '—';
+      const tsuCell = inpC('doseX', k.doseX, '0.25', 'T수(1회 투여 티수) — 총량 ÷ 함량 · 금액 = 1T단가 × T수 × 총투');
       /* 2026-12-30 · 피클1 보정 — txrxCompCalc 결과에는 qty 대신 baseQty·dispQty 가 있음(주사 총투가 0으로 표시되던 것 → 기존 Tx/Rx 표와 같은 k.dispQty) */
       const totC = isOralC ? (k.freq * k.days) : k.dispQty;
       return '<tr data-cxr-comp="' + esc(cc.cid) + '" data-cxr-row="' + esc(row.id) + '">' +
-        '<td class="cxr-td-item"><button type="button" class="xbtn cxr-comp-x" data-act="tx-comp-del" data-rid="' + esc(row.id) + '" data-cid="' + esc(cc.cid) + '" aria-label="' + esc(cc.name) + ' 삭제">×</button><b>' + esc(cc.name) + '</b>' + (k.isControlled ? ' <span class="cxr-ctrl">향정</span>' : '') + '</td>' +
-        '<td class="num">' + inpC('doseX', k.doseX) + '</td>' +
-        '<td class="num cxr-v">' + esc(txrxNumText(k.dispQty)) + '</td>' +
-        '<td class="num cxr-v">' + esc(txrxNumText(k.effDose)) + '</td>' +
-        '<td class="num">' + (isOralC ? inpC('freq', k.freq) : '<span class="cxr-v">—</span>') + '</td>' +
-        '<td class="num">' + (isOralC ? inpC('days', k.days) : '<span class="cxr-v">—</span>') + '</td>' +
+        '<td class="cxr-td-item"><button type="button" class="xbtn cxr-comp-x" data-act="tx-comp-del" data-rid="' + esc(row.id) + '" data-cid="' + esc(cc.cid) + '" aria-label="' + esc(cc.name) + ' 삭제">×</button><b class="cxr-nm">' + esc(cc.name) + '</b>' + (k.isControlled ? ' <span class="cxr-ctrl">향정</span>' : '') + '</td>' +
+        '<td class="num cxr-td-dose">' + doseCell + '</td>' +
+        '<td class="num cxr-v cxr-totmg">' + esc(totalTxt) + '</td>' +
+        '<td class="num cxr-td-tsu">' + tsuCell + '</td>' +
+        '<td class="num">' + (isOralC ? inpC('freq', k.freq, '1') : '<span class="cxr-v">—</span>') + '</td>' +
+        '<td class="num">' + (isOralC ? inpC('days', k.days, '1') : '<span class="cxr-v">—</span>') + '</td>' +
         '<td class="num cxr-v">' + esc(txrxNumText(totC)) + (isOralC ? '회' : '') + '</td>' +
         '<td class="num cxr-v cxr-amt">' + fmt(k.amount) + '</td>' +
       '</tr>';
@@ -13962,7 +14029,7 @@
     const surAmt = billItemSurchargeAmount(it);
     const discTag = discAmt > 0 ? '<span class="badge amber cost-disc-badge" data-cost-disc="' + iid + '">자동 할인 −' + fmt(discAmt) + '원</span>'
       : (surAmt > 0 ? '<span class="badge amber cost-disc-badge" data-cost-disc="' + iid + '">자동 할증 +' + fmt(surAmt) + '원</span>' : '');
-    const nameCell = '<td class="cost-name-td"><button type="button" class="xbtn cost-del-x" data-act="cost-del" data-iid="' + iid + '" aria-label="' + esc(nmA) + ' 항목 삭제">×</button><b class="cost-name">' + esc(nmA) + '</b>' + discTag + '</td>';
+    const nameCell = '<td class="cost-name-td"><button type="button" class="xbtn cost-del-x" data-act="cost-del" data-iid="' + iid + '" aria-label="' + esc(nmA) + ' 항목 삭제">×</button><b class="cost-name" title="' + esc(nmA) + '">' + esc(nmA) + '</b>' + discTag + '</td>';
     const billCell = '<td class="num"><input class="inp sm num cost-inp cost-inp-bill" data-costf="bill" data-iid="' + iid + '" type="number" inputmode="numeric" min="0" step="100" value="' + esc(bill) + '" aria-label="' + esc(nmA) + ' 청구금액"></td>';
     const saveCell = '<td class="cost-save-td"><button type="button" class="btn sm key cost-save-btn" data-act="cost-save" data-iid="' + iid + '">저장</button></td>';
     /* 2026-12-30 · 내복약 행(연결된 txRow.autoType === 'oral') — 수량·단가 두 칸 대신 일투 · 일수 · 총투 로 표시·입력 (일반 항목은 기존 수량·단가 그대로) */
@@ -23177,7 +23244,26 @@
       const fC = t.dataset.txf;
       const numC = Number(String(t.value || '0').replace(/,/g, '')) || 0;
       const oldInstrC = (typeof txrxRowInstrText === 'function') ? txrxRowInstrText(rowC) : '';
-      if (fC === 'doseX') compC.doseX = numC > 0 ? numC : 1;
+      /* 2026-12-30 · [주차장] 8열 Rx 표 — T수(doseX) 직접 수정 시 저장된 Dose(mg/kg)도 같이 맞춤 (Dose × 체중 = T수 × 함량) */
+      if (fC === 'doseX') {
+        const dxC = numC > 0 ? numC : 1;
+        compC.doseX = dxC;
+        if (Number(compC.doseMgKg) > 0) {
+          const stC = txrxCompStrength(compC), wC = txrxDoseWeightKg();
+          if (stC > 0 && wC > 0) compC.doseMgKg = Math.round((dxC * stC / wC) * 10000) / 10000;
+        }
+      }
+      /* 2026-12-30 · [주차장] Dose(mg/kg) 입력 → 총량 = Dose × 체중 → T수 = 총량 ÷ 함량 (0.01 미만 방지 · T수 2자리) */
+      else if (fC === 'doseMgKg') {
+        const stC = txrxCompStrength(compC), wC = txrxDoseWeightKg();
+        if (numC > 0 && stC > 0 && wC > 0) {
+          compC.doseMgKg = Math.round(numC * 10000) / 10000;
+          compC.doseX = Math.max(0.01, Math.round((numC * wC / stC) * 100) / 100);
+        } else {
+          compC.doseMgKg = 0;
+          compC.doseX = numC > 0 ? numC : 1;
+        }
+      }
       else if (fC === 'freq') { compC.freq = Math.max(0, Math.round(numC)); compC.freqOv = true; }
       else if (fC === 'days') { compC.days = Math.max(0, Math.round(numC)); compC.daysOv = true; }
       else if (fC === 'qty') compC.qty = Math.max(0, numC);
@@ -23751,6 +23837,7 @@
     txrxDrugSeedExpand68: txrxDrugSeedExpand68, TXRX_DRUG_SEED_68_ADD: TXRX_DRUG_SEED_68_ADD,
     costRowHtml: costRowHtml, costRxInlineHtml: costRxInlineHtml, costRxListHtml: costRxListHtml, costRxCompsHtml: costRxCompsHtml,
     txrxDrugUnitCost: txrxDrugUnitCost, txrxDrugUnitMissing: txrxDrugUnitMissing, txrxFindDrugByName: txrxFindDrugByName,
+    txrxDrugStrengthOf: txrxDrugStrengthOf, txrxCompStrength: txrxCompStrength, txrxDoseInfo: txrxDoseInfo, txrxDoseWeightKg: txrxDoseWeightKg, txrxDoseText: txrxDoseText,
     txrxRecCandidates: txrxRecCandidates, txrxDrugFilter: txrxDrugFilter, txrxIsAutoRow: txrxIsAutoRow,
     txrxCompCalc: txrxCompCalc, txrxParentBase: txrxParentBase, txrxParentAutoPrice: txrxParentAutoPrice, txrxParentBreakdownText: txrxParentBreakdownText,
     txrxAttachDrug: txrxAttachDrug, txrxRevert: txrxRevert, txrxUsageOf: txrxUsageOf, txrxUsagePopHtml: txrxUsagePopHtml,

@@ -2910,3 +2910,85 @@ input[data-recall].flash { box-shadow: 0 0 0 2px var(--key); }
 @media (max-width: 600px) {
   .appsend-acts .btn.grow { flex: 1 1 100%; }
 }
+
+/* ============================================================
+   2026-12-30 · [주차장] 🩺 차트 컴팩트 3건
+   ① 인라인 Rx 8열 수의학 계산식 (Item | Dose | 총량 | T수 | 일투 | 일수 | 총투 | 금액 · T/C → T수)
+   ② ③ 진료 내복약 아래 Rx 표 밀착 · 검색창 26px 슬림
+   ③ ③ 진료 · ⑥ 수납 전체 수가 행 줄간격·입력칸·× 버튼 압축 (③ 진료 1280 중간 열 가로 스크롤 0 · 보정 A·D 유지)
+============================================================ */
+/* ③ 전체 수가 행 — 엑셀형 밀착 (입력칸 26px · × 22px · td 3px) */
+table.cost-tbl th { padding: 2px 4px 3px; font-size: 11px; }
+table.cost-tbl td { padding: 3px 4px; }
+.cost-tbl .cost-del-x { width: 22px; height: 22px; min-width: 22px; min-height: 22px; line-height: 22px; padding: 0; margin-right: 4px; font-size: 12px; border-radius: 6px; vertical-align: middle; }
+.cost-tbl .cost-inp,
+.cost-tbl .inp.sm { min-height: 26px; height: 26px; padding: 0 6px; font-size: 12px; border-radius: 7px; }
+.cost-tbl .cost-inp { max-width: 54px; }
+.cost-tbl .cost-inp-bill { max-width: 70px; }
+.cost-tbl .cost-inp-sm { width: 32px; max-width: 32px; padding: 0 2px; text-align: center; }
+.cost-tbl .cost-save-btn { min-height: 24px; height: 24px; padding: 0 8px; font-size: 11px; border-radius: 7px; }
+.cost-tbl .cost-oral-inp { gap: 2px; }
+.cost-tbl .cost-oral-lbl { font-size: 10px; }
+.cost-tbl .cost-name-td .cost-name { font-size: 12px; }
+.cost-tbl .cost-disc-badge { font-size: 10px; padding: 0 4px; }
+.p-cost-block { padding: 5px 6px; gap: 3px; }
+.p-cost-block .p-cost-hd { min-height: 22px; }
+.p-cost-block .pc-add-btn { min-height: 24px; padding: 0 8px; font-size: 11px; }
+.cost-tbl .pc-total-amt { font-size: 15px; }
+.cost-tbl .pc-total-bill { font-size: 17px; }
+.cost-tbl .pc-total-lbl { font-size: 12px; }
+
+/* ② 붙은 Rx — 부모 내복약 행과 밀착 (상하 여백 0 · 부모 행 아래 바로) */
+table.cost-tbl tr.cost-rx-inline-row > td { padding: 0 4px 2px; background: var(--fill); }
+.cost-tbl .cxr-box { gap: 2px; }
+.cost-tbl .cxr-search-row { gap: 3px; }
+.cost-tbl .cxr-search-row .cxr-search { flex: 1 1 auto; width: auto; min-width: 0; min-height: 26px; height: 26px; padding: 0 6px; font-size: 11px; font-weight: 700; border-radius: 6px; }
+.cost-tbl .cxr-search-row .cxr-quick-edit { min-height: 24px; height: 24px; padding: 0 6px; font-size: 10.5px; border-radius: 6px; }
+.cxr-quick-fold > summary { font-size: 10px; line-height: 1.3; }
+.cxr-quick-fold .cxr-quick-row { margin-top: 2px; gap: 3px; }
+.cxr-quick-chip { padding: 1px 7px; font-size: 10.5px; }
+.cxr-results { max-height: 126px; gap: 2px; }
+.cxr-item { padding: 1px 5px; font-size: 11px; }
+
+/* ① 8열 표 — Item | Dose | 총량 | T수 | 일투 | 일수 | 총투 | 금액 (10.5px · 한눈에 · 가로 스크롤 0) */
+.cxr-tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; line-height: 1.25; }
+.cxr-tbl th { padding: 0 3px 1px; font-size: 10px; }
+.cxr-tbl td { padding: 0 3px; height: 22px; }
+.cxr-tbl .cxr-td-item { max-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.cxr-tbl .cxr-nm { font-weight: 800; }
+.cxr-tbl .cxr-comp-x { width: 16px; height: 16px; min-width: 16px; min-height: 16px; line-height: 1; margin-right: 2px; font-size: 10px; border-radius: 5px; vertical-align: middle; }
+.cxr-tbl .cxr-cinp { width: 32px; height: 20px; min-height: 20px; padding: 0 2px; font-size: 10.5px; border-radius: 5px; }
+.cxr-tbl .cxr-cinp[data-txf="doseMgKg"] { width: 38px; }
+.cxr-tbl .cxr-cinp[data-txf="freq"],
+.cxr-tbl .cxr-cinp[data-txf="days"] { width: 24px; }
+.cxr-tbl .cxr-v { color: var(--text); }
+.cxr-tbl .cxr-amt { font-weight: 800; }
+.cxr-tbl .cxr-ctrl { font-size: 9px; font-weight: 800; color: var(--red); border: 1px solid var(--red); border-radius: 999px; padding: 0 3px; margin-left: 2px; }
+/* 2026-12-30 · 컴팩트 표 숫자 입력칸 — 브라우저 스피너 숨김(좁은 칸에서 숫자가 잘리지 않게) */
+.cxr-tbl .cxr-cinp { -moz-appearance: textfield; appearance: textfield; }
+.cxr-tbl .cxr-cinp::-webkit-outer-spin-button,
+.cxr-tbl .cxr-cinp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cost-tbl .cost-inp { -moz-appearance: textfield; appearance: textfield; }
+.cost-tbl .cost-inp::-webkit-outer-spin-button,
+.cost-tbl .cost-inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+/* 2026-12-30 · 수가 행 항목명 1줄 유지(말줄임) — 좁은 ③ 진료 중간 열에서도 행 높이 30px대 고정 */
+table.cost-tbl td.cost-name-td { max-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cost-tbl .cost-name { font-size: 11.5px; }
+.cost-tbl .cost-name-td .sub { overflow: hidden; text-overflow: ellipsis; }
+/* 2026-12-30 · 연동 비용 차트 열 폭 재분배 — 내복약 일투·일수 칸 압축(28px)으로 단가·청구금액 칸 확보 */
+.cost-tbl .cost-inp-sm { width: 28px; max-width: 28px; padding: 0 2px; }
+.cost-tbl .cost-oral-lbl { font-size: 9.5px; }
+.cost-tbl .cost-oral-inp { gap: 1px; }
+.cost-tbl .cost-inp { max-width: 60px; }
+.cost-tbl .cost-inp-bill { max-width: 76px; }
+.cxr-tbl .cxr-cinp[data-txf="doseMgKg"] { width: 42px; }
+/* 2026-12-30 · 연동 비용 차트 숫자 칸 고정 폭 + 좌우 패딩 4px — 55,000·500,000 등 5~6자리도 안 잘리게 */
+.cost-tbl .cost-inp { width: 50px; max-width: 50px; padding: 0 4px; }
+.cost-tbl .cost-inp-bill { width: 70px; max-width: 70px; }
+/* 내복약 일투·일수 칸은 26px 고정 (.cost-inp 고정 폭 50px 보다 우선) */
+.cost-tbl .cost-inp.cost-inp-sm { width: 26px; max-width: 26px; padding: 0 1px; }
+/* 연동 비용 차트 td 좌우 여백 3px — 항목명 칸에 폭 확보 */
+table.cost-tbl td { padding: 3px 3px; }
+/* 2026-12-30 · Rx 표 입력칸 — 다크모드에서도 글자/배경 대비 확보 (var(--card) · var(--text) · var(--line)) */
+.cxr-tbl .cxr-cinp { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+.cxr-tbl .cxr-cinp[data-txf="doseMgKg"] { width: 44px; }
