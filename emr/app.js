@@ -5945,7 +5945,7 @@
      모달 시트
   ============================================================ */
   /* 2026-12-30 · [10] 모달 크기 등급 — 소형 확인 모달(sheet-mini 560px) · 일반 모달(기본 min(1040px,92vw)) · 표/복합 편집 모달(sheet-wide min(1280px,95vw)) */
-  const SHEET_MINI_TYPES = ['chartDelConfirm', 'qcReqConfirm', 'boothConfirm', 'rxHolidayWarn'];
+  const SHEET_MINI_TYPES = ['chartDelConfirm', 'qcReqConfirm', 'boothConfirm', 'rxHolidayWarn', 'memorialConfirm'];
   const SHEET_WIDE_TYPES = ['vaccMgr', 'feeEdit', 'feeAdd', 'feeReg', 'feeRecalcAll', 'rec', 'bill', 'explain', 'history', 'receipt', 'consentReq', 'consentReqPreview', 'labCheck', 'labOrder', 'labResult', 'docTransfer', 'docInsurance', 'soapTpl', 'soapTplSave', 'vaccItems', 'vaccV2', 'vaccAdd', 'toneTest', 'goodsAdd', 'goodsOnly', 'pubPreview', 'admit', 'nimsInv', 'skmAddCol', 'skmExcludeCol', 'skmRestoreCol', 'ai', 'backup', 'appt', 'hsched', 'newOwner', 'ownerAdv', 'newPet', 'recallEdit', 'dxConfirm', 'copilotLetter', 'photoView', 'addLab', 'newInp', 'rooms', 'costpref', 'pubRevoke', 'appSendPreview', 'rxSetMgr'];
   function openSheet(type, extra) {
     ui.sheet = Object.assign({ type: type }, extra || {});
@@ -6025,6 +6025,8 @@
     else if (s.type === 'rxHolidayWarn') body = sheetRxHolidayWarn(s);
     else if (s.type === 'toneTest') body = sheetToneTest(s);
     else if (s.type === 'appSendPreview') body = sheetAppSendPreview(s);
+    /* 2026-12-31 · 기억함으로 보내기 확인 모달 시트 */
+    else if (s.type === 'memorialConfirm') body = sheetMemorialConfirm(s);
     root.innerHTML = '<div class="sheet-backdrop' + ((s.type === 'srec' || s.type === 'soapAll') ? ' soft' : '') + '" data-act="sheet-close"><div class="sheet' + (s.type === 'rec' ? ' sheet-rec' : '') + (s.type === 'bill' ? ' sheet-bill' : '') + (s.type === 'feeEdit' ? ' sheet-fee' : '') + ((s.type === 'billA4' || s.type === 'docTransfer' || s.type === 'docInsurance') ? ' sheet-a4' : '') + ((s.type === 'rec' || s.type === 'bill' || s.type === 'appSendPreview') ? ' sheet-ft-mode' : '') + (s.type === 'srec' ? ' sheet-srec' : '') + (s.type === 'soapAll' ? ' sheet-soapall' : '') + (SHEET_MINI_TYPES.indexOf(s.type) !== -1 ? ' sheet-mini' : '') + (SHEET_WIDE_TYPES.indexOf(s.type) !== -1 ? ' sheet-wide' : '') + (s.type === 'pcostAdd' ? ' sheet-pcostadd' : '') + '" role="dialog" aria-modal="true">' + body + '</div></div>';
     if (s.type === 'feeEdit') { updateFeeEditPreview(); txrxWireFeeEdit(); }
     if (s.type === 'ai') {
@@ -7655,6 +7657,9 @@
   }
   /* D-1 푸시 예약 목록 — 같은 재진일에 끝나는 품목은 통합 1회(groupKey)로 묶고, 품목별 dedupeKey로 중복 예약을 막는다 */
   function rxRecheckPushOutbox(v) {
+    /* 2026-12-31 · 아이 상태가 정상이 아니면(분양·전원·사망·실종·임보) 푸시·리마인드 자동 차단 */
+    const ptRxq = v ? getPet(v.petId) : null;
+    if (ptRxq && petNotifyBlockedOf(ptRxq)) return [];
     const m = rxRecheckMapOf(v);
     const groups = {}, order = [];
     Object.keys(m).forEach(function (key) {
@@ -13691,7 +13696,7 @@
 
     const petList = oPets.length ? oPets.map(function (p) {
       return '<button type="button" class="listrow' + (p.id === ui.selPetId ? ' on' : '') + '" data-pet="' + esc(p.id) + '">' +
-        '<b>' + esc(p.name) + '</b><span class="sub">' + esc(p.species) + ' · ' + esc(p.breed) + ' · ' + esc(p.age) + ' · ' + esc(p.weight) + 'kg</span>' + (petPreferredVet(p) ? ' ' + prefVetBadgeHtml(petPreferredVet(p), 'sm') : '') + '</button>';
+        '<b>' + esc(p.name) + '</b><span class="sub">' + esc(p.species) + ' · ' + esc(p.breed) + ' · ' + esc(p.age) + ' · ' + esc(p.weight) + 'kg</span>' + (petPreferredVet(p) ? ' ' + prefVetBadgeHtml(petPreferredVet(p), 'sm') : '') + petFlagBadgeHtml(p) + '</button>';
     }).join('') : '<div class="empty">등록된 동물 없음</div>';
 
     const petInfo = pt ? (
@@ -13704,6 +13709,8 @@
         '<div class="field"><label for="epWeight">체중(kg)</label><input class="inp" id="epWeight" data-in="pet:weight" value="' + esc(pt.weight) + '"></div>' +
         '<div class="field full"><label for="epDisease">진행중인 질병</label><input class="inp" id="epDisease" data-in="pet:disease" value="' + esc(pt.disease || '') + '"></div>' +
         '<div class="field full"><label for="epCaution">항시 주의사항</label><input class="inp" id="epCaution" data-in="pet:caution" value="' + esc(pt.caution || '') + '"></div>' +
+        /* 2026-12-31 · 항시 주의사항 바로 아래 2열 — 왼쪽 아이 상태 ▼ · 오른쪽 보호자 앱 표시 ▼ */
+        petFlagRowHtml(pt, 'ep') +
         '<div class="field full"><label for="epPrefVet">선호 주치의</label>' + prefVetSelectHtml(petPreferredVet(pt), 'id="epPrefVet" data-petpref="' + esc(pt.id) + '"') +
           '<div class="sub">보호자 앱에서 넘어온 preferredVet예요. 원내에서 바꾸면 ① 일정 예약 기본값에도 따라가요. (잠금 화면 밖에는 이름만 표시)</div></div>' +
       '</div>' +
@@ -13931,6 +13938,8 @@
             soapSecToggleBtn(c.id, 'o') +
           '</span>' +
         '</div>' +
+        /* 2026-12-31 · O 영역 상단 — 내부 앱 측정 도착 스트립(적용/무시) */
+        '<div class="vq-wrap" id="vqWrap-' + esc(c.id) + '">' + vitalQueueStripHtml() + '</div>' +
         '<textarea class="ta soap-ta" data-in="chart:' + c.id + ':o" placeholder="검사·영상 소견을 여기에 적으세요 (검사 결과는 ④ 검사 탭)">' + esc(c.o || '') + '</textarea>' +
         /* 2026-12-30 · 검사장비 연동 결과 — O 텍스트칸에 쏟지 않고 ④ 검사 탭에서 확인 · O 아래엔 '결과 보러가기 →' 만 */
         '<div class="row o-lab-link-row"><button type="button" class="btn sm o-lab-link" data-act="chart-goto-lab" data-cid="' + esc(c.id) + '">결과 보러가기 →</button></div>' +
@@ -14976,6 +14985,8 @@
       (pt.vaccines && pt.vaccines.length ? badge(pt.vaccines[0], 'blue') : ''),
       (pt.consents && pt.consents.length ? badge('동의서 ' + pt.consents.length + '건', 'green') : ''),
       (ow && ow.recordingConsent === 'refuse' ? badge('🎙️ 녹음 거부 · AI 부스 마이크 OFF', 'red') : (ow && ow.recordingConsent === 'agree' ? badge('🎙️ 녹음 동의', 'green') : '')),
+      /* 2026-12-31 · 아이 상태(비정상=알림 차단) · 보호자 앱 표시 배지 */
+      petFlagBadgeHtml(pt),
       (function () { const cr = (v.consentRecords || []).filter(function (x) { return x.status === 'completed'; }); return cr.length ? badge('동의서 동의 완료 ' + cr.length + '건 · 1년 보존', 'green') : ''; })(),
       consentBadgesHtml(v)
     ].filter(Boolean).join(' ');
@@ -14997,6 +15008,8 @@
             '<div class="panel-bd">' +
               '<div class="field"><label for="pinDisease">진행중인 질병 / 만성질환</label><textarea class="ta" id="pinDisease" data-in="pin:disease" placeholder="예: MMVD B2, 만성신부전">' + esc(pt.disease || '') + '</textarea></div>' +
               '<div class="field"><label for="pinCaution">항시 주의사항</label><textarea class="ta" id="pinCaution" data-in="pin:caution" placeholder="예: 입질 주의, 약물 알러지">' + esc(pt.caution || '') + '</textarea></div>' +
+              /* 2026-12-31 · 항시 주의사항 바로 아래 2열 — 아이 상태 ▼ · 보호자 앱 표시 ▼ (② 접수와 같은 값) */
+              petFlagRowHtml(pt, 'pin') +
             '</div>' +
           '</div>';
     el.innerHTML =
@@ -15038,6 +15051,8 @@
               '<div class="vcell"><span>체중 kg</span><input id="vBW" data-in="vital:BW" inputmode="decimal" placeholder="kg" value="' + esc(vit.BW) + '"></div>' +
               '<div class="vcell"><span>BCS</span><input id="vBCS" data-in="vital:BCS" inputmode="numeric" placeholder="5" value="' + esc(vit.BCS) + '"></div>' +
               '<div class="vcell"><span>MM</span><input id="vMM" data-in="vital:MM" placeholder="Pink" value="' + esc(vit.MM) + '"></div>' +
+              /* 2026-12-31 · CRT 칸 — 내부 앱 측정 세트의 crt 값을 적용할 자리 */
+              '<div class="vcell"><span>CRT</span><input id="vCRT" data-in="vital:CRT" placeholder="&lt;2초" value="' + esc(vit.CRT || '') + '"></div>' +
               '<div class="vcell"><span>청진</span><input id="vCH" data-in="vital:CH" placeholder="정상 / 심잡음" value="' + esc(vit.CH || '') + '"></div>' +
             '</div>' +
           '</div>' +
@@ -16620,10 +16635,373 @@
     '</div>';
   }
 
+  /* ============================================================
+     2026-12-31 · ⑦ 어플관리 › 보호자 입력 기록(내 아이 기록하기) 조회
+       · localStorage['gunsan.emr.ownerVitals'] — 보호자 앱이 쓴 날짜별 체중·심박·호흡수 (읽기 전용)
+     2026-12-31 · ③ 진료 › O — 내부 앱 측정 대기 → 바이탈 한 번에 적용
+       · localStorage['gunsan.emr.vitalQueue'] — 한 세트 객체(레거시 kind/value 도 호환)
+  ============================================================ */
+  const OWNER_VITALS_KEY = 'gunsan.emr.ownerVitals';
+  const VITAL_QUEUE_KEY = 'gunsan.emr.vitalQueue';
+  const OV_METRICS = [
+    { key: 'weight', label: '체중', unit: 'kg', dec: 1 },
+    { key: 'hr', label: '심박수', unit: 'bpm', dec: 0 },
+    { key: 'rr', label: '호흡수', unit: '회/분', dec: 0 }
+  ];
+  function ovNum(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(String(v).replace(/,/g, '').trim());
+    return isFinite(n) ? n : null;
+  }
+  function ovDec(v, d) { const n = Number(v); return isFinite(n) ? n.toFixed(d) : ''; }
+  function ovTimeOf(iso) { const m = String(iso || '').match(/T(\d{2}:\d{2})/); return m ? m[1] : ''; }
+  function ownerVitalsLoad() {
+    try {
+      const raw = localStorage.getItem(OWNER_VITALS_KEY);
+      const a = raw ? JSON.parse(raw) : [];
+      return Array.isArray(a) ? a.filter(function (x) { return x && typeof x === 'object'; }) : [];
+    } catch (e) { return []; }
+  }
+  function ownerVitalsNorm(x) {
+    return {
+      id: String(x.id || ''),
+      petName: String(x.petName || '').trim(),
+      date: String(x.date || '').slice(0, 10),
+      weight: ovNum(x.weight), hr: ovNum(x.hr), rr: ovNum(x.rr),
+      memo: String(x.memo || '').trim(),
+      updatedAt: String(x.updatedAt || '')
+    };
+  }
+  function ownerVitalsPets(list) {
+    const seen = {}; const out = [];
+    (list || []).forEach(function (x) { const n = x.petName; if (!n || seen[n]) return; seen[n] = 1; out.push(n); });
+    return out;
+  }
+  function ownerVitalsMetricOf(m) { return (m === 'hr' || m === 'rr') ? m : 'weight'; }
+  function ownerVitalsMetaOf(m) { return OV_METRICS.find(function (x) { return x.key === m; }) || OV_METRICS[0]; }
+  /* 날짜별 한 점 — 같은 날짜에 여러 건이면 updatedAt 이 가장 최신인 값 */
+  function ownerVitalsSeriesOf(list, petName, metric) {
+    const map = {};
+    (list || []).forEach(function (x) {
+      if (petName && x.petName !== petName) return;
+      if (!x.date) return;
+      const v = x[metric];
+      if (v === null || v === undefined || !isFinite(v)) return;
+      const prev = map[x.date];
+      if (!prev || String(x.updatedAt || '') >= String(prev.updatedAt || '')) map[x.date] = { date: x.date, value: v, updatedAt: x.updatedAt || '' };
+    });
+    return Object.keys(map).sort().map(function (d) { return { date: map[d].date, value: map[d].value }; });
+  }
+  /* 순수 인라인 SVG 꺾은선 — 외부 라이브러리·요청 0 · viewBox 320×116 */
+  function ownerVitalsChartSvg(series, metric) {
+    const meta = ownerVitalsMetaOf(metric);
+    const pts = series || [];
+    if (!pts.length) return '';
+    const W = 320, H = 116, padL = 36, padR = 14, padT = 18, padB = 14;
+    const vals = pts.map(function (p) { return p.value; });
+    let min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    if (min === max) { const d = meta.key === 'weight' ? 0.5 : Math.max(2, Math.round(min * 0.1)); min -= d; max += d; }
+    const pad0 = (max - min) * 0.14; min -= pad0; max += pad0;
+    const span = (max - min) || 1;
+    const innerW = W - padL - padR, innerH = H - padT - padB;
+    const xOf = function (i) { return pts.length === 1 ? (padL + innerW / 2) : (padL + (i * innerW / (pts.length - 1))); };
+    const yOf = function (v) { return padT + (1 - (v - min) / span) * innerH; };
+    let grid = '';
+    [0, 0.5, 1].forEach(function (f) {
+      const gy = (padT + f * innerH).toFixed(1);
+      const gv = max - f * span;
+      grid += '<line class="ov-grid" x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '"></line>' +
+        '<text class="ov-axisy" x="' + (padL - 4) + '" y="' + (Number(gy) + 3).toFixed(1) + '" text-anchor="end">' + esc(ovDec(gv, meta.dec)) + '</text>';
+    });
+    const coords = pts.map(function (p, i) { return [xOf(i), yOf(p.value)]; });
+    let shape = '';
+    if (coords.length > 1) {
+      const poly = coords.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ');
+      shape += '<polyline class="ov-line" points="' + poly + '"></polyline>';
+    }
+    let dots = '';
+    coords.forEach(function (c, i) {
+      const last = i === coords.length - 1;
+      dots += '<circle class="ov-dot' + (last ? ' ov-dot-last' : '') + '" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + (last ? 4 : 3) + '"></circle>';
+    });
+    let labels = '';
+    pts.forEach(function (p, i) {
+      labels += '<text class="ov-ptv" x="' + coords[i][0].toFixed(1) + '" y="' + (coords[i][1] - 7).toFixed(1) + '" text-anchor="middle">' + esc(ovDec(p.value, meta.dec)) + '</text>';
+    });
+    const aria = meta.label + ' 추이: ' + pts.map(function (p) { return p.date + ' ' + ovDec(p.value, meta.dec) + meta.unit; }).join(' → ');
+    return '<svg class="ov-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(aria) + '" data-points="' + pts.length + '">' +
+      '<title>' + esc(meta.label) + ' 추이</title>' + grid + shape + dots + labels + '</svg>';
+  }
+  function ownerVitalsChartCardHtml(list, petName, metric) {
+    const meta = ownerVitalsMetaOf(metric);
+    const series = ownerVitalsSeriesOf(list, petName, meta.key);
+    const head = '<div class="ov-chart-hd"><b>' + esc(meta.label) + ' 추이</b>' + (petName ? '<span class="sub">' + esc(petName) + '</span>' : '') + '</div>';
+    if (!series.length) return '<div class="ov-chart" data-metric="' + meta.key + '">' + head + '<div class="empty">' + esc(meta.label) + ' 기록이 아직 없어요</div></div>';
+    const latest = series[series.length - 1];
+    const prev = series.length > 1 ? series[series.length - 2] : null;
+    const delta = prev ? (latest.value - prev.value) : null;
+    const dTxt = delta === null ? '' : ((delta > 0 ? '+' : '') + ovDec(delta, meta.dec) + ' ' + meta.unit);
+    const dCls = delta === null ? 'none' : (delta > 0 ? 'up' : (delta < 0 ? 'down' : 'same'));
+    const svg = ownerVitalsChartSvg(series, meta.key);
+    const first = series[0].date, last = series[series.length - 1].date, mid = series.length > 2 ? series[Math.floor((series.length - 1) / 2)].date : '';
+    const axis = '<div class="ov-axis"><span>' + esc(first.slice(5).replace('-', '/')) + '</span>' + (mid ? '<span>' + esc(mid.slice(5).replace('-', '/')) + '</span>' : '') + '<span>' + esc(last.slice(5).replace('-', '/')) + '</span></div>';
+    return '<div class="ov-chart" data-metric="' + meta.key + '" data-count="' + series.length + '">' + head +
+      '<div class="ov-now"><span class="ov-now-val">' + esc(ovDec(latest.value, meta.dec)) + '<small>' + esc(meta.unit) + '</small></span>' +
+        '<span class="ov-now-date">' + esc(latest.date) + ' 최근</span>' +
+        '<span class="ov-delta ' + dCls + '">' + (delta === null ? '첫 기록' : (delta > 0 ? '▲ ' : (delta < 0 ? '▼ ' : '')) + esc(dTxt)) + '</span></div>' +
+      svg + axis + '</div>';
+  }
+  function ownerVitalsRowHtml(x) {
+    const parts = [];
+    if (x.weight !== null) parts.push('<span class="ov-v ov-v-w">⚖️ ' + esc(ovDec(x.weight, 1)) + ' kg</span>');
+    if (x.hr !== null) parts.push('<span class="ov-v ov-v-hr">❤️ ' + esc(ovDec(x.hr, 0)) + ' bpm</span>');
+    if (x.rr !== null) parts.push('<span class="ov-v ov-v-rr">🫁 ' + esc(ovDec(x.rr, 0)) + ' 회/분</span>');
+    return '<div class="ov-row" data-ov-id="' + esc(x.id) + '" data-date="' + esc(x.date) + '">' +
+      '<div class="ov-row-top"><b class="ov-date">' + esc(x.date) + '</b>' + (x.petName ? '<span class="badge ov-pet">' + esc(x.petName) + '</span>' : '') +
+        (ovTimeOf(x.updatedAt) ? '<span class="sub">' + esc(ovTimeOf(x.updatedAt)) + ' 입력</span>' : '') + '</div>' +
+      '<div class="ov-vals">' + (parts.length ? parts.join('') : '<span class="sub">수치 없음</span>') + '</div>' +
+      (x.memo ? '<div class="ov-memo">' + esc(x.memo) + '</div>' : '') +
+      '</div>';
+  }
+  function ownerVitalsViewHtml() {
+    const all = ownerVitalsLoad().map(ownerVitalsNorm).filter(function (x) { return x.date; })
+      .sort(function (a, b) { return (a.date < b.date) ? 1 : (a.date > b.date ? -1 : (String(a.updatedAt) < String(b.updatedAt) ? 1 : -1)); });
+    const head = '<div class="panel" id="ownerVitalsPanel"><div class="panel-hd"><div><h3 class="panel-title">📝 보호자 입력 기록</h3>' +
+      '<div class="panel-sub">보호자 앱 <b>내 아이 기록하기</b>에서 입력한 체중 · 심박수 · 호흡수를 날짜별로 봅니다 · 보호자 앱과 실시간 반영</div></div>' +
+      badge('보호자 앱 입력', 'blue') + '</div>';
+    if (!all.length) {
+      return head + '<div class="panel-bd"><div class="empty" id="ownerVitalsEmpty">아직 보호자가 입력한 기록이 없습니다.<br><span class="sub">보호자 앱 <b>내 아이</b> 탭 › <b>내 아이 기록하기</b>에서 체중 · 심박수 · 호흡수를 입력하면 여기에 바로 표시됩니다.</span></div></div></div>';
+    }
+    const names = ownerVitalsPets(all);
+    let pet = String(ui.ownerVitalsPet || '');
+    if (pet && names.indexOf(pet) === -1) pet = '';
+    const graphPet = pet || all[0].petName;
+    const metric = ownerVitalsMetricOf(ui.ownerVitalsMetric);
+    const filtered = pet ? all.filter(function (x) { return x.petName === pet; }) : all;
+    const petChips = ['<button type="button" class="hit' + (pet ? '' : ' on') + '" data-act="owner-vitals-pet" data-pet="">전체</button>'].concat(names.map(function (n) {
+      return '<button type="button" class="hit' + (pet === n ? ' on' : '') + '" data-act="owner-vitals-pet" data-pet="' + esc(n) + '">' + esc(n) + '</button>';
+    })).join('');
+    const mChips = OV_METRICS.map(function (m) {
+      return '<button type="button" class="hit' + (metric === m.key ? ' on' : '') + '" data-act="owner-vitals-metric" data-m="' + m.key + '">' + esc(m.label) + '</button>';
+    }).join('');
+    const chart = ownerVitalsChartCardHtml(all, graphPet, metric);
+    const listHtml = filtered.map(ownerVitalsRowHtml).join('');
+    return head +
+      '<div class="panel-bd">' +
+        '<div class="ov-toolbar"><div class="hits ov-petchips" role="tablist" aria-label="반려동물 이름 필터">' + petChips + '</div>' +
+          '<div class="hits ov-metchips" role="tablist" aria-label="추이 지표 선택">' + mChips + '</div></div>' +
+        chart +
+        (pet ? '' : '<div class="sub ov-graph-note">그래프는 가장 최근에 입력한 <b>' + esc(graphPet) + '</b> 기준입니다 · 아이 이름을 고르면 그 아이 추이만 보여줍니다.</div>') +
+        '<div class="sec-label">날짜별 기록 <span class="sub">' + filtered.length + '건 · 최신순</span></div>' +
+        '<div class="ov-list" id="ownerVitalsList">' + listHtml + '</div>' +
+      '</div></div>';
+  }
+
+  /* ---------- 내부 앱 측정 대기열 (vitalQueue) ---------- */
+  function vitalQueueLoad() {
+    try { const raw = localStorage.getItem(VITAL_QUEUE_KEY); const a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function vitalQueueSave(list) { try { localStorage.setItem(VITAL_QUEUE_KEY, JSON.stringify(Array.isArray(list) ? list : [])); } catch (e) {} }
+  function vitalQueueNum(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const m = String(v).replace(/,/g, '').trim().match(/-?\d+(?:\.\d+)?/);
+    return m ? Number(m[0]) : null;
+  }
+  function vitalQueueNorm(item) {
+    if (!item || typeof item !== 'object') return null;
+    const o = {
+      id: String(item.id || ''), patient: String(item.patient != null ? item.patient : (item.petName || item.name || '')).trim(),
+      weight: vitalQueueNum(item.weight), temp: vitalQueueNum(item.temp), hr: vitalQueueNum(item.hr), rr: vitalQueueNum(item.rr),
+      sbp: vitalQueueNum(item.sbp), dbp: vitalQueueNum(item.dbp), bp: String(item.bp || '').trim(),
+      crt: String(item.crt || '').trim(), mm: String(item.mm || '').trim(), memo: String(item.memo || '').trim(),
+      by: String(item.by || item.staff || item.who || '').trim(), at: String(item.at || item.time || ''),
+      applied: !!item.applied, legacy: false
+    };
+    /* 레거시 단일 측정(kind · value) 호환 — 새 내부 앱은 한 세트 객체로 보낸다 */
+    if (item.kind && item.value !== undefined && item.value !== null && item.value !== '') {
+      o.legacy = true;
+      const k = String(item.kind).toLowerCase(), val = item.value;
+      if (k === 'hr' || k === 'p' || k === 'pr' || k === 'heart') o.hr = vitalQueueNum(val);
+      else if (k === 'rr' || k === 'r' || k === 'resp') o.rr = vitalQueueNum(val);
+      else if (k === 'weight' || k === 'bw' || k === 'wt') o.weight = vitalQueueNum(val);
+      else if (k === 'temp' || k === 't' || k === 'bt') o.temp = vitalQueueNum(val);
+      else if (k === 'sbp') o.sbp = vitalQueueNum(val);
+      else if (k === 'dbp') o.dbp = vitalQueueNum(val);
+      else if (k === 'bp') o.bp = String(val).trim();
+      else if (k === 'crt') o.crt = String(val).trim();
+      else if (k === 'mm') o.mm = String(val).trim();
+      else if (k === 'memo') o.memo = String(val).trim();
+    }
+    if (!o.bp) {
+      if (o.sbp !== null && o.dbp !== null) o.bp = o.sbp + '/' + o.dbp;
+      else if (o.sbp !== null) o.bp = String(o.sbp);
+      else if (o.dbp !== null) o.bp = String(o.dbp);
+    }
+    return o;
+  }
+  function vitalQueuePending() {
+    return vitalQueueLoad().map(vitalQueueNorm).filter(function (x) { return x && !x.applied && x.id; })
+      .sort(function (a, b) { return String(b.at || '') < String(a.at || '') ? -1 : (String(b.at || '') > String(a.at || '') ? 1 : 0); });
+  }
+  function vitalQueueSummaryText(it) {
+    const p = [];
+    if (it.weight !== null) p.push('체중 ' + Number(it.weight) + 'kg');
+    if (it.temp !== null) p.push('체온 ' + Number(it.temp) + '°C');
+    if (it.hr !== null) p.push('HR ' + Number(it.hr));
+    if (it.rr !== null) p.push('RR ' + Number(it.rr));
+    if (it.bp) p.push('BP ' + it.bp);
+    if (it.crt) p.push('CRT ' + it.crt);
+    if (it.mm) p.push('MM ' + it.mm);
+    if (it.memo) p.push('📝 ' + it.memo);
+    return p.join(' · ') || '측정값 없음';
+  }
+  function vitalQueueMetaText(it) {
+    const t = ovTimeOf(it.at) || String(it.at || '').slice(-5);
+    return [it.by, t].filter(Boolean).join(' · ');
+  }
+  function vitalQueueStripHtml() {
+    const pend = vitalQueuePending();
+    if (!pend.length) return '';
+    return '<div class="vq-strip" id="vitalQueueStrip" aria-live="polite">' +
+      '<div class="vq-cap">📲 내부 앱 측정 도착 · ' + pend.length + '건 <span class="sub">[적용]을 누르면 이 환자 바이탈 칸에 한 번에 들어갑니다</span></div>' +
+      pend.map(function (it) {
+        const meta = vitalQueueMetaText(it);
+        return '<div class="vq-row" data-vq-id="' + esc(it.id) + '">' +
+          '<span class="vq-txt"><b>' + esc(it.patient || '환자') + '</b> · ' + esc(vitalQueueSummaryText(it)) + (meta ? ' <span class="sub vq-meta">(' + esc(meta) + ')</span>' : '') + '</span>' +
+          '<span class="vq-acts">' +
+            '<button type="button" class="btn sm key vq-apply" data-act="vital-queue-apply" data-vq="' + esc(it.id) + '">적용</button>' +
+            '<button type="button" class="btn sm vq-dismiss" data-act="vital-queue-dismiss" data-vq="' + esc(it.id) + '">무시</button>' +
+          '</span></div>';
+      }).join('') + '</div>';
+  }
+  /* 현재 열린 진료의 실제 바이탈 칸(체온 T · 맥박 P · 호흡 R · 혈압 BP · 체중 BW · 점막 MM · CRT)에 값이 있는 항목만 채운다 */
+  function vitalQueueApplyToVisit(v, it) {
+    if (!v || !it) return [];
+    if (!v.vitals) v.vitals = { T: '', P: '', R: '', BW: '', BCS: '', MM: '', BP: '', CH: '', CRT: '' };
+    const vit = v.vitals;
+    const filled = [];
+    if (it.weight !== null) { vit.BW = String(it.weight); filled.push('체중 ' + Number(it.weight) + ' kg'); }
+    if (it.temp !== null) { vit.T = String(it.temp); filled.push('체온 ' + Number(it.temp) + ' °C'); }
+    if (it.hr !== null) { vit.P = String(it.hr); filled.push('심박수 ' + Number(it.hr) + ' bpm'); }
+    if (it.rr !== null) { vit.R = String(it.rr); filled.push('호흡수 ' + Number(it.rr) + ' /분'); }
+    if (it.bp) { vit.BP = String(it.bp); filled.push('혈압 ' + it.bp); }
+    if (it.crt) { vit.CRT = String(it.crt); filled.push('CRT ' + it.crt); }
+    if (it.mm) { vit.MM = String(it.mm); filled.push('점막 ' + it.mm); }
+    return filled;
+  }
+
+  /* ============================================================
+     2026-12-31 · 아이 상태(6종) · 보호자 앱 표시(3종) — ② 접수 · ③ 진료 공용
+       · store.pets[id].petStatus     = 정상 | 분양 | 전원 | 사망 | 실종 | 임보  (기본 정상)
+       · store.pets[id].petVisibility = show(기본 표시) | memorial(기억함) | hidden(숨김)
+       · 알림 규칙: 정상일 때만 푸시·리마인드 발송 대상 (나머지 5종은 자동 차단)
+       · 기억함 확정 → localStorage['gunsan.emr.memorialQueue']
+         { id, petName, ownerName, status, date, visibility:'memorial' | 'hidden', at, by }
+  ============================================================ */
+  const PET_STATUS_OPTS = ['정상', '분양', '전원', '사망', '실종', '임보'];
+  const PET_VIS_OPTS = [
+    { key: 'show', label: '기본 표시' },
+    { key: 'memorial', label: '기억함' },
+    { key: 'hidden', label: '숨김' }
+  ];
+  const MEMORIAL_QUEUE_KEY = 'gunsan.emr.memorialQueue';
+  function petStatusOf(p) { const s = String((p && p.petStatus) || ''); return PET_STATUS_OPTS.indexOf(s) !== -1 ? s : '정상'; }
+  function petVisOf(p) { const v = String((p && p.petVisibility) || 'show'); return (v === 'memorial' || v === 'hidden') ? v : 'show'; }
+  function petVisLabelOf(v) { const f = PET_VIS_OPTS.find(function (x) { return x.key === v; }); return f ? f.label : '기본 표시'; }
+  function petNotifyBlockedOf(p) { return petStatusOf(p) !== '정상'; }
+  function petFlagBadgeHtml(p) {
+    const st = petStatusOf(p); const vis = petVisOf(p);
+    let h = '';
+    if (st !== '정상') h += ' ' + badge('상태 ' + st + ' · 알림 차단', 'red');
+    if (vis === 'memorial') h += ' ' + badge('보호자 앱 · 기억함', 'violet');
+    else if (vis === 'hidden') h += ' ' + badge('보호자 앱 · 숨김', 'amber');
+    return h;
+  }
+  function petStatusSelectHtml(pt, attrs) {
+    const cur = petStatusOf(pt);
+    return '<select class="sel petflag-sel" ' + (attrs || '') + ' aria-label="아이 상태 선택">' +
+      PET_STATUS_OPTS.map(function (o) { return '<option value="' + esc(o) + '"' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+  }
+  function petVisSelectHtml(pt, attrs) {
+    const cur = petVisOf(pt);
+    return '<select class="sel petflag-sel" ' + (attrs || '') + ' aria-label="보호자 앱 표시 선택">' +
+      PET_VIS_OPTS.map(function (o) { return '<option value="' + esc(o.key) + '"' + (o.key === cur ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select>';
+  }
+  /* 2열 — 항시 주의사항 바로 아래: 왼쪽 아이 상태 ▼ · 오른쪽 보호자 앱 표시 ▼ */
+  function petFlagRowHtml(pt, idPrefix) {
+    const st = petStatusOf(pt);
+    const blocked = st !== '정상';
+    const pre = esc(idPrefix || 'ep');
+    return '<div class="field full petflag-field">' +
+      '<div class="petflag-row" data-petflag-row="' + esc(pt.id) + '">' +
+        '<div class="petflag-col"><label class="petflag-lbl" for="' + pre + 'PetStatus">아이 상태 ▾</label>' +
+          petStatusSelectHtml(pt, 'id="' + pre + 'PetStatus" data-petflag="status" data-petflag-pet="' + esc(pt.id) + '"') +
+          (blocked ? '<div class="petflag-note red" data-petflag-note="1">🔕 ' + esc(st) + ' 상태 — 푸시·리마인드 알림 자동 차단</div>' : '<div class="petflag-note">정상일 때만 푸시·리마인드 알림 발송</div>') +
+        '</div>' +
+        '<div class="petflag-col"><label class="petflag-lbl" for="' + pre + 'PetVis">보호자 앱 표시 ▾</label>' +
+          petVisSelectHtml(pt, 'id="' + pre + 'PetVis" data-petflag="visibility" data-petflag-pet="' + esc(pt.id) + '"') +
+          '<div class="petflag-note">기본 표시 · 기억함 · 숨김 (보호자 앱에 보이는 방식)</div>' +
+        '</div>' +
+      '</div></div>';
+  }
+  function memorialQueueLoad() {
+    try { const raw = localStorage.getItem(MEMORIAL_QUEUE_KEY); const a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function memorialQueueSave(list) { try { localStorage.setItem(MEMORIAL_QUEUE_KEY, JSON.stringify(Array.isArray(list) ? list : [])); } catch (e) {} }
+  function memorialQueuePush(pt, visibility, actorName) {
+    if (!pt) return null;
+    const ow = getOwner(pt.ownerId) || {};
+    const vis = visibility === 'hidden' ? 'hidden' : 'memorial';
+    const rec = {
+      id: 'mq_' + Date.now() + '_' + Math.floor(Math.random() * 900 + 100),
+      petName: String(pt.name || ''),
+      ownerName: String(ow.name || ''),
+      status: petStatusOf(pt),
+      date: todayStr(),
+      visibility: vis,
+      at: isoNow(),
+      by: String(actorName || '')
+    };
+    const list = memorialQueueLoad().filter(function (x) {
+      return !(x && String(x.petName || '') === rec.petName && String(x.visibility || '') === rec.visibility);
+    });
+    list.push(rec);
+    memorialQueueSave(list);
+    return rec;
+  }
+  /* 실수 방지 확인 모달 — 대상 아이 이름 · 보호자 · 날짜 표시 · [나중에] / [기억함으로 보내기] (브라우저 네이티브 확인창 금지) */
+  function sheetMemorialConfirm(s) {
+    const pt = getPet(s.petId);
+    if (!pt) return sheetHd('기억함으로 보내기') + '<div class="empty">아이를 찾지 못했어요</div>';
+    const ow = getOwner(pt.ownerId) || {};
+    const st = petStatusOf(pt);
+    return sheetHd('🌌 기억함으로 보내기') +
+      '<div class="memorial-confirm" id="memorialConfirmBox" data-pet-id="' + esc(pt.id) + '">' +
+        '<div class="memorial-lead">' + esc(pt.name || '') + wfJosaEp(pt.name) + ' 보호자 앱 <b>기억함</b>으로 보낼까요?</div>' +
+        '<div class="memorial-kv"><span>아이</span><b>' + esc(pt.name || '') + '</b></div>' +
+        '<div class="memorial-kv"><span>보호자</span><b>' + esc(ow.name || '-') + '</b></div>' +
+        '<div class="memorial-kv"><span>상태</span><b>' + esc(st) + ' → 보호자 앱 표시 기억함</b></div>' +
+        '<div class="memorial-kv"><span>날짜</span><b>' + esc(todayStr()) + '</b></div>' +
+        '<div class="sub memorial-note">보내면 보호자 앱의 <b>기억함</b>에 조용히 모여요. 잘못 누르셨다면 [나중에]를 눌러 주세요 — 상태만 저장되고 보호자 앱 표시는 그대로예요.</div>' +
+        '<div class="row memorial-btns">' +
+          '<button type="button" class="btn sm memorial-later" data-act="memorial-cancel" data-pet="' + esc(pt.id) + '">나중에</button>' +
+          '<button type="button" class="btn sm key memorial-send" data-act="memorial-confirm-yes" data-pet="' + esc(pt.id) + '">🌌 기억함으로 보내기</button>' +
+        '</div>' +
+      '</div>';
+  }
+  /* 조사 도우미 — 받침 있으면 '이', 없으면 '가' (초코→초코가, 보리→보리가) */
+  function wfJosaEp(word) {
+    const s = String(word || '').trim();
+    if (!s) return '가';
+    const ch = s.charCodeAt(s.length - 1);
+    const hasB = (ch >= 0xAC00 && ch <= 0xD7A3) ? ((ch - 0xAC00) % 28) !== 0 : false;
+    return hasB ? '이' : '가';
+  }
   function renderInquiries() {
     const el = $('view-inquiries');
     const subRaw = ui.inqSubTab;
-    const sub = (subRaw === 'reviews' || subRaw === 'appts' || subRaw === 'hours' || subRaw === 'points' || subRaw === 'sms') ? subRaw : 'chat';
+    /* 2026-12-31 · sub 'owner' 추가 — ⑦ 어플관리 › 보호자 기록(내 아이 기록하기 조회) */
+    const sub = (subRaw === 'reviews' || subRaw === 'appts' || subRaw === 'hours' || subRaw === 'points' || subRaw === 'sms' || subRaw === 'owner') ? subRaw : 'chat';
     /* 2026-12-30 · [8] 채팅응대 목록 — 보호자 앱 채널 문의만 표시 (타 통로 제외) */
     const list = (store.inquiries || []).filter(inqIsAppChannel);
     const needs = inqNeedsCount();
@@ -16631,19 +17009,22 @@
     const chatActive = sub === 'chat';
 
     const heroBar = '<div class="panel" id="inqHeroPanel">' +
-      '<div class="panel-hd"><div><h2 class="panel-title">📱 어플관리</h2><div class="panel-sub">보호자 앱 토탈 관리 허브 — <b>예약관리(앱 예약대기 · AI 변경 조율)</b> · <b>근무표·운영시간</b> · <b>채팅응대</b> · <b>리뷰관리</b> · <b>포인트 지급</b>을 여기서 한 번에 처리합니다. (보호자 앱과 실시간 연동)</div></div></div>' +
+      '<div class="panel-hd"><div><h2 class="panel-title">📱 어플관리</h2><div class="panel-sub">보호자 앱 토탈 관리 허브 — <b>예약관리(앱 예약대기 · AI 변경 조율)</b> · <b>근무표·운영시간</b> · <b>채팅응대</b> · <b>보호자 기록</b> · <b>리뷰관리</b> · <b>포인트 지급</b>을 여기서 한 번에 처리합니다. (보호자 앱과 실시간 연동)</div></div></div>' +
     '</div>';
 
     const subs4 = [
       { key: 'appts', label: '예약관리', n: waitCnt },
       { key: 'hours', label: '근무표·운영시간', n: 0 },
       { key: 'chat', label: '채팅응대', n: needs },
+      /* 2026-12-31 · ⑦ 어플관리 › 보호자 기록 — 보호자 앱 '내 아이 기록하기' 입력 조회 */
+      { key: 'owner', label: '보호자 기록', n: 0 },
       { key: 'reviews', label: '리뷰관리', n: (store.reviews || []).length },
       { key: 'points', label: '포인트 지급', n: 0 },
       { key: 'sms', label: '문자 템플릿', n: 0 }
     ];
     const tabBar = '<div class="panel" id="inqTabPanel">' +
-      '<div class="subtabs six" role="tablist" aria-label="⑦ 어플관리">' +
+      /* 2026-12-31 · 하위 탭 7개(보호자 기록 추가) → .subtabs.seven */
+      '<div class="subtabs seven" role="tablist" aria-label="⑦ 어플관리">' +
         subs4.map(function (sb) {
           const on = sub === sb.key;
           return '<button type="button" class="subtab' + (on ? ' on' : '') + '" data-act="inq-sub" data-sub="' + sb.key + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '">' + esc(sb.label) + (sb.n ? '<span class="n">' + sb.n + '</span>' : '') + '</button>';
@@ -16659,7 +17040,9 @@
               ? '접종·사상충·약처방·재진·검사 결과 예정일 안내 문자를 데스크폰 문자 앱 즐겨찾기에 그대로 등록해 쓰는 6종 × 2버전 템플릿입니다. 환자를 고르면 이름·예정일이 자동으로 채워지고 [복사]로 바로 붙여넣습니다.'
               : sub === 'points'
                 ? '보호자에게 포인트를 <b>지급(적립)</b>만 합니다. 사용·차감은 ⑥ 수납 결제 화면에서 처리합니다. (원장 키: <span class="mono">nc_master_pointsLedger</span>)'
-                : 'AI가 1차로 안내하고, 응급 징후 · 진단·처방·비용 · 직원 연결 요청은 <b>확인 필요</b>로 데스크에 넘깁니다.') + '</div>' +
+                : sub === 'owner'
+                  ? '보호자 앱 <b>내 아이 기록하기</b>에서 입력한 체중 · 심박수 · 호흡수를 날짜별 기록과 추이 그래프로 봅니다. (읽기 전용 · 보호자 앱과 실시간 반영)'
+                  : 'AI가 1차로 안내하고, 응급 징후 · 진단·처방·비용 · 직원 연결 요청은 <b>확인 필요</b>로 데스크에 넘깁니다.') + '</div>' +
     '</div>';
 
     if (sub !== 'chat') {
@@ -16668,6 +17051,7 @@
       else if (sub === 'hours') subBody = clinicHoursViewHtml();
       else if (sub === 'points') subBody = pointsAdminViewHtml();
       else if (sub === 'sms') subBody = smsTemplatesViewHtml();
+      else if (sub === 'owner') subBody = ownerVitalsViewHtml();
       else subBody = reviewsViewHtml();
       el.innerHTML = '<div class="stack">' + heroBar + tabBar + subBody + '</div>';
       return;
@@ -19371,6 +19755,28 @@
         toast('차트 삭제됨 · ' + (goneDel.title || '') + (amtDel ? ' (' + fmt(amtDel) + '원 항목 제거)' : ''));
         break;
       }
+      case 'memorial-confirm-yes': {
+        /* 2026-12-31 · 기억함으로 보내기 확정 — 보호자 앱 표시 memorial + gunsan.emr.memorialQueue */
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const ptM = getPet(t.dataset.pet);
+        if (!ptM) { ui.sheet = null; renderSheet(); break; }
+        ptM.petVisibility = 'memorial';
+        mark(ptM, '보호자 앱 표시');
+        logAudit('기억함으로 보내기: ' + (ptM.name || '') + ' · 아이 상태 ' + petStatusOf(ptM) + ' · ' + ui.actor.name);
+        persist('pets');
+        memorialQueuePush(ptM, 'memorial', ui.actor.name);
+        ui.sheet = null;
+        renderAll();
+        toast('🌌 ' + (ptM.name || '') + ' 보호자 앱 기억함으로 보냈어요');
+        break;
+      }
+      case 'memorial-cancel': {
+        /* 2026-12-31 · 나중에 — 상태만 저장하고 보호자 앱 표시는 그대로 */
+        ui.sheet = null;
+        renderAll();
+        toast('나중에 · 보호자 앱 표시는 그대로 두었어요');
+        break;
+      }
       case 'chart-toggle': {
         const c = v && v.charts.find(function (x) { return x.id === t.dataset.cid; });
         if (c) { c.expanded = !c.expanded; ui.selChartId = c.id; persist('visits'); renderAll(); }
@@ -21464,9 +21870,56 @@
       case 'inq-filter': ui.inqFilter = t.dataset.f || 'all'; renderAll(); break;
       case 'inq-sub': {
         const sb = t.dataset.sub;
-        ui.inqSubTab = (sb === 'reviews' || sb === 'appts' || sb === 'hours' || sb === 'points' || sb === 'sms') ? sb : 'chat';
+        /* 2026-12-31 · sub 'owner' 추가 — ⑦ 어플관리 › 보호자 기록 */
+        ui.inqSubTab = (sb === 'reviews' || sb === 'appts' || sb === 'hours' || sb === 'points' || sb === 'sms' || sb === 'owner') ? sb : 'chat';
         ui.selInquiryId = ui.selInquiryId || null; renderAll();
         try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+        break;
+      }
+      case 'owner-vitals-pet': {
+        /* 2026-12-31 · ⑦ 어플관리 › 보호자 기록 — 반려동물 이름 필터 */
+        ui.ownerVitalsPet = String(t.dataset.pet || '');
+        renderAll();
+        break;
+      }
+      case 'owner-vitals-metric': {
+        /* 2026-12-31 · ⑦ 어플관리 › 보호자 기록 — 체중/심박수/호흡수 추이 전환 */
+        ui.ownerVitalsMetric = ownerVitalsMetricOf(String(t.dataset.m || ''));
+        renderAll();
+        break;
+      }
+      case 'vital-queue-apply': {
+        /* 2026-12-31 · ③ 진료 O — 내부 앱 측정 대기 항목을 현재 진료 바이탈 칸에 한 번에 적용 */
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const idVqA = String(t.dataset.vq || '');
+        const listVqA = vitalQueueLoad();
+        const rawVqA = listVqA.find(function (x) { return x && String(x.id || '') === idVqA; });
+        const itVqA = vitalQueueNorm(rawVqA);
+        const vVqA = curVisit();
+        if (!itVqA || !vVqA) { toast('적용할 측정 항목이 없어요'); break; }
+        const filledVq = vitalQueueApplyToVisit(vVqA, itVqA);
+        if (!filledVq.length) { toast('적용할 바이탈 값이 없어요' + (itVqA.memo ? ' (메모만 있음)' : '')); break; }
+        rawVqA.applied = true; rawVqA.appliedAt = new Date().toISOString(); rawVqA.appliedBy = ui.actor.name;
+        vitalQueueSave(listVqA);
+        mark(vVqA, '바이탈 · 내부 앱 측정'); persist('visits');
+        renderAll();
+        try { updateAbn(); } catch (eVq1) {}
+        try { updateBsaDom(); } catch (eVq2) {}
+        try { logAudit('내부 앱 측정 적용 → ' + ((getPet(vVqA.petId) || {}).name || itVqA.patient || '') + ' 바이탈 · ' + filledVq.join(', ')); } catch (eVq3) {}
+        toast('✅ ' + filledVq.join(' · ') + ' 적용됨');
+        break;
+      }
+      case 'vital-queue-dismiss': {
+        /* 2026-12-31 · ③ 진료 O — 내부 앱 측정 대기 항목 무시(닫기) */
+        if (!ui.actor) { blockNeedLogin(); break; }
+        const idVqD = String(t.dataset.vq || '');
+        const listVqD = vitalQueueLoad();
+        const rawVqD = listVqD.find(function (x) { return x && String(x.id || '') === idVqD; });
+        if (!rawVqD) { toast('측정 항목을 찾을 수 없어요'); break; }
+        rawVqD.applied = true; rawVqD.appliedAt = new Date().toISOString(); rawVqD.appliedBy = ui.actor ? ui.actor.name : '';
+        vitalQueueSave(listVqD);
+        renderAll();
+        toast('측정 항목을 닫았어요');
         break;
       }
       case 'ai-toggle': {
@@ -23581,6 +24034,56 @@
       toast('내복약 하루 ' + resO.freq + '번 · ' + resO.days + '일 · 총투 ' + resO.totalDoses + '회' + (resO.recheck ? ' · 재진일 ' + resO.recheck.md : ''));
       return;
     }
+    if (t.dataset && t.dataset.petflag) {
+      /* 2026-12-31 · ② 접수 · ③ 진료 — 아이 상태(6종) · 보호자 앱 표시(3종) */
+      if (!ui.actor) { blockNeedLogin(); return; }
+      const ptFl = getPet(t.dataset.petflagPet); if (!ptFl) return;
+      const kindFl = String(t.dataset.petflag);
+      if (kindFl === 'status') {
+        const nvSt = PET_STATUS_OPTS.indexOf(String(t.value || '')) !== -1 ? String(t.value) : '정상';
+        ptFl.petStatus = nvSt;
+        mark(ptFl, '아이 상태');
+        logAudit('아이 상태 변경: ' + (ptFl.name || '') + ' → ' + nvSt + (nvSt !== '정상' ? ' (푸시·리마인드 자동 차단)' : '') + ' · ' + ui.actor.name);
+        persist('pets');
+        if (nvSt === '사망') {
+          /* 사망 → 보호자 앱 표시 '기억함' 권장: 한 번 더 확인 모달(나중에 / 기억함으로 보내기) */
+          ui.sheet = { type: 'memorialConfirm', petId: ptFl.id, from: 'status' };
+          renderAll();
+          return;
+        }
+        if (nvSt === '분양' || nvSt === '실종' || nvSt === '임보') {
+          /* 분양·실종·임보 → 보호자 앱 표시 '숨김' 권장 기본값 자동 제안(기본 표시일 때만) */
+          if (petVisOf(ptFl) === 'show') {
+            ptFl.petVisibility = 'hidden';
+            mark(ptFl, '보호자 앱 표시'); persist('pets');
+            memorialQueuePush(ptFl, 'hidden', ui.actor.name);
+          }
+          renderAll();
+          toast('아이 상태 · ' + (ptFl.name || '') + ' → ' + nvSt + ' · 푸시·리마인드 차단' + (petVisOf(ptFl) === 'hidden' ? ' · 보호자 앱 숨김' : ''));
+          return;
+        }
+        renderAll();
+        toast('아이 상태 · ' + (ptFl.name || '') + ' → ' + nvSt);
+        return;
+      }
+      if (kindFl === 'visibility') {
+        const nvVis = (t.value === 'memorial' || t.value === 'hidden') ? t.value : 'show';
+        if (nvVis === 'memorial') {
+          /* 기억함 → 실수 방지 확인 모달(대상 아이 이름·보호자·날짜 · 나중에 / 기억함으로 보내기) */
+          ui.sheet = { type: 'memorialConfirm', petId: ptFl.id, from: 'visibility' };
+          renderSheet();
+          return;
+        }
+        ptFl.petVisibility = nvVis;
+        mark(ptFl, '보호자 앱 표시');
+        logAudit('보호자 앱 표시 변경: ' + (ptFl.name || '') + ' → ' + petVisLabelOf(nvVis) + ' · ' + ui.actor.name);
+        persist('pets');
+        if (nvVis === 'hidden') memorialQueuePush(ptFl, 'hidden', ui.actor.name);
+        renderAll();
+        toast('보호자 앱 표시 · ' + (ptFl.name || '') + ' → ' + petVisLabelOf(nvVis));
+        return;
+      }
+    }
     if (t.dataset && t.dataset.petpref !== undefined) {
       if (!ui.actor) { blockNeedLogin(); return; }
       const ptP = getPet(t.dataset.petpref); if (!ptP) return;
@@ -23992,6 +24495,8 @@
     window.addEventListener('storage', function (e) {
       if (!e) return;
       if (e.key === PT_LEDGER_KEY || e.key === PT_BAL_KEY || e.key === PT_TAIL_KEY) { try { renderAll(); } catch (err) {} return; }
+      /* 2026-12-31 · 보호자 입력 기록(ownerVitals) · 내부 앱 측정 대기(vitalQueue) 가 다른 탭에서 바뀌면 즉시 반영 */
+      if (e.key === OWNER_VITALS_KEY || e.key === VITAL_QUEUE_KEY) { try { renderAll(); } catch (err) {} return; }
       if (e.key !== QC_IN_KEY && e.key !== QC_REQ_KEY) return;
       try { if (syncQuickCheckins()) renderAll(); else renderAll(); } catch (err) {}
     });

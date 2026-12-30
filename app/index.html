@@ -2323,6 +2323,80 @@ body { min-height: 100dvh; }
     .rec-lc-trend { color: #60A5FA; }
     .rec-lc-head:focus-visible { outline-color: #93C5FD; }
   }
+  /* 2026-12-31 · 내 아이 기록하기 — 보호자 직접 체중·심박수·호흡수 기록 (날짜별 · 추이 그래프 · 탭으로 재기) */
+  .ov-entry .card-head { margin-bottom: 0; }
+  .ov-entry.ov-open { border: 1px solid var(--brand); }
+  .ov-panel { margin-top: 12px; }
+  .ov-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+  @media (max-width: 479px) { .ov-form-grid { grid-template-columns: minmax(0, 1fr); } }
+  .ov-inline { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
+  .ov-inline .input { flex: 1 1 auto; min-width: 0; width: auto; }
+  .ov-tap-btn { flex: none; white-space: nowrap; }
+  .ov-form-actions { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; }
+  .ov-form-actions .btn-block { flex: 1 1 auto; }
+  .ov-cancel-edit { flex: none; }
+  .ov-form-note { display: block; margin-top: 2px; }
+  .ov-edit-bar { margin-bottom: 8px; padding: 8px 10px; border-radius: 10px; background: var(--brand-soft); color: var(--brand); font-size: 12.5px; font-weight: 800; }
+  .ov-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; }
+  .ov-chart { background: var(--fill); border-radius: 14px; padding: 10px 12px 8px; min-width: 0; }
+  .ov-empty { padding: 10px 2px; font-size: 12.5px; color: var(--quiet); }
+  .ov-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 2px; }
+  .ov-now-val { font-size: 22px; font-weight: 900; letter-spacing: -0.02em; }
+  .ov-now-val small { font-size: 11.5px; font-weight: 800; color: var(--quiet); margin-left: 3px; }
+  .ov-now-date { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+  .ov-delta { font-size: 11.5px; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: var(--card); color: var(--quiet); }
+  .ov-delta.up { color: #1D4ED8; background: rgba(37, 99, 235, 0.12); }
+  .ov-delta.down { color: #B91C1C; background: rgba(220, 38, 38, 0.12); }
+  .ovc-svg { display: block; width: 100%; height: auto; max-height: 170px; }
+  .ovc-grid { stroke: var(--line); stroke-width: 1; }
+  .ovc-axisy { font-size: 9px; fill: var(--quiet); font-weight: 700; }
+  .ovc-line { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ovc-dot { fill: var(--card); stroke: var(--blue); stroke-width: 2; }
+  .ovc-dot-last { fill: var(--blue); }
+  .ovc-ptv { font-size: 9.5px; fill: var(--text); font-weight: 800; }
+  .ov-axis { display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; font-weight: 700; color: var(--quiet); margin-top: 2px; }
+  .ov-list-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 0 6px; }
+  .ov-list-title { font-size: 13.5px; font-weight: 900; }
+  .ov-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--fill); border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; min-width: 0; }
+  .ov-row-main { flex: 1 1 160px; min-width: 0; }
+  .ov-row-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+  .ov-row-date { font-size: 13px; font-weight: 900; }
+  .ov-row-time { font-size: 11px; }
+  .ov-row-vals { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 3px; }
+  .ov-val { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .ov-row-memo { margin-top: 3px; font-size: 12px; color: var(--quiet); overflow-wrap: anywhere; }
+  .ov-row-acts { display: inline-flex; gap: 4px; flex: none; }
+  .ov-row-acts .btn, .ov-del-confirm .btn { min-height: 30px; padding: 4px 9px; font-size: 12px; }
+  .ov-del-confirm { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; flex: 1 1 100%; padding-top: 6px; border-top: 1px dashed var(--line); }
+  .ov-del-q { font-size: 12px; font-weight: 800; color: var(--red); }
+  /* 탭으로 재기 — 실시간 템포 카운터 모달 */
+  .ov-tap-bg { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(0, 0, 0, 0.55); }
+  .ov-tap-bg.hidden { display: none !important; }
+  .ov-tap-modal { width: 100%; max-width: 380px; background: var(--card); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); text-align: center; max-height: 92vh; overflow-y: auto; }
+  .ov-tap-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
+  .ov-tap-tip { margin: 8px 0 10px; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  .ov-tap-pad { display: flex; align-items: center; justify-content: center; width: 168px; height: 168px; margin: 4px auto 8px; border: 0; border-radius: 50%; background: var(--brand); color: #fff; font-size: 26px; font-weight: 900; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; box-shadow: 0 6px 18px rgba(30, 58, 95, 0.35); }
+  .ov-tap-pad:active { transform: scale(0.96); }
+  .ov-tap-read { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+  .ov-tap-num { font-size: 34px; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .ov-tap-unit { font-size: 13px; font-weight: 800; color: var(--quiet); }
+  .ov-tap-meta { min-height: 18px; margin: 2px 0 10px; font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+  .ov-tap-acts { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+  @media (prefers-color-scheme: dark) {
+    .ov-delta.up { color: #93C5FD; background: rgba(96, 165, 250, 0.18); }
+    .ov-delta.down { color: #FCA5A5; background: rgba(248, 113, 113, 0.20); }
+    .ovc-line { stroke: #60A5FA; }
+    .ovc-dot { fill: var(--card); stroke: #60A5FA; }
+    .ovc-dot-last { fill: #60A5FA; }
+  }
+  /* 2026-12-31 · 내 아이 관리 — 기억함에 넣기 · 삭제 버튼 + 선택 모달 */
+  .petset-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .petset-actions button { appearance: none; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 7px 11px; font-size: 12.5px; font-weight: 800; cursor: pointer; min-height: 36px; }
+  .petset-actions .petset-mem-btn { color: var(--brand); }
+  .petset-actions .petset-del-btn { color: var(--red); }
+  .petset-actions button:active { opacity: .6; }
+  .ov-manage-acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+  .ov-manage-acts .btn { min-height: 44px; }
 </style>
 </head>
 <body>
@@ -2467,6 +2541,31 @@ body { min-height: 100dvh; }
 
     <!-- 4. 내 아이 -->
     <section id="gTab-pets" class="hidden">
+      <!-- 2026-12-31 · 내 아이 기록하기 — 보호자 직접 체중·심박수·호흡수 기록 (차트 ⑦ 어플관리 › 보호자 기록 연동 · localStorage gunsan.emr.ownerVitals) -->
+      <div class="card ov-entry" id="ownerVitalsEntry">
+        <div class="card-head">
+          <div>
+            <h2 class="h2">📝 내 아이 기록하기</h2>
+            <span class="caption" id="ownerVitalsEntryHint">체중 · 심박수 · 호흡수를 직접 기록하고 날짜별 추이를 확인하세요</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="ownerVitalsOpenBtn" onclick="wfOwnerVitalsOpen()">기록하기</button>
+        </div>
+      </div>
+
+      <div class="card ov-panel hidden" id="ownerVitalsPanel" aria-label="내 아이 기록하기">
+        <div class="card-head">
+          <div>
+            <h2 class="h2">📝 내 아이 기록하기</h2>
+            <span class="caption">날짜별 체중 · 심박수 · 호흡수 · 추이 그래프 · 입력한 기록은 병원 차트로도 전달돼요</span>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" id="ownerVitalsCloseBtn" onclick="wfOwnerVitalsClose()">닫기</button>
+        </div>
+        <div id="ovFormWrap"></div>
+        <div id="ovChartWrap"></div>
+        <div id="ovListWrap"></div>
+        <div id="ownerVitalsTapHost"></div>
+      </div>
+
       <div id="petPointsCard" class="pet-points-card" aria-live="polite"></div>
       <div id="petBillingCard" class="pet-billing-card" aria-live="polite"></div>
       <div id="petInpatientList" class="inpatient-list" aria-live="polite"></div>
@@ -3058,6 +3157,17 @@ body { min-height: 100dvh; }
       <button type="button" class="btn btn-soft" onclick="closeModal('petSkyModal')">잠시 더 기억하기</button>
       <button type="button" class="btn btn-primary" id="petSkyConfirmBtn" onclick="wfConfirmHideStarPet()">별로 올려주기</button>
     </div>
+  </div>
+</div>
+
+<!-- 2026-12-31 · 내 아이 관리 모달 — 삭제 누르면: 기억함에 넣기 / 삭제 / 취소 · 삭제는 2단계 확인(브라우저 확인창 금지) -->
+<div class="modal-bg" id="petManageModal" role="dialog" aria-modal="true" aria-labelledby="petManageTitle">
+  <div class="modal star-modal">
+    <div class="card-head">
+      <h2 class="h2" id="petManageTitle">내 아이 관리</h2>
+      <button class="btn btn-soft btn-sm" onclick="wfOvManageCancel()">닫기</button>
+    </div>
+    <div id="petManageBody" class="star-modal-body"></div>
   </div>
 </div>
 
@@ -4625,7 +4735,7 @@ function wfRenderStarMemory() {
   box.classList.remove('hidden');
   box.innerHTML = '<div class="card star-memory-card">' +
     '<div class="card-head"><div><h2 class="h2">🌌 기억함</h2>' +
-    '<span class="caption">별이 된 아이들을 조용히 기억하는 공간이에요.</span></div>' +
+    '<span class="caption">기억하고 싶은 아이들을 모아두는 곳이에요.</span></div>' +
     '<span class="tag tag-gray">보관함</span></div>' +
     stars.map(p => wfStarPetBlockHtml(p, wfPetStarRec(p.id) || {})).join('') +
   '</div>';
@@ -4975,6 +5085,10 @@ function renderPetsTab() {
         <div class="petset-body">
           <div class="petset-row"><span>자동 알림</span><span class="petset-state">켜짐 · 예약·접종·검진·생일·재구매·마케팅</span></div>
           <button type="button" class="petset-star-btn" data-star-btn="${aiEscHtml(p.id)}" onclick="wfOpenStarConfirm('${aiEscHtml(p.id)}')">별이 되었어요 <span class="petset-star-sub">(알림 끄기)</span></button>
+          <div class="petset-actions">
+            <button type="button" class="petset-mem-btn" data-mem-btn="${aiEscHtml(p.id)}" onclick="wfOpenStarConfirm('${aiEscHtml(p.id)}')">기억함에 넣기</button>
+            <button type="button" class="petset-del-btn" data-del-btn="${aiEscHtml(p.id)}" onclick="wfOvOpenDeleteChoice('${aiEscHtml(p.id)}')">삭제</button>
+          </div>
           <p class="petset-hint caption">${aiEscHtml(p.name)}${wfJosaOf(p.name, '이', '가')} 별이 되면 모든 자동 알림이 바로 꺼지고, ‘내 아이’ 목록에서 내려 <b>기억함</b>으로 조용히 옮겨져요.</p>
         </div>
       </details>
@@ -10282,8 +10396,573 @@ function wfSgInstall(names) {
   return n;
 }
 
+/* ============================================================
+   2026-12-31 · 보호자 앱 '내 아이 기록하기' — 날짜별 체중 · 심박수 · 호흡수 직접 기록
+   · 저장 키: localStorage['gunsan.emr.ownerVitals'] (배열 · 차트 ⑦ 어플관리 가 그대로 읽는다)
+   · 외부 요청 0건 · 순수 인라인 SVG 그래프 · localStorage 만 사용
+============================================================ */
+var OV_KEY = 'gunsan.emr.ownerVitals';
+var OV_METRICS = [
+  { key: 'weight', label: '체중', unit: 'kg', dec: 1 },
+  { key: 'hr', label: '심박수', unit: 'bpm', dec: 0 },
+  { key: 'rr', label: '호흡수', unit: '회/분', dec: 0 }
+];
+function wfOvLoad() {
+  try {
+    var raw = localStorage.getItem(OV_KEY);
+    var a = raw ? JSON.parse(raw) : [];
+    return Array.isArray(a) ? a.filter(function (x) { return x && typeof x === 'object'; }) : [];
+  } catch (e) { return []; }
+}
+function wfOvSaveList(list) {
+  try { localStorage.setItem(OV_KEY, JSON.stringify(Array.isArray(list) ? list : [])); return true; } catch (e) { return false; }
+}
+function wfOvNum(v) {
+  if (v === null || v === undefined) return null;
+  var s = String(v).replace(/,/g, '').trim();
+  if (!s) return null;
+  var n = Number(s);
+  return isFinite(n) ? n : null;
+}
+function wfOvDec(v, d) { var n = Number(v); return isFinite(n) ? n.toFixed(d) : ''; }
+function wfOvPad(n, w) { return String(n).padStart(w, '0'); }
+function wfOvTodayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + wfOvPad(d.getMonth() + 1, 2) + '-' + wfOvPad(d.getDate(), 2);
+}
+function wfOvNowIso() {
+  var d = new Date();
+  var off = -d.getTimezoneOffset();
+  var sg = off >= 0 ? '+' : '-';
+  var a = Math.abs(off);
+  return d.getFullYear() + '-' + wfOvPad(d.getMonth() + 1, 2) + '-' + wfOvPad(d.getDate(), 2) +
+    'T' + wfOvPad(d.getHours(), 2) + ':' + wfOvPad(d.getMinutes(), 2) + ':' + wfOvPad(d.getSeconds(), 2) + '.' + wfOvPad(d.getMilliseconds(), 3) +
+    sg + wfOvPad(Math.floor(a / 60), 2) + ':' + wfOvPad(a % 60, 2);
+}
+function wfOvTimeOf(iso) { var m = String(iso || '').match(/T(\d{2}:\d{2})/); return m ? m[1] : ''; }
+function wfOvMetricOf(m) { return (m === 'hr' || m === 'rr') ? m : 'weight'; }
+function wfOvMetaOf(m) { return OV_METRICS.find(function (x) { return x.key === m; }) || OV_METRICS[0]; }
+function wfOvPetName(petId) {
+  var p = (state.pets || []).find(function (x) { return x && x.id === petId; });
+  return p ? String(p.name || '') : '';
+}
+function wfOvPetIdByName(name) {
+  var p = (state.pets || []).find(function (x) { return x && String(x.name || '') === String(name || ''); });
+  return p ? p.id : '';
+}
+/* 반려동물 + 날짜별 기록 — 같은 날짜에 여러 건이면 updatedAt 최신값 하나 */
+function wfOvSeries(list, petName, metric) {
+  var map = {};
+  (list || []).forEach(function (x) {
+    if (petName && String(x.petName || '') !== petName) return;
+    var d = String(x.date || '').slice(0, 10);
+    var v = wfOvNum(x[metric]);
+    if (!d || v === null) return;
+    var prev = map[d];
+    if (!prev || String(x.updatedAt || '') >= String(prev.updatedAt || '')) map[d] = { date: d, value: v, updatedAt: String(x.updatedAt || '') };
+  });
+  return Object.keys(map).sort().map(function (d) { return { date: map[d].date, value: map[d].value }; });
+}
+/* 순수 인라인 SVG 꺾은선 그래프 — viewBox 320×116 · 외부 라이브러리 0 */
+function wfOvChartSvg(series, metric) {
+  var meta = wfOvMetaOf(metric);
+  var pts = series || [];
+  if (!pts.length) return '';
+  var W = 320, H = 116, padL = 36, padR = 14, padT = 18, padB = 14;
+  var vals = pts.map(function (p) { return p.value; });
+  var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+  if (min === max) { var dd = meta.key === 'weight' ? 0.5 : Math.max(2, Math.round(min * 0.1)); min -= dd; max += dd; }
+  var pad0 = (max - min) * 0.14; min -= pad0; max += pad0;
+  var span = (max - min) || 1;
+  var innerW = W - padL - padR, innerH = H - padT - padB;
+  var xOf = function (i) { return pts.length === 1 ? (padL + innerW / 2) : (padL + (i * innerW / (pts.length - 1))); };
+  var yOf = function (v) { return padT + (1 - (v - min) / span) * innerH; };
+  var grid = '';
+  [0, 0.5, 1].forEach(function (f) {
+    var gy = (padT + f * innerH).toFixed(1);
+    var gv = max - f * span;
+    grid += '<line class="ovc-grid" x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '"></line>' +
+      '<text class="ovc-axisy" x="' + (padL - 4) + '" y="' + (Number(gy) + 3).toFixed(1) + '" text-anchor="end">' + wfEsc(wfOvDec(gv, meta.dec)) + '</text>';
+  });
+  var coords = pts.map(function (p, i) { return [xOf(i), yOf(p.value)]; });
+  var shape = '';
+  if (coords.length > 1) {
+    var poly = coords.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ');
+    shape += '<polyline class="ovc-line" points="' + poly + '"></polyline>';
+  }
+  var dots = '';
+  coords.forEach(function (c, i) {
+    var last = i === coords.length - 1;
+    dots += '<circle class="ovc-dot' + (last ? ' ovc-dot-last' : '') + '" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + (last ? 4 : 3) + '"></circle>';
+  });
+  var labels = '';
+  pts.forEach(function (p, i) {
+    labels += '<text class="ovc-ptv" x="' + coords[i][0].toFixed(1) + '" y="' + (coords[i][1] - 7).toFixed(1) + '" text-anchor="middle">' + wfEsc(wfOvDec(p.value, meta.dec)) + '</text>';
+  });
+  var aria = meta.label + ' 추이: ' + pts.map(function (p) { return p.date + ' ' + wfOvDec(p.value, meta.dec) + meta.unit; }).join(' → ');
+  return '<svg class="ovc-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + wfEsc(aria) + '" data-points="' + pts.length + '">' +
+    '<title>' + wfEsc(meta.label) + ' 추이</title>' + grid + shape + dots + labels + '</svg>';
+}
+function wfOvChartHtml(list, petName, metric) {
+  var meta = wfOvMetaOf(metric);
+  var series = wfOvSeries(list, petName, meta.key);
+  var chips = OV_METRICS.map(function (m) {
+    return '<button type="button" class="opt-chip ov-chip' + (m.key === meta.key ? ' active' : '') + '" data-metric="' + m.key + '" role="tab" aria-selected="' + (m.key === meta.key ? 'true' : 'false') + '" onclick="wfOvSetMetric(\'' + m.key + '\')">' + wfEsc(m.label) + '</button>';
+  }).join('');
+  var head = '<div class="ov-chips" role="tablist" aria-label="추이 지표 선택">' + chips + '</div>';
+  if (!series.length) {
+    return head + '<div class="ov-chart" data-metric="' + meta.key + '"><div class="ov-empty">' + wfEsc(meta.label) + ' 기록이 아직 없어요. 위에서 오늘 측정값을 입력해 저장해 보세요.</div></div>';
+  }
+  var latest = series[series.length - 1];
+  var prev = series.length > 1 ? series[series.length - 2] : null;
+  var delta = prev ? (latest.value - prev.value) : null;
+  var dTxt = delta === null ? '' : ((delta > 0 ? '+' : '') + wfOvDec(delta, meta.dec) + ' ' + meta.unit);
+  var dCls = delta === null ? 'none' : (delta > 0 ? 'up' : (delta < 0 ? 'down' : 'same'));
+  var svg = wfOvChartSvg(series, meta.key);
+  var first = series[0].date, last = series[series.length - 1].date, mid = series.length > 2 ? series[Math.floor((series.length - 1) / 2)].date : '';
+  var axis = '<div class="ov-axis"><span>' + wfEsc(first.slice(5).replace('-', '/')) + '</span>' + (mid ? '<span>' + wfEsc(mid.slice(5).replace('-', '/')) + '</span>' : '') + '<span>' + wfEsc(last.slice(5).replace('-', '/')) + '</span></div>';
+  return head + '<div class="ov-chart" data-metric="' + meta.key + '" data-count="' + series.length + '">' +
+    '<div class="ov-now"><span class="ov-now-val">' + wfEsc(wfOvDec(latest.value, meta.dec)) + '<small>' + wfEsc(meta.unit) + '</small></span>' +
+      '<span class="ov-now-date">' + wfEsc(latest.date) + ' 최근</span>' +
+      '<span class="ov-delta ' + dCls + '">' + (delta === null ? '첫 기록' : ((delta > 0 ? '▲ ' : (delta < 0 ? '▼ ' : '')) + wfEsc(dTxt))) + '</span></div>' +
+    svg + axis + '</div>';
+}
+/* 선택한 아이의 기록 — 최신순 */
+function wfOvPetList(list, petName) {
+  return (list || []).filter(function (x) { return String(x.petName || '') === String(petName || ''); })
+    .slice().sort(function (a, b) {
+      var da = String(a.date || ''), db = String(b.date || '');
+      if (da !== db) return da < db ? 1 : -1;
+      return String(a.updatedAt || '') < String(b.updatedAt || '') ? 1 : -1;
+    });
+}
+function wfOvRowHtml(x, armed) {
+  var w = wfOvNum(x.weight), h = wfOvNum(x.hr), r = wfOvNum(x.rr);
+  var parts = [];
+  if (w !== null) parts.push('<span class="ov-val ov-val-w">⚖️ ' + wfEsc(wfOvDec(w, 1)) + ' kg</span>');
+  if (h !== null) parts.push('<span class="ov-val ov-val-h">❤️ ' + wfEsc(wfOvDec(h, 0)) + ' bpm</span>');
+  if (r !== null) parts.push('<span class="ov-val ov-val-r">🫁 ' + wfEsc(wfOvDec(r, 0)) + ' 회/분</span>');
+  var id = String(x.id || '');
+  var jid = id.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  var act = armed
+    ? '<div class="ov-del-confirm" role="alert"><span class="ov-del-q">이 기록을 삭제할까요?</span>' +
+        '<button type="button" class="btn btn-red-soft btn-sm ov-del-yes" onclick="wfOvDelete(\'' + jid + '\')">삭제</button>' +
+        '<button type="button" class="btn btn-soft btn-sm ov-del-no" onclick="wfOvDelCancel()">취소</button></div>'
+    : '<div class="ov-row-acts">' +
+        '<button type="button" class="btn btn-soft btn-sm ov-edit-btn" onclick="wfOvEdit(\'' + jid + '\')">수정</button>' +
+        '<button type="button" class="btn btn-soft btn-sm ov-del-btn" onclick="wfOvDelArm(\'' + jid + '\')">삭제</button></div>';
+  return '<div class="ov-row" data-ov-id="' + wfEsc(id) + '" data-date="' + wfEsc(String(x.date || '')) + '">' +
+    '<div class="ov-row-main">' +
+      '<div class="ov-row-top"><b class="ov-row-date">' + wfEsc(String(x.date || '')) + '</b>' +
+        (wfOvTimeOf(x.updatedAt) ? '<span class="caption ov-row-time">' + wfEsc(wfOvTimeOf(x.updatedAt)) + ' 기록</span>' : '') + '</div>' +
+      '<div class="ov-row-vals">' + (parts.length ? parts.join('') : '<span class="caption">수치 없음</span>') + '</div>' +
+      (x.memo ? '<div class="ov-row-memo">' + wfEsc(String(x.memo)) + '</div>' : '') +
+    '</div>' + act + '</div>';
+}
+function wfOwnerVitalsEntryHint() {
+  var el = document.getElementById('ownerVitalsEntryHint');
+  if (!el) return;
+  var list = wfOvLoad();
+  if (!list.length) { el.textContent = '체중 · 심박수 · 호흡수를 직접 기록하고 날짜별 추이를 확인하세요'; return; }
+  var latest = list.slice().sort(function (a, b) {
+    var da = String(a.date || ''), db = String(b.date || '');
+    if (da !== db) return da < db ? 1 : -1;
+    return String(a.updatedAt || '') < String(b.updatedAt || '') ? 1 : -1;
+  })[0];
+  el.textContent = '기록 ' + list.length + '건 · 최근 ' + String(latest.date || '') + ' ' + String(latest.petName || '');
+}
+function wfOvCurrentPetId() {
+  var pets = wfActivePets();
+  var id = state.ovPetId;
+  if (id && pets.some(function (p) { return p.id === id; })) return id;
+  var list = wfOvLoad();
+  var latest = list.slice().sort(function (a, b) { return String(b.updatedAt || '') < String(a.updatedAt || '') ? -1 : 1; })[0];
+  var byName = latest ? wfOvPetIdByName(latest.petName) : '';
+  if (byName) return byName;
+  return pets.length ? pets[0].id : '';
+}
+function wfOvRenderForm() {
+  var wrap = document.getElementById('ovFormWrap');
+  if (!wrap) return;
+  var pets = wfActivePets();
+  var petId = wfOvCurrentPetId();
+  state.ovPetId = petId;
+  var list = wfOvLoad();
+  var editing = state.ovEditId ? list.find(function (x) { return x && String(x.id) === String(state.ovEditId); }) : null;
+  var w = editing ? wfOvNum(editing.weight) : null;
+  var h = editing ? wfOvNum(editing.hr) : null;
+  var r = editing ? wfOvNum(editing.rr) : null;
+  var dateVal = editing ? String(editing.date || '') : (state.ovDate || wfOvTodayStr());
+  var memoVal = editing ? String(editing.memo || '') : '';
+  var petOpts = pets.map(function (p) { return '<option value="' + wfEsc(p.id) + '"' + (p.id === petId ? ' selected' : '') + '>' + wfEsc(p.name) + ' (' + wfEsc(p.species || '') + ')</option>'; }).join('');
+  wrap.innerHTML =
+    '<div class="ov-form' + (editing ? ' ov-editing' : '') + '" id="ovForm">' +
+      (editing ? '<div class="ov-edit-bar" id="ovEditBar">✏️ ' + wfEsc(String(editing.date || '')) + ' 기록을 수정하는 중입니다</div>' : '') +
+      '<div class="ov-form-grid">' +
+        '<div class="field"><label class="label" for="ovPet">아이</label><select class="select" id="ovPet" onchange="wfOwnerVitalsPetChange(this.value)">' + (petOpts || '<option value="">아이 없음</option>') + '</select></div>' +
+        '<div class="field"><label class="label" for="ovDate">날짜</label><input class="input" id="ovDate" type="date" value="' + wfEsc(dateVal) + '"></div>' +
+      '</div>' +
+      '<div class="ov-form-grid">' +
+        '<div class="field"><label class="label" for="ovWeight">체중 (kg)</label><input class="input" id="ovWeight" type="number" inputmode="decimal" step="0.01" min="0" placeholder="예: 5.4" value="' + (w === null ? '' : wfEsc(String(w))) + '"></div>' +
+        '<div class="field"><label class="label" for="ovHr">심박수 (bpm)</label>' +
+          '<div class="ov-inline"><input class="input" id="ovHr" type="number" inputmode="numeric" min="0" placeholder="예: 110" value="' + (h === null ? '' : wfEsc(String(h))) + '">' +
+          '<button type="button" class="btn btn-soft btn-sm ov-tap-btn" data-tap="hr" onclick="wfOvTapOpen(\'hr\')">탭으로 재기</button></div></div>' +
+        '<div class="field"><label class="label" for="ovRr">호흡수 (회/분)</label>' +
+          '<div class="ov-inline"><input class="input" id="ovRr" type="number" inputmode="numeric" min="0" placeholder="예: 24" value="' + (r === null ? '' : wfEsc(String(r))) + '">' +
+          '<button type="button" class="btn btn-soft btn-sm ov-tap-btn" data-tap="rr" onclick="wfOvTapOpen(\'rr\')">탭으로 재기</button></div></div>' +
+      '</div>' +
+      '<div class="field"><label class="label" for="ovMemo">메모 (선택)</label><input class="input" id="ovMemo" maxlength="200" placeholder="예: 산책 후 편안히 쉴 때" value="' + wfEsc(memoVal) + '"></div>' +
+      '<div class="ov-form-actions">' +
+        '<button type="button" class="btn btn-primary btn-block ov-save-btn" id="ovSaveBtn" onclick="wfOvSave()">' + (editing ? '수정 저장' : '기록 저장') + '</button>' +
+        (editing ? '<button type="button" class="btn btn-soft btn-sm ov-cancel-edit" onclick="wfOvCancelEdit()">수정 취소</button>' : '') +
+      '</div>' +
+      '<div class="caption ov-form-note">저장하면 병원 차트 ⑦ 어플관리 › 보호자 기록으로도 전달돼요 · 이 기기에만 저장됩니다</div>' +
+    '</div>';
+  var petSel = document.getElementById('ovPet');
+  if (petSel && !petSel.value && petId) petSel.value = petId;
+}
+function wfOvRenderChart() {
+  var wrap = document.getElementById('ovChartWrap');
+  if (!wrap) return;
+  var list = wfOvLoad();
+  var petName = wfOvPetName(wfOvCurrentPetId());
+  var metric = wfOvMetricOf(state.ovMetric);
+  state.ovMetric = metric;
+  wrap.innerHTML = wfOvChartHtml(list, petName, metric);
+}
+function wfOvRenderList() {
+  var wrap = document.getElementById('ovListWrap');
+  if (!wrap) return;
+  var list = wfOvLoad();
+  var petName = wfOvPetName(wfOvCurrentPetId());
+  var mine = wfOvPetList(list, petName);
+  var armed = state.ovDelArm;
+  var rows = mine.map(function (x) { return wfOvRowHtml(x, armed === String(x.id)); }).join('');
+  wrap.innerHTML = '<div class="ov-list-hd"><b class="ov-list-title">📋 ' + wfEsc(petName || '내 아이') + ' 날짜별 기록</b><span class="caption">' + (mine.length ? mine.length + '건 · 최신순' : '아직 기록 없음') + '</span></div>' +
+    (rows || '<div class="ov-empty">아직 기록이 없어요. 위에서 체중 · 심박수 · 호흡수를 입력해 저장해 보세요.</div>');
+}
+function wfOwnerVitalsRender() {
+  wfOvRenderForm();
+  wfOvRenderChart();
+  wfOvRenderList();
+  wfOwnerVitalsEntryHint();
+}
+function wfOwnerVitalsOpen() {
+  state.ovOpen = true;
+  state.ovEditId = null;
+  state.ovDelArm = null;
+  state.ovDate = wfOvTodayStr();
+  state.ovPetId = wfOvCurrentPetId();
+  var panel = document.getElementById('ownerVitalsPanel');
+  if (panel) panel.classList.remove('hidden');
+  wfOwnerVitalsRender();
+  var entry = document.getElementById('ownerVitalsEntry');
+  if (entry) entry.classList.add('ov-open');
+  try { var pb = document.getElementById('ownerVitalsPanel'); if (pb && pb.scrollIntoView) pb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+}
+function wfOwnerVitalsClose() {
+  state.ovOpen = false;
+  state.ovEditId = null;
+  state.ovDelArm = null;
+  wfOvTapClose();
+  var panel = document.getElementById('ownerVitalsPanel');
+  if (panel) panel.classList.add('hidden');
+}
+function wfOwnerVitalsPetChange(petId) {
+  state.ovPetId = petId;
+  state.ovDelArm = null;
+  if (state.ovEditId) { state.ovEditId = null; wfOvRenderForm(); }
+  wfOvRenderChart();
+  wfOvRenderList();
+}
+function wfOvSetMetric(metric) {
+  state.ovMetric = wfOvMetricOf(metric);
+  wfOvRenderChart();
+}
+function wfOvReadForm() {
+  var g = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+  return { petId: g('ovPet'), date: g('ovDate'), weight: g('ovWeight'), hr: g('ovHr'), rr: g('ovRr'), memo: g('ovMemo') };
+}
+function wfOvSave() {
+  var f = wfOvReadForm();
+  var petName = wfOvPetName(f.petId);
+  if (!petName) { showToast('아이를 먼저 선택해 주세요.'); return; }
+  var date = String(f.date || '').slice(0, 10);
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('날짜를 선택해 주세요.'); return; }
+  var w = wfOvNum(f.weight), h = wfOvNum(f.hr), r = wfOvNum(f.rr);
+  if (f.weight !== '' && (w === null || w <= 0)) { showToast('체중은 0보다 큰 숫자로 입력해 주세요.'); return; }
+  if (f.hr !== '' && (h === null || h <= 0)) { showToast('심박수는 숫자로 입력해 주세요.'); return; }
+  if (f.rr !== '' && (r === null || r <= 0)) { showToast('호흡수는 숫자로 입력해 주세요.'); return; }
+  if (w === null && h === null && r === null) { showToast('체중 · 심박수 · 호흡수 중 하나 이상 입력해 주세요.'); return; }
+  var list = wfOvLoad();
+  var now = wfOvNowIso();
+  var rec = state.ovEditId ? list.find(function (x) { return x && String(x.id) === String(state.ovEditId); }) : null;
+  if (rec) {
+    rec.petName = petName; rec.date = date; rec.weight = w; rec.hr = h; rec.rr = r;
+    rec.memo = String(f.memo || '').trim(); rec.updatedAt = now;
+  } else {
+    rec = {
+      id: 'ov_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      petName: petName, date: date, weight: w, hr: h, rr: r,
+      memo: String(f.memo || '').trim(), updatedAt: now
+    };
+    list.unshift(rec);
+  }
+  if (!wfOvSaveList(list)) { showToast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'); return; }
+  var wasEdit = !!state.ovEditId;
+  state.ovEditId = null; state.ovDelArm = null; state.ovDate = date;
+  wfOwnerVitalsRender();
+  showToast((wasEdit ? '기록을 수정했어요 · ' : '기록을 저장했어요 · ') + petName + ' ' + date.slice(5).replace('-', '/'));
+}
+function wfOvCancelEdit() {
+  state.ovEditId = null;
+  state.ovDate = wfOvTodayStr();
+  wfOvRenderForm();
+}
+function wfOvEdit(id) {
+  var list = wfOvLoad();
+  var rec = list.find(function (x) { return x && String(x.id) === String(id); });
+  if (!rec) { showToast('수정할 기록을 찾을 수 없어요.'); return; }
+  state.ovEditId = String(rec.id);
+  state.ovDelArm = null;
+  state.ovDate = String(rec.date || '');
+  var pid = wfOvPetIdByName(rec.petName);
+  if (pid) state.ovPetId = pid;
+  wfOvRenderForm();
+  wfOvRenderList();
+  try { var f = document.getElementById('ovForm'); if (f && f.scrollIntoView) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+}
+function wfOvDelArm(id) {
+  state.ovDelArm = String(id);
+  wfOvRenderList();
+}
+function wfOvDelCancel() {
+  state.ovDelArm = null;
+  wfOvRenderList();
+}
+function wfOvDelete(id) {
+  var list = wfOvLoad();
+  var next = list.filter(function (x) { return String(x.id || '') !== String(id); });
+  if (next.length === list.length) { state.ovDelArm = null; wfOvRenderList(); return; }
+  if (!wfOvSaveList(next)) { showToast('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
+  if (String(state.ovEditId || '') === String(id)) { state.ovEditId = null; wfOvRenderForm(); }
+  state.ovDelArm = null;
+  wfOvRenderList();
+  wfOvRenderChart();
+  wfOwnerVitalsEntryHint();
+  showToast('기록을 삭제했어요');
+}
+/* ---------- 탭으로 재기 (실시간 템포 카운터) ----------
+   기다릴 필요 없이 탭할 때마다 최근 최대 8개 간격(9회 탭) 평균으로 60000 / avgIntervalMs 즉시 표시 · 4초 이상 공백은 새 측정 */
+function wfOvTapOpen(field) {
+  state.ovTap = { open: true, field: (field === 'rr' ? 'rr' : 'hr'), times: [], val: null, avgMs: null };
+  var host = document.getElementById('ownerVitalsTapHost');
+  if (host) {
+    host.innerHTML = '<div class="ov-tap-bg" id="ovTapBg" role="dialog" aria-modal="true" aria-labelledby="ovTapTitle">' +
+      '<div class="ov-tap-modal">' +
+        '<div class="ov-tap-hd"><b id="ovTapTitle">탭으로 재기</b><button type="button" class="btn btn-soft btn-sm" onclick="wfOvTapClose()">닫기</button></div>' +
+        '<p class="ov-tap-tip" id="ovTapTip"></p>' +
+        '<button type="button" class="ov-tap-pad" id="ovTapPad" onpointerdown="wfOvTapTap(event)" aria-label="박동에 맞춰 탭하기"><span>탭</span></button>' +
+        '<div class="ov-tap-read"><span class="ov-tap-num" id="ovTapNum">—</span><span class="ov-tap-unit" id="ovTapUnit">bpm</span></div>' +
+        '<div class="ov-tap-meta" id="ovTapMeta"></div>' +
+        '<div class="ov-tap-acts"><button type="button" class="btn btn-soft ov-tap-reset" onclick="wfOvTapReset()">초기화</button><button type="button" class="btn btn-primary ov-tap-apply" onclick="wfOvTapApply()">이 값 적용</button></div>' +
+      '</div></div>';
+  }
+  wfOvTapRender();
+}
+function wfOvTapRender() {
+  var t = state.ovTap;
+  var bg = document.getElementById('ovTapBg');
+  if (bg) bg.classList.toggle('hidden', !(t && t.open));
+  if (!t || !t.open) return;
+  var isHr = t.field === 'hr';
+  var titleEl = document.getElementById('ovTapTitle');
+  var tipEl = document.getElementById('ovTapTip');
+  var unitEl = document.getElementById('ovTapUnit');
+  var numEl = document.getElementById('ovTapNum');
+  var metaEl = document.getElementById('ovTapMeta');
+  if (titleEl) titleEl.textContent = (isHr ? '❤️ 심박수' : '🫁 호흡수') + ' 탭으로 재기';
+  if (tipEl) tipEl.textContent = isHr ? '가슴에 손을 대고 느껴지는 박동에 맞춰 탭하세요' : '들숨+날숨을 1회로, 편안히 쉴 때 탭하세요';
+  if (unitEl) unitEl.textContent = isHr ? 'bpm' : '회/분';
+  var n = (t.times || []).length;
+  if (numEl) numEl.textContent = (t.val === null || t.val === undefined) ? '—' : String(t.val);
+  if (metaEl) {
+    if (!n) metaEl.textContent = '2번 이상 탭하면 바로 계산돼요';
+    else if (t.val === null) metaEl.textContent = n + '번 탭함 · 한 번 더 탭하면 계산돼요';
+    else metaEl.textContent = n + '번 탭 · 최근 ' + Math.min(8, Math.max(1, n - 1)) + '개 간격 평균 ' + (Math.round(t.avgMs / 10) / 100).toFixed(2) + '초 · 4초 이상 쉬면 새로 시작';
+  }
+}
+function wfOvTapTap(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  var t = state.ovTap;
+  if (!t || !t.open) return;
+  var now = Date.now();
+  if (t.times.length && (now - t.times[t.times.length - 1]) > 4000) t.times = [];
+  t.times.push(now);
+  var ivs = [];
+  for (var i = 1; i < t.times.length; i++) ivs.push(t.times[i] - t.times[i - 1]);
+  if (ivs.length > 8) ivs = ivs.slice(ivs.length - 8);
+  if (ivs.length) {
+    var sum = 0;
+    for (var j = 0; j < ivs.length; j++) sum += ivs[j];
+    var avg = sum / ivs.length;
+    t.avgMs = avg;
+    t.val = Math.round(60000 / avg);
+  } else {
+    t.avgMs = null;
+    t.val = null;
+  }
+  wfOvTapRender();
+}
+function wfOvTapReset() {
+  if (!state.ovTap) return;
+  state.ovTap.times = [];
+  state.ovTap.val = null;
+  state.ovTap.avgMs = null;
+  wfOvTapRender();
+}
+function wfOvTapClose() {
+  state.ovTap = null;
+  var host = document.getElementById('ownerVitalsTapHost');
+  if (host) host.innerHTML = '';
+}
+function wfOvTapApply() {
+  var t = state.ovTap;
+  if (!t || !t.open) return;
+  if (t.val === null || t.val === undefined) { showToast('2번 이상 탭하면 값을 계산할 수 있어요.'); return; }
+  var inputId = t.field === 'rr' ? 'ovRr' : 'ovHr';
+  var el = document.getElementById(inputId);
+  if (el) el.value = String(t.val);
+  var label = t.field === 'rr' ? '호흡수' : '심박수';
+  var unit = t.field === 'rr' ? '회/분' : 'bpm';
+  var val = t.val;
+  wfOvTapClose();
+  showToast(label + ' ' + val + ' ' + unit + ' 입력됨');
+}
+/* 다른 탭(차트)에서 같은 키를 바꾸면 이 화면도 즉시 갱신 */
+try {
+  window.addEventListener('storage', function (e) {
+    if (!e || e.key !== OV_KEY) return;
+    wfOwnerVitalsEntryHint();
+    if (state.ovOpen) { wfOvRenderChart(); wfOvRenderList(); }
+  });
+} catch (e) {}
+
+/* ============================================================
+   2026-12-31 · 내 아이 관리 — 보호자 직접 '기억함에 넣기' · '삭제'(2단계 확인, 브라우저 확인창 금지)
+   + 차트에서 넘어온 기억함/숨김 큐(gunsan.emr.memorialQueue) → 보호자 앱 기억함(petStars) 반영
+============================================================ */
+var WF_OV_MEMORIAL_KEY = 'gunsan.emr.memorialQueue';
+var wfOvManagePetId = '';
+function wfOvMemorialQueueLoad() {
+  try { var raw = localStorage.getItem(WF_OV_MEMORIAL_KEY); var a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+/* 차트에서 보낸 항목(visibility: memorial | hidden)을 한 번만 반영 — 이미 반영한 항목은 nc_master_memorialApplied 로 건너뛴다 */
+function wfOvMemorialSync() {
+  var q = wfOvMemorialQueueLoad();
+  if (!q.length) return 0;
+  var applied = loadKey('memorialApplied', {});
+  if (!applied || typeof applied !== 'object' || Array.isArray(applied)) applied = {};
+  var changed = 0;
+  q.forEach(function (it) {
+    if (!it || typeof it !== 'object') return;
+    var key = String(it.id || (String(it.petName || '') + '|' + String(it.visibility || '') + '|' + String(it.at || '')));
+    if (applied[key]) return;
+    var p = (state.pets || []).find(function (x) { return x && String(x.name || '') === String(it.petName || ''); });
+    if (!p) return;
+    var rec = wfStarPet(p.id);
+    if (!rec) return;
+    var vis = String(it.visibility || 'memorial');
+    if (vis === 'hidden') wfHideStarPet(p.id);
+    var all = wfPetStars();
+    if (all[p.id]) {
+      if (it.date && /^\d{4}-\d{2}-\d{2}$/.test(String(it.date))) all[p.id].starAt = String(it.date) + 'T00:00:00.000Z';
+      all[p.id].fromChart = true;
+      all[p.id].fromChartId = String(it.id || '');
+      all[p.id].memorialStatus = String(it.status || '');
+      saveKey(PET_STAR_KEY, all);
+    }
+    applied[key] = String(it.at || new Date().toISOString());
+    changed += 1;
+  });
+  if (changed) saveKey('memorialApplied', applied);
+  return changed;
+}
+function wfOvOpenDeleteChoice(petId) {
+  var p = (state.pets || []).find(function (x) { return x && x.id === petId; });
+  if (!p) return;
+  wfOvManagePetId = petId;
+  wfOvManageRender('choice');
+  openModal('petManageModal');
+}
+function wfOvManageRender(step) {
+  var p = (state.pets || []).find(function (x) { return x && x.id === wfOvManagePetId; });
+  var b = document.getElementById('petManageBody');
+  var t = document.getElementById('petManageTitle');
+  if (!b || !p) return;
+  var nm = aiEscHtml(p.name);
+  if (t) t.textContent = '내 아이 관리';
+  if (step === 'confirm') {
+    b.innerHTML =
+      '<p class="star-modal-lead">정말 ' + nm + wfJosaOf(p.name, '을', '를') + ' 삭제할까요?</p>' +
+      '<p class="star-modal-text">삭제하면 ‘내 아이’ 목록에서 사라지고 이 앱 화면에서는 되돌릴 수 없어요. 지난 기록·사진을 그대로 간직하고 싶다면 <b>기억함에 넣기</b>를 골라 주세요.</p>' +
+      '<div class="ov-manage-acts">' +
+        '<button type="button" class="btn btn-red-soft ov-manage-del-yes" id="petManageDelYes" onclick="wfOvManageDeleteConfirm()">삭제</button>' +
+        '<button type="button" class="btn btn-soft ov-manage-cancel" onclick="wfOvManageCancel()">취소</button>' +
+      '</div>';
+    return;
+  }
+  b.innerHTML =
+    '<p class="star-modal-lead">' + nm + ', 어떻게 할까요?</p>' +
+    '<p class="star-modal-text">삭제는 싫으면 <b>기억함에 넣기</b>로 옮겨 둘 수 있어요. 기억함에 넣으면 자동 알림이 모두 꺼지고 ‘내 아이’ 목록에서 내려가요.</p>' +
+    '<p class="star-modal-note">🌌 기억함 — 기억하고 싶은 아이들을 모아두는 곳이에요.</p>' +
+    '<div class="ov-manage-acts">' +
+      '<button type="button" class="btn btn-primary ov-manage-mem" id="petManageMemBtn" onclick="wfOvManageMemorySend()">기억함에 넣기</button>' +
+      '<button type="button" class="btn btn-red-soft ov-manage-del" id="petManageDelBtn" onclick="wfOvManageDeleteStep()">삭제</button>' +
+      '<button type="button" class="btn btn-soft ov-manage-cancel" onclick="wfOvManageCancel()">취소</button>' +
+    '</div>';
+}
+function wfOvManageDeleteStep() { wfOvManageRender('confirm'); }
+function wfOvManageCancel() {
+  wfOvManagePetId = '';
+  closeModal('petManageModal');
+}
+function wfOvManageMemorySend() {
+  var id = wfOvManagePetId;
+  var p = (state.pets || []).find(function (x) { return x && x.id === id; });
+  if (!p) { wfOvManageCancel(); return; }
+  var nm = p.name;
+  var rec = wfStarPet(id);
+  wfOvManageCancel();
+  if (!rec) return;
+  showToast(nm + wfJosaOf(nm, '이', '가') + ' 기억함으로 조용히 옮겨졌어요. 모든 자동 알림을 껐어요.');
+  renderGuardian();
+}
+function wfOvManageDeleteConfirm() {
+  var id = wfOvManagePetId;
+  var p = (state.pets || []).find(function (x) { return x && x.id === id; });
+  if (!p) { wfOvManageCancel(); return; }
+  var nm = p.name;
+  state.pets = (state.pets || []).filter(function (x) { return !(x && x.id === id); });
+  saveKey('pets', state.pets);
+  if (state.calPetFilter === id) state.calPetFilter = 'all';
+  if (state.expandedPets && state.expandedPets[id]) delete state.expandedPets[id];
+  wfOvManageCancel();
+  showToast(nm + ' 프로필을 삭제했어요.');
+  renderGuardian();
+}
+/* 차트에서 기억함/숨김으로 보내면 이 화면에도 즉시 반영 */
+try {
+  window.addEventListener('storage', function (e) {
+    if (!e || e.key !== WF_OV_MEMORIAL_KEY) return;
+    if (wfOvMemorialSync()) renderGuardian();
+  });
+} catch (e3) {}
 /* ---------- 화면 렌더 ---------- */
 function renderGuardian() {
+  /* 2026-12-31 · 차트 기억함/숨김 큐(gunsan.emr.memorialQueue) 반영 + 내 아이 기록하기 진입 카드 힌트 갱신 */
+  try { wfOvMemorialSync(); } catch (eMS) {}
+  wfOwnerVitalsEntryHint();
   renderCalPetFilter();
   renderCalVetFilter();
   renderCalendar();

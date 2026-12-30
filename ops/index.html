@@ -135,7 +135,7 @@
     background: var(--card);
     border-top: 1px solid var(--hair);
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
   }
@@ -919,6 +919,101 @@
   }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
   @media (min-width: 960px) { #toast { bottom: 28px; } }
+
+  /* ---------- 측정 (실시간 탭 카운터 · 기본 바이탈) ---------- */
+  .vital-cols { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  @media (min-width: 960px) {
+    .vital-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: 14px; }
+  }
+  .vital-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .vital-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .vital-modes .chip { justify-content: center; white-space: nowrap; padding: 0 6px; }
+  .vital-guide { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
+  .vital-readout { display: flex; align-items: baseline; justify-content: center; gap: 8px; min-height: 60px; padding-top: 2px; }
+  .vital-num { font-size: 58px; font-weight: 800; letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .vital-num.pending { color: var(--faint); }
+  .vital-unit { font-size: 18px; font-weight: 700; color: var(--quiet); }
+  .vital-sub { min-height: 20px; text-align: center; font-size: 13px; font-weight: 600; color: var(--quiet); overflow-wrap: anywhere; }
+  .vital-hint { text-align: center; font-size: 12px; color: var(--amber); font-weight: 600; }
+  .vital-hint:empty { display: none; }
+  .vital-pad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: min(260px, 78vw);
+    aspect-ratio: 1 / 1;
+    margin: 2px auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    box-shadow: 0 12px 28px rgb(0 0 0 / .18);
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+  }
+  .vital-pad .glyph { width: 46px; height: 46px; vertical-align: 0; }
+  .vital-pad.hit { animation: vital-pop .16s ease-out; }
+  @keyframes vital-pop { 0% { transform: scale(.92); } 100% { transform: scale(1); } }
+  .vital-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .vital-actions .btn { padding: 0 4px; font-size: 13px; white-space: nowrap; }
+  .vital-form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .vital-form h3 { font-size: 15px; font-weight: 700; }
+  .vf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; }
+  .vf { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .vf.full { grid-column: 1 / -1; }
+  .vf-lbl { font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+  .vf-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .vf-row .inp { flex: 1; min-width: 0; }
+  .vf-chip {
+    flex: none;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: transform .12s ease-out, background .15s;
+  }
+  .vf-chip:active { transform: scale(.96); background: var(--fill-2); }
+  .vf-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+  .vf-pair .inp { width: 100%; }
+  .vf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .vf-chips .chip { padding: 0 12px; font-size: 13px; }
+  .vf-save { width: 100%; min-height: 50px; font-size: 15px; }
+  .vital-sect { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .vlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .vrec { background: var(--card); border-radius: var(--r); padding: 12px 10px 8px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .vrec-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; min-width: 0; }
+  .vrec-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .vrec-name { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .vrec-sum { font-size: 13.5px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+  .vrec-memo { font-size: 12.5px; color: var(--quiet); overflow-wrap: anywhere; }
+  .vrec-meta { font-size: 12px; color: var(--quiet); overflow-wrap: anywhere; }
+  .vrec-confirm { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; background: var(--red-soft); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+  .vrec-confirm span { flex: 1; min-width: 110px; font-size: 12.5px; font-weight: 600; color: var(--red); }
+  .vrec-confirm .btn { min-width: 68px; padding: 0 12px; }
+  .vr-tag { display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 11px; font-weight: 700; white-space: nowrap; }
+  @media (max-width: 400px) {
+    .tabbar { gap: 1px; padding: 5px 4px calc(5px + env(safe-area-inset-bottom)); }
+    .tb-item { font-size: 10.5px; padding: 4px 0; }
+    .tb-lbl { letter-spacing: -.02em; }
+  }
+  @media (max-width: 340px) {
+    .tb-item { font-size: 10px; }
+    .tb-lbl { letter-spacing: -.05em; }
+  }
 </style>
 <script>
   (function () {
@@ -1226,7 +1321,8 @@
     { id: 'checklist', label: '체크리스트', glyph: 'check-circle' },
     { id: 'handoff', label: '인수인계', glyph: 'repeat' },
     { id: 'orders', label: '발주·재고', glyph: 'shopping-bag' },
-    { id: 'schedule', label: '근무표', glyph: 'calendar' }
+    { id: 'schedule', label: '근무표', glyph: 'calendar' },
+    { id: 'vital', label: '측정', glyph: 'pulse' }
   ];
 
   function seedOnce() {
@@ -1366,6 +1462,7 @@
     sfDel: null,
     sfRen: null,
     sfBusy: false,
+    vDel: null,
     focusAfter: null
   };
   (function () {
@@ -3209,6 +3306,320 @@
   }
 
   /* ============================================================
+     6) 측정 — 실시간 탭 템포 카운터 + 기본 바이탈 입력·등록
+     ============================================================ */
+  var VITAL_MODES = {
+    resp: { label: '호흡수', unit: '회/분', field: 'rr', guide: '아이가 숨을 들이쉬고 내쉴 때마다 큰 버튼을 톡톡 탭하세요' },
+    hr: { label: '심박수', unit: 'bpm', field: 'hr', guide: '심장 박동을 느낄 때마다 큰 버튼을 톡톡 탭하세요' }
+  };
+  var VITAL_GAP_MS = 4000;
+  var VITAL_MAX_INT = 8;
+  var VITAL_MM = ['분홍', '창백', '황달', '울혈'];
+  var VITAL_CRT = ['<2초', '≥2초'];
+  var VF_FIELDS = ['patient', 'weight', 'temp', 'hr', 'rr', 'sbp', 'dbp', 'mm', 'crt', 'memo'];
+  /* 독립 버전 기본값 — 연동 버전은 아래 EMR 블록에서 전송용으로 덮어쓴다 */
+  var VITAL_QUEUE_KEY = '';
+  var VITAL_SAVE_LABEL = '바이탈 기록 저장';
+  var VITAL_SENT_TOAST = '바이탈 기록을 저장했어요';
+  var VITAL_SENT_FAIL_TOAST = '바이탈 기록을 저장했어요';
+  VITAL_QUEUE_KEY = 'gunsan.emr.vitalQueue';
+  VITAL_SAVE_LABEL = '기록 저장 · 차트로 보내기';
+  VITAL_SENT_TOAST = '차트 검사 화면으로 보냈어요';
+  VITAL_SENT_FAIL_TOAST = '바이탈 기록은 저장했어요 · 차트 전송은 안 됐어요';
+  var vital = (function () {
+    var m = ssGet(PFX + 'vital.mode', 'resp');
+    if (!VITAL_MODES[m]) m = 'resp';
+    return { mode: m, taps: [], total: 0, value: null, avgMs: 0, hint: '' };
+  })();
+  var vf = {};
+  (function () { for (var i = 0; i < VF_FIELDS.length; i++) vf[VF_FIELDS[i]] = ''; })();
+  function vfReset() { for (var i = 0; i < VF_FIELDS.length; i++) vf[VF_FIELDS[i]] = ''; }
+  function isoLocal(d) {
+    var off = -d.getTimezoneOffset();
+    var sign = off >= 0 ? '+' : '-';
+    var abs = Math.abs(off);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()) +
+      '.' + String(d.getMilliseconds()).padStart(3, '0') +
+      sign + pad2(Math.floor(abs / 60)) + ':' + pad2(abs % 60);
+  }
+
+  function vitalCalc() {
+    var t = vital.taps;
+    if (t.length < 2) { vital.value = null; vital.avgMs = 0; return; }
+    var n = Math.min(VITAL_MAX_INT, t.length - 1);
+    var sum = 0;
+    for (var i = t.length - 1; i > t.length - 1 - n; i--) sum += t[i] - t[i - 1];
+    if (!(n > 0) || !(sum > 0)) { vital.value = null; vital.avgMs = 0; return; }
+    vital.avgMs = sum / n;
+    vital.value = Math.round(60000 / vital.avgMs);
+  }
+  function vitalResetMeas() {
+    vital.taps = []; vital.total = 0; vital.value = null; vital.avgMs = 0; vital.hint = '';
+  }
+  function vitalTap() {
+    if (ui.tab !== 'vital') return;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    var prev = vital.taps.length ? vital.taps[vital.taps.length - 1] : null;
+    if (prev !== null && (now - prev) > VITAL_GAP_MS) {
+      vital.taps = [];
+      vital.total = 0;
+      vital.value = null;
+      vital.avgMs = 0;
+      vital.hint = '4초 넘게 쉬어서 새로 셉니다';
+    } else {
+      vital.hint = '';
+    }
+    vital.taps.push(now);
+    vital.total++;
+    if (vital.taps.length > VITAL_MAX_INT + 1) vital.taps = vital.taps.slice(vital.taps.length - (VITAL_MAX_INT + 1));
+    vitalCalc();
+    vitalPaint(true);
+  }
+  function vitalSubText() {
+    if (vital.total < 1) return '큰 버튼을 탭하면 바로 계산돼요';
+    if (vital.total === 1 || vital.value === null) return '계속 탭하세요 (' + vital.total + '회)';
+    return '탭 ' + vital.total + '회 · 평균 ' + (vital.avgMs / 1000).toFixed(2) + '초 간격';
+  }
+  function vitalPaint(hit) {
+    if (ui.tab !== 'vital') return;
+    var m = VITAL_MODES[vital.mode];
+    var num = document.getElementById('vitalNum');
+    var unit = document.getElementById('vitalUnit');
+    var sub = document.getElementById('vitalSub');
+    var hint = document.getElementById('vitalHint');
+    var pad = document.getElementById('vitalPad');
+    var padN = document.getElementById('vitalPadN');
+    if (num) {
+      num.textContent = vital.value === null ? '--' : String(vital.value);
+      num.classList.toggle('pending', vital.value === null);
+    }
+    if (unit) unit.textContent = m.unit;
+    if (sub) sub.textContent = vitalSubText();
+    if (hint) hint.textContent = vital.hint;
+    if (padN) padN.textContent = vital.total ? vital.total + '회' : '탭하세요';
+    if (pad && hit) {
+      pad.classList.remove('hit');
+      void pad.offsetWidth;
+      pad.classList.add('hit');
+    }
+  }
+  function vitalUse(field) {
+    if (!field) field = VITAL_MODES[vital.mode].field;
+    if (field !== 'hr' && field !== 'rr') field = VITAL_MODES[vital.mode].field;
+    if (vital.value === null) { toast('먼저 위 탭 카운터를 2번 이상 탭해 주세요'); return; }
+    vf[field] = String(vital.value);
+    var lbl = field === 'hr' ? '심박수' : '호흡수';
+    var u = field === 'hr' ? 'bpm' : '회/분';
+    render(true);
+    toast(lbl + ' ' + vital.value + ' ' + u + ' 칸에 넣었어요');
+  }
+  function vitalCopyText() {
+    var m = VITAL_MODES[vital.mode];
+    if (vital.value === null) return '';
+    return m.label + ' ' + vital.value + ' ' + m.unit + ' (탭 ' + vital.total + '회 · 평균 ' + (vital.avgMs / 1000).toFixed(2) + '초 간격)';
+  }
+  function vitalCopy() {
+    var text = vitalCopyText();
+    if (!text) { toast('복사할 측정값이 아직 없어요'); return; }
+    function fallback() {
+      var ok = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+        document.body.appendChild(ta); ta.select();
+        try { ta.setSelectionRange(0, ta.value.length); } catch (e0) {}
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+      toast(ok ? '복사했어요 · ' + text : '복사가 안 됐어요 — 화면의 숫자를 길게 눌러 복사해 주세요');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(text).then(function () { toast('복사했어요 · ' + text); }, fallback);
+        return;
+      } catch (e) {}
+    }
+    fallback();
+  }
+  function vNum(v) {
+    var s = String(v == null ? '' : v).trim().replace(/,/g, '.');
+    if (s === '') return null;
+    var n = parseFloat(s);
+    return isFinite(n) ? n : null;
+  }
+  function loadVitals() {
+    var out = [];
+    lsKeys().forEach(function (k) {
+      if (k.indexOf(PFX + 'vital.') !== 0) return;
+      var r = lsGet(k, null);
+      if (!r || typeof r !== 'object') return;
+      if (!r.id) r.id = k.slice((PFX + 'vital.').length);
+      out.push(r);
+    });
+    out.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+    return out;
+  }
+  function vFmtNum(v) {
+    if (v === null || v === undefined || v === '') return '';
+    var n = Number(v);
+    if (!isFinite(n)) return '';
+    return String(Math.round(n * 100) / 100);
+  }
+  function vitalSummary(r) {
+    var parts = [];
+    var w = vFmtNum(r.weight), tp = vFmtNum(r.temp), hr = vFmtNum(r.hr), rr = vFmtNum(r.rr);
+    var sbp = vFmtNum(r.sbp), dbp = vFmtNum(r.dbp);
+    if (w) parts.push(w + 'kg');
+    if (tp) parts.push(tp + '°C');
+    if (hr) parts.push('HR ' + hr);
+    if (rr) parts.push('RR ' + rr);
+    if (sbp || dbp) parts.push('BP ' + (sbp || '?') + '/' + (dbp || '?'));
+    if (r.mm) parts.push('점막 ' + r.mm);
+    if (r.crt) parts.push('CRT ' + r.crt);
+    return parts.join(' · ');
+  }
+  function vWhen(r) {
+    var d = null;
+    if (r.at) d = new Date(r.at);
+    if (!d || isNaN(d.getTime())) d = r.ts ? new Date(r.ts) : null;
+    if (!d || isNaN(d.getTime())) return '';
+    var hm = nowHM(d);
+    var ds = todayStr(d);
+    return ds === todayStr() ? hm : fmtMD(ds) + ' ' + hm;
+  }
+  function queueVitalToChart(rec) {
+    try {
+      var raw = localStorage.getItem(VITAL_QUEUE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) arr = [];
+      arr.push({
+        id: rec.id,
+        patient: rec.patient || '',
+        weight: rec.weight,
+        temp: rec.temp,
+        hr: rec.hr,
+        rr: rec.rr,
+        sbp: rec.sbp,
+        dbp: rec.dbp,
+        crt: rec.crt || null,
+        mm: rec.mm || null,
+        memo: rec.memo || '',
+        by: rec.by,
+        at: rec.at,
+        applied: false
+      });
+      localStorage.setItem(VITAL_QUEUE_KEY, JSON.stringify(arr));
+      return true;
+    } catch (e) { return false; }
+  }
+  function vitalSave() {
+    var now = new Date();
+    var rec = {
+      id: 'v_' + now.getTime() + '_' + Math.floor(Math.random() * 900 + 100),
+      patient: String(vf.patient || '').trim().slice(0, 80),
+      weight: vNum(vf.weight),
+      temp: vNum(vf.temp),
+      hr: vNum(vf.hr),
+      rr: vNum(vf.rr),
+      sbp: vNum(vf.sbp),
+      dbp: vNum(vf.dbp),
+      crt: vf.crt || '',
+      mm: vf.mm || '',
+      memo: String(vf.memo || '').trim().slice(0, 200),
+      by: worker(),
+      at: isoLocal(now),
+      ts: now.getTime()
+    };
+    var hasAny = rec.weight !== null || rec.temp !== null || rec.hr !== null || rec.rr !== null || rec.sbp !== null || rec.dbp !== null || !!rec.crt || !!rec.mm;
+    if (!hasAny) { toast('바이탈 값을 하나 이상 입력해 주세요'); return; }
+    var sent = false;
+    sent = queueVitalToChart(rec);
+    rec.sent = sent;
+    lsSet(PFX + 'vital.' + rec.id, rec);
+    vfReset();
+    vitalResetMeas();
+    ui.vDel = null;
+    render(true);
+    toast(sent ? VITAL_SENT_TOAST : VITAL_SENT_FAIL_TOAST);
+  }
+  function vRecHtml(r) {
+    var sum = vitalSummary(r);
+    var name = r.patient ? esc(r.patient) : '환자명 없음';
+    var sentTag = '';
+    if (r.sent) sentTag = '<span class="vr-tag">차트 전송됨</span>';
+    var main = '<div class="vrec-main">' +
+        '<div class="vrec-name">' + name + sentTag + '</div>' +
+        (sum ? '<div class="vrec-sum">' + esc(sum) + '</div>' : '') +
+        (r.memo ? '<div class="vrec-memo">' + esc(r.memo) + '</div>' : '') +
+        '<div class="vrec-meta">' + esc(r.by || '') + ' · ' + esc(vWhen(r)) + '</div>' +
+      '</div>';
+    if (ui.vDel === r.id) {
+      return '<li class="vrec" data-vid="' + esc(r.id) + '">' + main +
+        '<div class="vrec-confirm"><span>이 측정 기록을 지울까요?</span>' +
+        '<button type="button" class="btn" data-act="vital-del-cancel">취소</button>' +
+        '<button type="button" class="btn danger" data-act="vital-del-confirm" data-id="' + esc(r.id) + '">삭제</button></div>' +
+        '</li>';
+    }
+    return '<li class="vrec" data-vid="' + esc(r.id) + '"><div class="vrec-top">' + main +
+      '<button type="button" class="icbtn" data-act="vital-del-open" data-id="' + esc(r.id) + '" aria-label="측정 기록 삭제">' + glyph('trash') + '</button>' +
+      '</div></li>';
+  }
+  function vitalTabHtml() {
+    var m = VITAL_MODES[vital.mode];
+    var recs = loadVitals();
+    var recHtml = recs.length
+      ? '<ul class="vlist">' + recs.map(vRecHtml).join('') + '</ul>'
+      : '<div class="card empty">저장된 측정 기록이 아직 없어요.</div>';
+    function vfChips(list, key) {
+      return list.map(function (x) {
+        var on = vf[key] === x;
+        return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="vital-chip" data-key="' + key + '" data-v="' + esc(x) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(x) + '</button>';
+      }).join('');
+    }
+    var counterCard =
+      '<section class="card vital-card" aria-label="실시간 탭 카운터">' +
+        '<div class="vital-modes" role="group" aria-label="측정 종류">' +
+          '<button type="button" class="chip' + (vital.mode === 'resp' ? ' on' : '') + '" data-act="vital-mode" data-mode="resp" aria-pressed="' + (vital.mode === 'resp' ? 'true' : 'false') + '">호흡수 (회/분)</button>' +
+          '<button type="button" class="chip' + (vital.mode === 'hr' ? ' on' : '') + '" data-act="vital-mode" data-mode="hr" aria-pressed="' + (vital.mode === 'hr' ? 'true' : 'false') + '">심박수 (bpm)</button>' +
+        '</div>' +
+        '<p class="vital-guide">' + m.guide + '</p>' +
+        '<div class="vital-readout" aria-live="polite"><span class="vital-num' + (vital.value === null ? ' pending' : '') + '" id="vitalNum">' + (vital.value === null ? '--' : vital.value) + '</span><span class="vital-unit" id="vitalUnit">' + m.unit + '</span></div>' +
+        '<div class="vital-sub" id="vitalSub">' + esc(vitalSubText()) + '</div>' +
+        '<div class="vital-hint" id="vitalHint">' + esc(vital.hint) + '</div>' +
+        '<button type="button" class="vital-pad" id="vitalPad" data-act="vital-tap" aria-label="' + m.label + ' 탭 카운터 — 누를 때마다 1회">' + glyph('pulse') + '<span id="vitalPadN">' + (vital.total ? vital.total + '회' : '탭하세요') + '</span></button>' +
+        '<div class="vital-actions">' +
+          '<button type="button" class="btn" data-act="vital-reset">초기화</button>' +
+          '<button type="button" class="btn" data-act="vital-copy">복사</button>' +
+          '<button type="button" class="btn key" data-act="vital-use">이 값 넣기</button>' +
+        '</div>' +
+      '</section>';
+    var formCard =
+      '<section class="card vital-form" aria-label="기본 바이탈 입력">' +
+        '<h3>기본 바이탈 입력</h3>' +
+        '<div class="vf-grid">' +
+          '<label class="vf full"><span class="vf-lbl">환자명 · 호실</span><input class="inp vfin" id="vPatient" data-vf="patient" type="text" autocomplete="off" placeholder="예: 초코 / 입원 3번" value="' + esc(vf.patient) + '"></label>' +
+          '<label class="vf"><span class="vf-lbl">체중 (kg)</span><input class="inp vfin" id="vWeight" data-vf="weight" type="number" inputmode="decimal" step="0.1" min="0" autocomplete="off" placeholder="5.4" value="' + esc(vf.weight) + '"></label>' +
+          '<label class="vf"><span class="vf-lbl">체온 (°C)</span><input class="inp vfin" id="vTemp" data-vf="temp" type="number" inputmode="decimal" step="0.1" autocomplete="off" placeholder="38.6" value="' + esc(vf.temp) + '"></label>' +
+          '<div class="vf full"><span class="vf-lbl">심박수 (bpm)</span><div class="vf-row"><input class="inp vfin" id="vHr" data-vf="hr" type="number" inputmode="numeric" step="1" min="0" autocomplete="off" placeholder="120" value="' + esc(vf.hr) + '"><button type="button" class="vf-chip" data-act="vital-use" data-field="hr">탭값 넣기</button></div></div>' +
+          '<div class="vf full"><span class="vf-lbl">호흡수 (회/분)</span><div class="vf-row"><input class="inp vfin" id="vRr" data-vf="rr" type="number" inputmode="numeric" step="1" min="0" autocomplete="off" placeholder="28" value="' + esc(vf.rr) + '"><button type="button" class="vf-chip" data-act="vital-use" data-field="rr">탭값 넣기</button></div></div>' +
+          '<div class="vf full"><span class="vf-lbl">혈압 (mmHg)</span><div class="vf-pair"><input class="inp vfin" id="vSbp" data-vf="sbp" type="number" inputmode="numeric" step="1" min="0" autocomplete="off" placeholder="수축기" aria-label="수축기 혈압" value="' + esc(vf.sbp) + '"><input class="inp vfin" id="vDbp" data-vf="dbp" type="number" inputmode="numeric" step="1" min="0" autocomplete="off" placeholder="이완기" aria-label="이완기 혈압" value="' + esc(vf.dbp) + '"></div></div>' +
+          '<div class="vf full"><span class="vf-lbl">점막색 (선택)</span><div class="vf-chips" role="group" aria-label="점막색">' + vfChips(VITAL_MM, 'mm') + '</div></div>' +
+          '<div class="vf full"><span class="vf-lbl">CRT (선택)</span><div class="vf-chips" role="group" aria-label="CRT">' + vfChips(VITAL_CRT, 'crt') + '</div></div>' +
+          '<label class="vf full"><span class="vf-lbl">메모 (선택)</span><input class="inp vfin" id="vMemo" data-vf="memo" type="text" autocomplete="off" maxlength="200" placeholder="예: 오전부터 식욕 떨어짐" value="' + esc(vf.memo) + '"></label>' +
+        '</div>' +
+        '<button type="button" class="btn key vf-save" data-act="vital-save">' + esc(VITAL_SAVE_LABEL) + '</button>' +
+      '</section>';
+    var recSect = '<div class="vital-sect"><div class="sect-head"><h3>최근 측정 기록</h3></div>' + recHtml + '</div>';
+    return '<div class="tab-head"><div><h2>측정</h2><div class="tab-sub">탭 템포로 호흡수·심박수를 재고, 기본 바이탈을 한 번에 기록해요</div></div></div>' +
+      '<div class="tab-body">' +
+        '<div class="vital-cols">' + counterCard + formCard + '</div>' +
+        recSect +
+      '</div>';
+  }
+
+  /* ============================================================
      사진 라이트박스
      ============================================================ */
   function renderLightbox() {
@@ -3255,6 +3666,7 @@
     if (ui.tab === 'handoff') return handoffHtml();
     if (ui.tab === 'orders') return ordersHtml();
     if (ui.tab === 'schedule') return scheduleHtml();
+    if (ui.tab === 'vital') return vitalTabHtml();
     return checklistHtml();
   }
   function restoreFocus() {
@@ -3327,12 +3739,22 @@
     ui.sfRen = null;
     ui.sfBanner = '';
     ui.sfBannerErr = false;
+    ui.vDel = null;
     render(false);
   }
   function toggleTheme() {
     lsSet(K.theme, currentTheme() === 'dark' ? 'light' : 'dark');
     render(true);
   }
+
+  // 탭 카운터는 pointerdown 으로 즉시 반응한다 (지연 없이 카운트).
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-act="vital-tap"]') : null;
+    if (!t) return;
+    if (typeof e.button === 'number' && e.button !== 0) return;
+    if (e.preventDefault) e.preventDefault();
+    vitalTap();
+  }, { passive: false });
 
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
@@ -3497,6 +3919,41 @@
         break;
       }
       case 'lb-close': closeLightbox(); break;
+      case 'vital-tap':
+        // 포인터 탭은 pointerdown 에서 이미 처리한다. 키보드(Enter·Space)로 누를 때만 여기서 센다.
+        if (e.detail === 0) vitalTap();
+        break;
+      case 'vital-mode': {
+        if (VITAL_MODES[ds.mode] && vital.mode !== ds.mode) {
+          vital.mode = ds.mode;
+          ssSet(PFX + 'vital.mode', vital.mode);
+          vitalResetMeas();
+          render(true);
+        }
+        break;
+      }
+      case 'vital-reset':
+        vitalResetMeas();
+        vitalPaint(false);
+        toast('탭 카운터를 초기화했어요');
+        break;
+      case 'vital-copy': vitalCopy(); break;
+      case 'vital-use': vitalUse(ds.field || ''); break;
+      case 'vital-chip': {
+        var vck = (ds.key === 'mm' || ds.key === 'crt') ? ds.key : '';
+        if (vck) { vf[vck] = (vf[vck] === ds.v) ? '' : ds.v; render(true); }
+        break;
+      }
+      case 'vital-save': vitalSave(); break;
+      case 'vital-del-open': ui.vDel = ds.id || null; render(true); break;
+      case 'vital-del-cancel': ui.vDel = null; render(true); break;
+      case 'vital-del-confirm': {
+        if (ui.vDel) lsDel(PFX + 'vital.' + ui.vDel);
+        ui.vDel = null;
+        render(true);
+        toast('측정 기록을 지웠어요');
+        break;
+      }
     }
   });
 
@@ -3509,6 +3966,8 @@
       ssSet(PFX + 'msgdraft', el.value);
     } else if (el.id === 'chatInput') {
       ssSet(PFX + 'chat.draft', el.value);
+    } else if (el.dataset && el.dataset.vf && vf.hasOwnProperty(el.dataset.vf)) {
+      vf[el.dataset.vf] = el.value;
     }
   });
 
@@ -3567,7 +4026,7 @@
   window.addEventListener('storage', function (e) {
     if (!e || !e.key) return;
     var hit = e.key.indexOf(PFX) === 0;
-    hit = hit || e.key === SHARED_MSG;
+    hit = hit || e.key === SHARED_MSG || e.key === VITAL_QUEUE_KEY;
     if (hit) {
       if (ui.tab === 'chat' && ui.openRoom && e.key.indexOf(PFX + 'chat.') === 0) markChatRead(ui.openRoom);
       render(true);

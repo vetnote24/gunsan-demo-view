@@ -3050,3 +3050,77 @@ table.cost-tbl td { padding: 3px 3px; }
 .rxset-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
 .rxset-bar .rxset-edit-btn { min-height: 24px; height: 24px; padding: 0 8px; font-size: 10.5px; line-height: 1; }
 .rxset-chips { gap: 3px 4px; }
+/* 2026-12-31 · ⑦ 어플관리 › 보호자 기록(내 아이 기록하기) 조회 — 필터 칩 · 인라인 SVG 추이 · 날짜별 리스트 */
+.ov-toolbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ov-toolbar .hits { margin: 0; }
+.ov-petchips, .ov-metchips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ov-chart { background: var(--fill); border-radius: 14px; padding: 10px 12px 8px; margin-bottom: 8px; min-width: 0; }
+.ov-chart-hd { display: flex; align-items: baseline; gap: 6px; font-size: 13px; margin-bottom: 4px; }
+.ov-chart-hd .sub { font-size: 11.5px; color: var(--quiet); font-weight: 700; }
+.ov-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 2px; }
+.ov-now-val { font-size: 22px; font-weight: 900; letter-spacing: -0.02em; }
+.ov-now-val small { font-size: 11.5px; font-weight: 800; color: var(--quiet); margin-left: 3px; }
+.ov-now-date { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+.ov-delta { font-size: 11.5px; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: var(--card); color: var(--quiet); }
+.ov-delta.up { color: #1D4ED8; background: rgba(37, 99, 235, 0.12); }
+.ov-delta.down { color: #B91C1C; background: rgba(220, 38, 38, 0.12); }
+.ov-svg { display: block; width: 100%; height: auto; max-height: 170px; }
+.ov-grid { stroke: var(--line); stroke-width: 1; }
+.ov-axisy { font-size: 9px; fill: var(--quiet); font-weight: 700; }
+.ov-line { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ov-dot { fill: var(--card); stroke: var(--blue); stroke-width: 2; }
+.ov-dot-last { fill: var(--blue); }
+.ov-ptv { font-size: 9.5px; fill: var(--text); font-weight: 800; }
+.ov-axis { display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; font-weight: 700; color: var(--quiet); margin-top: 2px; }
+.ov-graph-note { margin: -2px 0 8px; }
+.ov-list { display: flex; flex-direction: column; gap: 6px; }
+.ov-row { background: var(--fill); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.ov-row-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.ov-date { font-size: 13px; font-weight: 900; }
+.ov-pet { font-size: 11px; }
+.ov-vals { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
+.ov-v { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.ov-memo { margin-top: 4px; font-size: 12px; color: var(--quiet); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (prefers-color-scheme: dark) {
+  .ov-delta.up { color: #93C5FD; background: rgba(96, 165, 250, 0.18); }
+  .ov-delta.down { color: #FCA5A5; background: rgba(248, 113, 113, 0.20); }
+  .ov-line { stroke: #60A5FA; }
+  .ov-dot { fill: var(--card); stroke: #60A5FA; }
+  .ov-dot-last { fill: #60A5FA; }
+}
+/* 2026-12-31 · ③ 진료 O — 내부 앱 측정 대기 스트립 */
+.vq-wrap:empty { display: none; }
+.vq-strip { display: flex; flex-direction: column; gap: 5px; margin: 0 0 6px; padding: 7px 9px; border-radius: 12px; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.25); }
+.vq-cap { font-size: 11.5px; font-weight: 900; color: var(--blue); }
+.vq-cap .sub { font-weight: 700; color: var(--quiet); margin-left: 4px; }
+.vq-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.vq-txt { min-width: 0; flex: 1 1 160px; font-size: 12.5px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.vq-meta { font-weight: 700; }
+.vq-acts { display: inline-flex; gap: 4px; flex: none; }
+.vq-acts .btn { min-height: 28px; padding: 0 9px; font-size: 12px; }
+@media (prefers-color-scheme: dark) {
+  .vq-strip { background: rgba(96, 165, 250, 0.12); border-color: rgba(96, 165, 250, 0.35); }
+  .vq-cap { color: #93C5FD; }
+}
+/* 2026-12-31 · ⑦ 어플관리 하위 탭 7개(보호자 기록 추가) */
+.subtabs.seven { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .subtabs.seven { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .subtabs.seven { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+/* 2026-12-31 · 아이 상태(6종) · 보호자 앱 표시(3종) — ② 접수 · ③ 진료 2열 (항시 주의사항 바로 아래) */
+.petflag-field { margin-bottom: 10px; }
+.petflag-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 380px) { .petflag-row { grid-template-columns: minmax(0, 1fr); } }
+.petflag-col { min-width: 0; }
+.petflag-lbl { display: block; margin-bottom: 3px; font-size: 12px; font-weight: 800; color: var(--text); }
+.petflag-sel { width: 100%; min-height: 36px; }
+.petflag-note { margin-top: 3px; font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 1.35; overflow-wrap: anywhere; }
+.petflag-note.red { color: var(--red); }
+/* 기억함으로 보내기 확인 모달(sheet mini) */
+.memorial-confirm { display: flex; flex-direction: column; gap: 6px; }
+.memorial-lead { font-size: 14.5px; font-weight: 900; line-height: 1.45; margin: 2px 0 4px; }
+.memorial-kv { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+.memorial-kv span { flex: 0 0 46px; color: var(--quiet); font-weight: 800; font-size: 11.5px; }
+.memorial-kv b { min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
+.memorial-note { margin: 6px 0 4px; line-height: 1.5; }
+.memorial-btns { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 6px; }
+.memorial-btns .btn { min-height: 38px; }
