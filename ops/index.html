@@ -1126,6 +1126,15 @@
   .ipv-obtn { flex: none; min-height: 44px; padding: 0 13px; border-radius: 11px; background: var(--key); color: var(--on-key); font-size: 12.5px; font-weight: 800; white-space: nowrap; transition: transform .12s ease-out; }
   .ipv-obtn:active { transform: scale(.96); }
   .ipv-obtn.alt { background: var(--fill-2); color: var(--text); }
+  .ipv-sched-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 6px; padding-top: 9px; border-top: 1px dashed var(--hair); }
+  .ipv-sched-hd b { font-size: 12.5px; font-weight: 800; }
+  .ipv-sched-hd small { font-size: 11px; color: var(--quiet); font-weight: 600; }
+  .ipv-order.ipv-sched { align-items: flex-start; }
+  .ipv-sched .ipv-ob span.ipv-stimes { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }
+  .ipv-stime { display: inline-flex; align-items: center; min-height: 22px; padding: 0 6px; border-radius: 7px; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; background: #FFF0A0; color: #4A3B00; }
+  .ipv-stime.next { box-shadow: inset 0 0 0 1.5px #C79A00; }
+  .ipv-stime.done { background: var(--green-soft); color: var(--green); text-decoration: line-through; opacity: .9; }
+  .ipv-obtn[disabled] { opacity: .65; }
   .ipv-latest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .ipv-lv { background: var(--fill); border-radius: 10px; padding: 6px 4px; text-align: center; min-width: 0; }
   .ipv-lv .k { font-size: 10.5px; color: var(--quiet); font-weight: 700; }
@@ -4090,6 +4099,7 @@
   ];
   var INP_KIND = {
     vital: { label: '바이탈', icon: '🩺', dot: 'v', title: '바이탈 측정' },
+    rr:    { label: '호흡수(RR)', icon: '🌬️', dot: 'v', title: '호흡수(RR)' },
     med:   { label: '주사·내복', icon: '💉', dot: 'm', title: '주사·내복' },
     fluid: { label: '수액 변경', icon: '💧', dot: 'm', title: '수액 변경' },
     elim:  { label: '배뇨·배변', icon: '🚽', dot: 'u', title: '배뇨·배변' },
@@ -4305,6 +4315,85 @@
       '<button type="button" class="ipv-obtn' + (prn ? ' alt' : '') + '" data-act="ip-ord-done" data-id="' + esc(o.id) + '" aria-label="' + esc(o.text + (prn ? ' 기록' : ' 완료')) + '">' + (prn ? '기록' : '완료') + '</button>' +
       '</div>';
   }
+  /* ============================================================
+     2027-01-01 · [주차장 28] 🩺 차트 PC 시간표(형광펜 예정) → /ops/ 입원 예정 오더 카드 연동
+       · chart.schedule = { rowId: [9,10,…] } (차트 ⑤ 입원 시간표에서 형광펜으로 칠한 예정)
+       · 완료하면 같은 날짜 차트 entries 에 rowId·schedHour 로 저장 → 차트 시간표 칸이 초록 ✓ 로 전환
+  ============================================================ */
+  var INP_SHEET_ROWS = [
+    { id: 'vital', label: '바이탈 T/P/R/BP', kind: 'vital' },
+    { id: 'rr', label: '호흡수(RR)', kind: 'rr' },
+    { id: 'fluid', label: '수액 변경', kind: 'fluid' },
+    { id: 'med', label: '주사·내복', kind: 'med' },
+    { id: 'elim', label: '배뇨·배변', kind: 'elim' },
+    { id: 'feed', label: '식욕·구토', kind: 'feed' }
+  ];
+  function inpSheetRowMap(rec) {
+    var map = {};
+    INP_SHEET_ROWS.forEach(function (r) { map[r.id] = { id: r.id, label: r.label, kind: r.kind }; });
+    ((rec && rec.orders) || []).forEach(function (o) {
+      if (o && o.id) map['ord:' + o.id] = { id: 'ord:' + o.id, label: o.text || '예정 오더', kind: 'order', orderId: o.id };
+    });
+    ((rec && rec.sheetRows) || []).forEach(function (r) {
+      if (r && r.id && r.label) map[r.id] = { id: r.id, label: r.label, kind: r.kind || 'med' };
+    });
+    return map;
+  }
+  function inpEntryCellHour(e) {
+    return (e && e.schedHour != null && e.schedHour !== '') ? Number(e.schedHour) : new Date(Number(e && e.ts) || 0).getHours();
+  }
+  function inpEntryMatchesRow(e, row) {
+    if (!e || !row) return false;
+    if (row.orderId) return e.kind === 'order' && e.orderId === row.orderId;
+    if (e.rowId) return e.rowId === row.id;
+    if (row.id === 'vital') return e.kind === 'vital';
+    if (row.id === 'rr') return e.kind === 'vital' && e.vitals && String(e.vitals.r || '').trim() !== '';
+    return e.kind === row.kind;
+  }
+  function inpSchedHours(chart, rowId) {
+    var arr = (chart && chart.schedule && Array.isArray(chart.schedule[rowId])) ? chart.schedule[rowId] : [];
+    var out = [];
+    arr.forEach(function (h) { h = Number(h); if (h >= 0 && h <= 23 && out.indexOf(h) === -1) out.push(h); });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  function inpSchedItemsHtml(rec, entries, sel, today) {
+    var chart = rec && rec.charts && rec.charts[sel];
+    var sch = (chart && chart.schedule && typeof chart.schedule === 'object') ? chart.schedule : {};
+    var rowMap = inpSheetRowMap(rec);
+    var items = [];
+    var nowH = new Date().getHours();
+    Object.keys(sch).forEach(function (rowId) {
+      var hours = inpSchedHours(chart, rowId);
+      if (!hours.length) return;
+      var row = rowMap[rowId] || { id: rowId, label: rowId, kind: 'memo' };
+      var doneMap = {};
+      (entries || []).forEach(function (e) {
+        if (!inpEntryMatchesRow(e, row)) return;
+        var h = inpEntryCellHour(e);
+        if (hours.indexOf(h) !== -1 && !doneMap[h]) doneMap[h] = e;
+      });
+      var done = hours.filter(function (h) { return !!doneMap[h]; });
+      var pending = hours.filter(function (h) { return !doneMap[h]; });
+      var next = pending.length ? pending[0] : -1;
+      var dueCls = next < 0 ? '' : ((sel === today && next <= nowH) ? ' late' : ' soon');
+      var chips = hours.map(function (h) {
+        var st = doneMap[h] ? ' done' : (h === next ? ' next' : '');
+        return '<span class="ipv-stime' + st + '">' + pad2(h) + ':00</span>';
+      }).join('');
+      var meta = '예정 ' + hours.length + '개 · 완료 ' + done.length + (next >= 0 ? (' · 다음 ' + pad2(next) + ':00') : ' · 모두 완료') + (sel === today ? '' : (' · ' + fmtMD(sel)));
+      items.push('<div class="ipv-order ipv-sched" data-sched-row="' + esc(rowId) + '">' +
+        '<div class="ipv-due' + dueCls + '">' + (next >= 0 ? (pad2(next) + ':00<br>예정') : ('완료<br>' + done.length + '/' + hours.length)) + '</div>' +
+        '<div class="ipv-ob"><b>🖍️ ' + esc(row.label) + '</b>' +
+          '<span class="ipv-stimes">' + chips + '</span>' +
+          '<span>' + esc(meta) + '</span></div>' +
+        (next >= 0
+          ? '<button type="button" class="ipv-obtn" data-act="ip-sched-done" data-row="' + esc(rowId) + '" data-hour="' + next + '" aria-label="' + esc(row.label + ' ' + pad2(next) + ':00 완료') + '">완료</button>'
+          : '<button type="button" class="ipv-obtn alt" disabled aria-label="모두 완료">✓ 완료</button>') +
+        '</div>');
+    });
+    if (!items.length) return '';
+    return '<div class="ipv-sched-hd"><b>🖍️ 형광펜 예정</b><small>🩺 차트 시간표에서 칠한 예정 시각</small></div>' + items.join('');
+  }
   function inpListCardHtml(r, d, now, today) {
     var rec = d.patients[r.key] || null;
     var cautions = rec && Array.isArray(rec.cautions) ? rec.cautions : (r.deriveCautions || []).map(function (t, i) { return { id: 'd' + i, text: t }; });
@@ -4390,10 +4479,13 @@
         (sel !== today ? '<div class="ipv-note">지정 시각은 선택한 <b>' + fmtMD(sel) + '</b> 입원차트에 저장돼요</div>' : '') +
       '</section>';
     }
-    var ordHtml = orders.length ? orders.map(function (o) { return inpOrderRowHtml(o, now, today); }).join('') :
-      '<div class="ipv-empty">예정 오더가 없어요 — 🩺 차트 ⑤ 입원에서 오더를 추가하면 여기에 바로 보여요</div>';
-    var ordersCard = isArch ? '' : '<section class="ipv-card" id="ipvOrders"><div class="ipv-ch"><h3>📌 예정 오더 (다음 할 일)</h3><small>고정 시간 없이 개별 간격</small></div>' + ordHtml + '</section>';
     var entries = inpEntries(rec, sel);
+    /* 2027-01-01 · [주차장 28] 차트 시간표 형광펜 예정을 예정 오더 카드에 합쳐서 표시(1탭 완료) */
+    var schedHtml = isArch ? '' : inpSchedItemsHtml(rec, entries, sel, today);
+    var ordHtml = orders.length ? orders.map(function (o) { return inpOrderRowHtml(o, now, today); }).join('') :
+      (schedHtml ? '' : '<div class="ipv-empty">예정 오더가 없어요 — 🩺 차트 ⑤ 입원에서 오더를 추가하면 여기에 바로 보여요</div>');
+    if (schedHtml) ordHtml += schedHtml;
+    var ordersCard = isArch ? '' : '<section class="ipv-card" id="ipvOrders"><div class="ipv-ch"><h3>📌 예정 오더 (다음 할 일)</h3><small>개별 간격 + 🖍️ 형광펜 예정</small></div>' + ordHtml + '</section>';
     var vit = inpLatestVitals(entries);
     var latest = '<div class="ipv-latest" id="ipvLatest">' +
       inpVitalLv('T', 'T', vit.t) + inpVitalLv('P', 'P', vit.p) + inpVitalLv('R', 'R', vit.r) + inpVitalLv('BP', 'BP', vit.bp) + '</div>';
@@ -4925,8 +5017,53 @@
         toast((oPrn ? '기록' : '완료') + ' · ' + oord.text + ' → ' + oHm + ' 타임라인');
         break;
       }
+      /* 2027-01-01 · [주차장 28] 차트 시간표 형광펜 예정 1탭 완료 — 다음 미완료 예정 시각(hour)에 완료 기록 */
+      case 'ip-sched-done': {
+        var sdd = inpLoad();
+        var srr = inpRosterByKey(ui.ipKey) || (sdd.patients[ui.ipKey] ? inpFromRecord(sdd.patients[ui.ipKey]) : null);
+        if (!srr) break;
+        var srec = inpEnsurePatient(sdd, srr);
+        var sSel = /^\d{4}-\d{2}-\d{2}$/.test(ui.ipDate || '') ? ui.ipDate : todayStr();
+        var sRowId = ds.row || '';
+        var sRow = inpSheetRowMap(srec)[sRowId];
+        if (!sRow) { toast('예정 항목을 찾을 수 없어요'); break; }
+        var sHours = inpSchedHours(srec.charts && srec.charts[sSel], sRowId);
+        if (!sHours.length) { toast('형광펜 예정이 없어요'); break; }
+        var sEntries = inpEntries(srec, sSel);
+        var sNext = -1;
+        sHours.forEach(function (h) {
+          if (sNext !== -1) return;
+          var hit = false;
+          sEntries.forEach(function (e) { if (inpEntryMatchesRow(e, sRow) && inpEntryCellHour(e) === h) hit = true; });
+          if (!hit) sNext = h;
+        });
+        if (sNext === -1) { toast('이미 모든 예정 시각을 완료했어요'); break; }
+        var sNowMs = Date.now();
+        var sTs = (sSel === todayStr()) ? sNowMs : inpHmTs(sSel, nowHM(new Date(sNowMs)));
+        var sHm = nowHM(new Date(sTs));
+        var sDate = sSel;
+        var sOrderId = sRow.orderId || '';
+        var sDetail = '예정 ' + pad2(sNext) + ':00 완료';
+        if (sOrderId) {
+          var sOrd = null;
+          (srec.orders || []).forEach(function (o) { if (o.id === sOrderId) sOrd = o; });
+          if (sOrd) {
+            sDetail = (sOrd.interval === 'prn' ? '수시 기록' : (inpIntervalLabel(sOrd.interval) + ' 오더 완료')) + (sOrd.note ? ' · ' + sOrd.note : '') + ' · 예정 ' + pad2(sNext) + ':00';
+            if (!sOrd.lastDoneAt || sTs > Number(sOrd.lastDoneAt)) { sOrd.lastDoneAt = sTs; sOrd.lastDoneBy = worker(); }
+          }
+        }
+        var sEntry = { id: inpUid('t_'), ts: sTs, hm: sHm, date: sDate, kind: sRow.kind || 'memo', title: sRow.label, detail: sDetail, by: worker(), rowId: sRow.id, schedHour: sNext };
+        if (sOrderId) sEntry.orderId = sOrderId;
+        inpAddEntry(srec, sDate, sEntry);
+        inpSave(sdd);
+        ui.ipDate = sDate;
+        render(true);
+        toast('완료 · ' + sRow.label + ' ' + pad2(sNext) + ':00 → ' + sHm + ' 기록');
+        break;
+      }
     }
   });
+
 
   document.addEventListener('input', function (e) {
     var el = e.target;

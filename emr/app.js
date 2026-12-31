@@ -16137,6 +16137,7 @@
   ];
   var IPC_KIND = {
     vital: { label: '바이탈', dot: 'v', title: '바이탈 측정' },
+    rr:    { label: '호흡수(RR)', dot: 'v', title: '호흡수(RR)' },
     med:   { label: '주사·내복', dot: 'm', title: '주사·내복' },
     fluid: { label: '수액 변경', dot: 'm', title: '수액 변경' },
     elim:  { label: '배뇨·배변', dot: 'u', title: '배뇨·배변' },
@@ -16146,7 +16147,8 @@
   };
   var IPC_STATUS_LABEL = { hospitalized: '입원 중', watch: '집중 관찰', discharge_ready: '퇴원 대기', hotel: '호텔', daycare: '데이케어' };
   /* 2027-01-01 · [주차장 27] time = 기록 시각 직접 지정('' = 지금 시각 자동), editId = 시각 수정 중인 기록 */
-  var ipcState = { key: '', date: '', time: '', editId: '' };
+  /* 2027-01-01 · [주차장 28] view = sheet(시간표)|timeline, mode = pen(형광펜)|done(완료·기록), pop = 칸 완료 입력 팝오버, addRow = 항목 추가 입력 열림 */
+  var ipcState = { key: '', date: '', time: '', editId: '', view: 'sheet', mode: 'pen', pop: null, addRow: false };
 
   function ipcPad2(n) { return n < 10 ? '0' + n : '' + n; }
   function ipcHm(ts) { var d = new Date(Number(ts) || Date.now()); return ipcPad2(d.getHours()) + ':' + ipcPad2(d.getMinutes()); }
@@ -16176,19 +16178,30 @@
   }
   document.addEventListener('input', function (e) {
     var el = e.target;
+    /* 2027-01-01 · [주차장 28] 시간표 완료 팝오버 입력값 보존(리렌더돼도 안 날아가게) */
+    if (el && (el.id === 'ipcPopVal' || el.id === 'ipcPopTime')) {
+      if (ipcState.pop) { if (el.id === 'ipcPopVal') ipcState.pop.val = el.value; else ipcState.pop.time = el.value; }
+      return;
+    }
     if (!el || el.id !== 'ipcTime') return;
     el.setAttribute('data-touched', '1');
     ipcSyncTime();
     var qst = document.getElementById('ipcTimeStat');
     if (qst) qst.textContent = (ipcState.time ? '지정 ' + ipcState.time : '지금 시각') + ' · ' + (ipcState.date ? ipcMd(ipcState.date) : ipcMd(ipcYmd(Date.now()))) + ' 차트';
   });
-  function ipcAddEntry(rec, dateStr, entry) {
+  /* 2027-01-01 · [주차장 28] 날짜 차트 보장 — 기존 필드 그대로 + schedule(형광펜 예정 { rowId: [시(hour)…] }) 만 추가 */
+  function ipcEnsureChart(rec, dateStr) {
     if (!rec.charts || typeof rec.charts !== 'object') rec.charts = {};
     if (!rec.charts[dateStr] || typeof rec.charts[dateStr] !== 'object') rec.charts[dateStr] = { date: dateStr, createdAt: Date.now(), createdBy: actorName() || '', entries: [] };
     if (!Array.isArray(rec.charts[dateStr].entries)) rec.charts[dateStr].entries = [];
-    rec.charts[dateStr].entries.push(entry);
-    if (rec.charts[dateStr].entries.length > 400) rec.charts[dateStr].entries.splice(0, rec.charts[dateStr].entries.length - 400);
-    rec.charts[dateStr].updatedAt = entry.ts || Date.now();
+    if (!rec.charts[dateStr].schedule || typeof rec.charts[dateStr].schedule !== 'object') rec.charts[dateStr].schedule = {};
+    return rec.charts[dateStr];
+  }
+  function ipcAddEntry(rec, dateStr, entry) {
+    var ipcCh = ipcEnsureChart(rec, dateStr);
+    ipcCh.entries.push(entry);
+    if (ipcCh.entries.length > 400) ipcCh.entries.splice(0, ipcCh.entries.length - 400);
+    ipcCh.updatedAt = entry.ts || Date.now();
     return entry;
   }
   function ipcFindEntry(d, key, id) {
@@ -16369,6 +16382,201 @@
     var hi = !!(v && ipcVitalHi(k, v));
     return '<div class="ipc-lv' + (hi ? ' hi' : '') + '"><div class="k">최근 ' + esc(label) + '</div><div class="v">' + esc(v || '—') + '</div></div>';
   }
+  /* ============================================================
+     2027-01-01 · [주차장 28] PC 입원 플로우시트 — 항목 행 × 00~23시 시간표 · 형광펜 예정 · 완료 칸
+       · 기본 행 6개 + 예정 오더(rec.orders) 행 자동 동기화 + 사용자 추가 항목(rec.sheetRows)
+       · 형광펜 예정: 날짜 차트 chart.schedule = { rowId: [9,10,…] } — /ops/ 입원 예정 오더 카드와 실시간 연동
+       · 완료 기록: 같은 날짜 차트 entries (기존 스키마 유지 + 선택 필드 rowId·schedHour)
+  ============================================================ */
+  var IPC_SHEET_ROWS = [
+    { id: 'vital', label: '바이탈 T/P/R/BP', kind: 'vital' },
+    { id: 'rr', label: '호흡수(RR)', kind: 'rr' },
+    { id: 'fluid', label: '수액 변경', kind: 'fluid' },
+    { id: 'med', label: '주사·내복', kind: 'med' },
+    { id: 'elim', label: '배뇨·배변', kind: 'elim' },
+    { id: 'feed', label: '식욕·구토', kind: 'feed' }
+  ];
+  function ipcHourLabel(h) { return ipcPad2(h) + '시'; }
+  function ipcSheetRows(rec) {
+    var rows = IPC_SHEET_ROWS.map(function (r) { return { id: r.id, label: r.label, kind: r.kind }; });
+    ((rec && rec.orders) || []).forEach(function (o) {
+      if (o && o.id) rows.push({ id: 'ord:' + o.id, label: o.text || '예정 오더', kind: 'order', orderId: o.id, interval: o.interval || '' });
+    });
+    ((rec && rec.sheetRows) || []).forEach(function (r) {
+      if (r && r.id && r.label) rows.push({ id: r.id, label: r.label, kind: r.kind || 'med', isCustom: true });
+    });
+    return rows;
+  }
+  function ipcSheetRowById(rec, rowId) {
+    var rows = ipcSheetRows(rec);
+    for (var i = 0; i < rows.length; i++) if (rows[i].id === rowId) return rows[i];
+    return null;
+  }
+  function ipcEntryCellHour(e) {
+    return (e && e.schedHour != null && e.schedHour !== '') ? Number(e.schedHour) : new Date(Number(e && e.ts) || 0).getHours();
+  }
+  function ipcEntryMatchesRow(e, row) {
+    if (!e || !row) return false;
+    if (row.orderId) return e.kind === 'order' && e.orderId === row.orderId;
+    if (e.rowId) return e.rowId === row.id;
+    if (row.id === 'vital') return e.kind === 'vital';
+    if (row.id === 'rr') return e.kind === 'vital' && e.vitals && String(e.vitals.r || '').trim() !== '';
+    return e.kind === row.kind;
+  }
+  function ipcSheetCellMap(entries, row) {
+    var map = {};
+    (entries || []).forEach(function (e) {
+      if (!ipcEntryMatchesRow(e, row)) return;
+      var h = ipcEntryCellHour(e);
+      if (!(h >= 0 && h <= 23)) return;
+      if (!map[h] || (Number(e.ts) || 0) > (Number(map[h].ts) || 0)) map[h] = e;
+    });
+    return map;
+  }
+  function ipcSchedHours(chart, rowId) {
+    var arr = (chart && chart.schedule && Array.isArray(chart.schedule[rowId])) ? chart.schedule[rowId] : [];
+    var out = [];
+    arr.forEach(function (h) { h = Number(h); if (h >= 0 && h <= 23 && out.indexOf(h) === -1) out.push(h); });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  function ipcHourRange(hrs) {
+    if (!hrs || !hrs.length) return '';
+    var s = hrs.slice().sort(function (a, b) { return a - b; });
+    var contiguous = true;
+    for (var i = 1; i < s.length; i++) if (s[i] !== s[i - 1] + 1) { contiguous = false; break; }
+    if (s.length === 1) return ipcPad2(s[0]) + '시';
+    if (contiguous) return ipcPad2(s[0]) + '~' + ipcPad2(s[s.length - 1]) + '시';
+    return s.map(function (h) { return ipcPad2(h); }).join(', ') + '시';
+  }
+  function ipcSheetBoxHtml(rec, chart, entries, sel, dateChips) {
+    var view = ipcState.view === 'timeline' ? 'timeline' : 'sheet';
+    var mode = ipcState.mode === 'done' ? 'done' : 'pen';
+    var tog = '<div class="ipc-viewtog" role="tablist" aria-label="입원 차트 보기 전환">' +
+      '<button type="button" class="ipc-vt' + (view === 'sheet' ? ' is-on' : '') + '" data-ipc-act="view-set" data-view="sheet" role="tab" aria-selected="' + (view === 'sheet' ? 'true' : 'false') + '">시간표</button>' +
+      '<button type="button" class="ipc-vt' + (view === 'timeline' ? ' is-on' : '') + '" data-ipc-act="view-set" data-view="timeline" role="tab" aria-selected="' + (view === 'timeline' ? 'true' : 'false') + '">타임라인</button>' +
+      '</div>';
+    var hd = '<div class="ipc-sheet-hd"><div><h4>🖍️ 입원 플로우시트 <span class="ipc-sheet-sub">' + (view === 'sheet' ? '항목 × 00~23시 · 톡톡/드래그 형광펜' : '타임라인 보기 · 시각 지정 입력 그대로') + '</span></h4></div>' + tog + '</div>';
+    if (view !== 'sheet') return '<section class="ipc-box ipc-sheetbox" id="ipcSheetBox">' + hd + '</section>';
+    var tools = '<div class="ipc-sheet-tools" id="ipcSheetTools">' +
+      '<div class="ipc-modetog" role="group" aria-label="시간표 입력 모드">' +
+        '<button type="button" class="ipc-mt pen' + (mode === 'pen' ? ' is-on' : '') + '" data-ipc-act="mode-set" data-mode="pen" aria-pressed="' + (mode === 'pen' ? 'true' : 'false') + '">🖍️ 형광펜(예정)</button>' +
+        '<button type="button" class="ipc-mt done' + (mode === 'done' ? ' is-on' : '') + '" data-ipc-act="mode-set" data-mode="done" aria-pressed="' + (mode === 'done' ? 'true' : 'false') + '">✅ 완료·기록</button>' +
+      '</div>' +
+      '<button type="button" class="btn sm key ipc-rowadd-open" data-ipc-act="row-add-open">+ 항목 추가</button>' +
+      (ipcState.addRow ? '<span class="ipc-rowadd"><input class="inp" id="ipcRowText" maxlength="30" autocomplete="off" placeholder="항목명 — 예: 세프트리악손 IV" aria-label="추가할 항목명"><button type="button" class="btn sm key" data-ipc-act="row-add">추가</button><button type="button" class="btn sm" data-ipc-act="row-add-cancel">취소</button></span>' : '') +
+      '<span class="ipc-sheet-date"><b>📅 ' + esc(ipcMd(sel)) + '</b></span>' +
+      '<div class="ipc-dates-row ipc-sheet-dates" role="group" aria-label="시간표 날짜 선택">' + dateChips + '</div>' +
+      '</div>' +
+      '<div class="ipc-sheet-hint">' + (mode === 'pen' ? '🖍️ 칸을 톡톡 누르면 예정 ON/OFF · 누른 채 가로로 쭉 그으면 연속 시간 한 번에 형광칠 · 우클릭 = 완료 입력' : '✅ 칸을 누르면 그 시각에 수치·메모 + 분 단위 시각으로 완료 기록') + '</div>';
+    var rows = ipcSheetRows(rec);
+    var nowH = new Date().getHours();
+    var head = '<div class="ipc-sh-corner" role="columnheader">항목 \\ 시</div>';
+    for (var h = 0; h < 24; h++) head += '<div class="ipc-sh-h' + (h === nowH ? ' is-now' : '') + '" role="columnheader" data-hour="' + h + '" aria-label="' + ipcHourLabel(h) + '">' + ipcPad2(h) + '시</div>';
+    var gridRows = '';
+    rows.forEach(function (row) {
+      var cmap = ipcSheetCellMap(entries, row);
+      var sch = ipcSchedHours(chart, row.id);
+      var label = '<div class="ipc-sh-rl" title="' + esc(row.label) + '"><b>' + (row.orderId ? '📌 ' : '') + esc(row.label) + '</b>' +
+        (row.orderId && row.interval ? '<span>' + esc(ipcIntervalLabel(row.interval)) + '</span>' : '') +
+        (row.isCustom ? '<button type="button" class="ipc-sh-x" data-ipc-act="row-del" data-row="' + esc(row.id) + '" aria-label="' + esc(row.label + ' 항목 삭제') + '">✕</button>' : '') +
+        '</div>';
+      var cells = '';
+      for (var h2 = 0; h2 < 24; h2++) {
+        var e = cmap[h2];
+        var isDone = !!e;
+        var isSch = !isDone && sch.indexOf(h2) !== -1;
+        var cls = 'ipc-cell' + (isDone ? ' is-done' : '') + (isSch ? ' is-sched' : '') + (h2 === nowH ? ' is-nowcol' : '');
+        var title = row.label + ' ' + ipcHourLabel(h2);
+        var inner = '';
+        if (isDone) {
+          var txt = ipcHm(e.ts);
+          if (row.id === 'rr' && e.vitals && e.vitals.r) txt = String(e.vitals.r) + '회';
+          inner = '<span class="ipc-c-ok" aria-hidden="true">✓</span><span class="ipc-c-tx">' + esc(txt) + '</span>';
+          title += ' · 완료 ' + ipcHm(e.ts) + (e.detail ? ' — ' + e.detail : '');
+        } else if (isSch) { title += ' · 예정 (형광펜)'; }
+        cells += '<button type="button" class="' + cls + '" role="gridcell" data-ipc-cell="' + esc(row.id) + '|' + h2 + '" data-row="' + esc(row.id) + '" data-hour="' + h2 + '" aria-label="' + esc(title) + '" title="' + esc(title) + '" aria-pressed="' + (isSch ? 'true' : 'false') + '">' + inner + '</button>';
+      }
+      gridRows += label + cells;
+    });
+    var pop = '';
+    if (ipcState.pop) {
+      var prow = ipcSheetRowById(rec, ipcState.pop.rowId);
+      var ph = Number(ipcState.pop.hour);
+      var pTime = (ipcState.pop.time && /^\d{2}:\d{2}$/.test(ipcState.pop.time)) ? ipcState.pop.time : (ipcPad2(ph) + ':00');
+      pop = '<div class="ipc-pop" id="ipcCellPop" role="dialog" aria-label="완료 기록 입력">' +
+        '<div class="ipc-pop-hd"><b id="ipcPopTitle">' + esc((prow ? prow.label : '항목') + ' · ' + ipcHourLabel(ph)) + '</b><span>✅ 완료·기록</span></div>' +
+        '<input class="inp ipc-pop-val" id="ipcPopVal" maxlength="60" autocomplete="off" value="' + esc(ipcState.pop.val || '') + '" placeholder="수치·메모 — 예: 32회/분" aria-label="수치·메모">' +
+        '<div class="ipc-pop-row">' +
+          '<label class="ipc-pop-lbl" for="ipcPopTime">완료 시각</label>' +
+          '<input class="inp ipc-pop-time" type="time" id="ipcPopTime" value="' + esc(pTime) + '" aria-label="완료 시각">' +
+          '<button type="button" class="btn sm key" data-ipc-act="pop-save">저장</button>' +
+          '<button type="button" class="btn sm" data-ipc-act="pop-cancel">취소</button>' +
+        '</div>' +
+        '<div class="ipc-pop-hint">기본 시각 = ' + ipcPad2(ph) + ':00 · 분 단위로 바꿔 실제 시각 저장</div>' +
+        '</div>';
+    }
+    return '<section class="ipc-box ipc-sheetbox" id="ipcSheetBox">' + hd + tools +
+      '<div class="ipc-sheet-wrap" id="ipcSheetWrap"><div class="ipc-sheet-grid" id="ipcSheetGrid" role="grid" aria-label="입원 플로우시트 시간표">' + head + gridRows + pop + '</div></div>' +
+      '</section>';
+  }
+  function ipcOpenPop(rowId, hour) {
+    if (!rowId || !(hour >= 0 && hour <= 23)) return;
+    ipcState.view = 'sheet';
+    ipcState.pop = { rowId: rowId, hour: hour, val: '', time: ipcPad2(hour) + ':00' };
+    ipcRefreshSection();
+  }
+  function ipcCommitSchedule(dr) {
+    var r = ipcCurrent(); if (!r) return;
+    var d = ipcLoad(); var rec = ipcEnsurePatient(d, r);
+    var sel = ipcState.date || ipcYmd(Date.now());
+    var ch = ipcEnsureChart(rec, sel);
+    var arr = ipcSchedHours(ch, dr.rowId).slice();
+    var touched = 0;
+    Object.keys(dr.changed).forEach(function (hs) {
+      var h = Number(hs); var on = !!dr.changed[hs]; var i = arr.indexOf(h);
+      if (on && i === -1) { arr.push(h); touched++; }
+      else if (!on && i !== -1) { arr.splice(i, 1); touched++; }
+    });
+    arr.sort(function (a, b) { return a - b; });
+    if (arr.length) ch.schedule[dr.rowId] = arr; else delete ch.schedule[dr.rowId];
+    ch.updatedAt = Date.now();
+    ipcSave(d);
+    if (touched) {
+      var row = ipcSheetRowById(rec, dr.rowId);
+      var hrs = Object.keys(dr.changed).map(Number).sort(function (a, b) { return a - b; });
+      try { toast((dr.target ? '🖍️ 형광펜 예정 ' : '예정 해제 ') + (row ? row.label : '') + ' ' + ipcHourRange(hrs) + (arr.length ? ' · /ops/ 예정 오더 반영' : '')); } catch (e0) {}
+    }
+    ipcRefreshSection();
+  }
+  function ipcPositionPop() {
+    var pop = document.getElementById('ipcCellPop'); if (!pop) return;
+    var wrap = document.getElementById('ipcSheetWrap'); var grid = document.getElementById('ipcSheetGrid');
+    if (!wrap || !grid || !ipcState.pop) return;
+    var cells = grid.querySelectorAll('.ipc-cell');
+    var cell = null;
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i].getAttribute('data-row') === ipcState.pop.rowId && Number(cells[i].getAttribute('data-hour')) === Number(ipcState.pop.hour)) { cell = cells[i]; break; }
+    }
+    if (!cell) return;
+    if (cell.offsetLeft < wrap.scrollLeft + 180) wrap.scrollLeft = Math.max(0, cell.offsetLeft - 200);
+    else if (cell.offsetLeft > wrap.scrollLeft + wrap.clientWidth - 60) wrap.scrollLeft = Math.max(0, cell.offsetLeft - wrap.clientWidth + 120);
+    if (cell.offsetTop < wrap.scrollTop + 50) wrap.scrollTop = Math.max(0, cell.offsetTop - 90);
+    else if (cell.offsetTop > wrap.scrollTop + wrap.clientHeight - 70) wrap.scrollTop = Math.max(0, cell.offsetTop - wrap.clientHeight + 130);
+    var pw = pop.offsetWidth || 300, ph = pop.offsetHeight || 130;
+    var maxL = Math.max(8, grid.scrollWidth - pw - 8);
+    var left = Math.min(Math.max(8, cell.offsetLeft - pw + cell.offsetWidth), maxL);
+    var top = cell.offsetTop + cell.offsetHeight + 6;
+    if (top + ph > wrap.scrollTop + wrap.clientHeight - 4 && cell.offsetTop - ph - 6 > 34) top = cell.offsetTop - ph - 6;
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+    var vi = document.getElementById('ipcPopVal');
+    if (vi) { try { vi.focus({ preventScroll: true }); } catch (e2) { try { vi.focus(); } catch (e3) {} } }
+  }
+  function ipcAfterRender() {
+    var ri = document.getElementById('ipcRowText');
+    if (ri && ipcState.addRow) { try { ri.focus({ preventScroll: true }); } catch (e1) {} }
+    if (ipcState.pop) ipcPositionPop();
+  }
   function ipcInnerHtml() {
     var list = ipcList();
     var r = ipcCurrent();
@@ -16495,13 +16703,18 @@
       quickRec +
       '<div class="ipc-tl" id="ipcTl">' + tl + '</div>' +
     '</section>';
+    /* 2027-01-01 · [주차장 28] 기본 뷰 = 시간표(형광펜 플로우시트) · 타임라인 토글 = 기존 27번 날짜별 입원차트 박스 그대로 */
+    var selChart = charts[sel] || null;
+    var sheetBox = ipcSheetBoxHtml(rec, selChart, entries, sel, dateChips);
+    var viewMode = ipcState.view === 'timeline' ? 'timeline' : 'sheet';
     return head + '<div class="ipc-chips" role="group" aria-label="입원 환자 선택">' + chips + '</div>' +
-      '<div class="ipc-pt">' + ptTop + '<div class="ipc-cols"><div class="ipc-col">' + cautBox + ordBox + '</div><div class="ipc-col">' + dateBox + '</div></div></div>';
+      '<div class="ipc-pt">' + ptTop + sheetBox + '<div class="ipc-cols' + (viewMode === 'sheet' ? ' is-sheetview' : '') + '"><div class="ipc-col">' + cautBox + ordBox + '</div>' + (viewMode === 'timeline' ? '<div class="ipc-col">' + dateBox + '</div>' : '') + '</div></div>';
   }
   function ipcRefreshSection() {
     var el = document.getElementById('ipcSection');
     if (!el) return;
     el.innerHTML = ipcInnerHtml();
+    try { ipcAfterRender(); } catch (eAr) {}
   }
   /* 케이지 현황판(InpatientGrid)이 저장되면 입원차트 섹션의 환자 칩도 바로 갱신 */
   window.__ipcAfterCages = function () { try { ipcRefreshSection(); } catch (e) {} };
@@ -16510,11 +16723,66 @@
     var t = e.target && e.target.closest ? e.target.closest('[data-ipc-act]') : null;
     if (!t) return;
     var act = t.getAttribute('data-ipc-act');
-    if (act === 'pick-patient') { ipcState.key = t.getAttribute('data-key') || ''; ipcState.date = ''; ipcState.time = ''; ipcState.editId = ''; ipcRefreshSection(); return; }
-    if (act === 'pick-date') { ipcState.date = t.getAttribute('data-date') || ''; ipcState.editId = ''; ipcRefreshSection(); return; }
+    if (act === 'pick-patient') { ipcState.key = t.getAttribute('data-key') || ''; ipcState.date = ''; ipcState.time = ''; ipcState.editId = ''; ipcState.pop = null; ipcState.addRow = false; ipcRefreshSection(); return; }
+    if (act === 'pick-date') { ipcState.date = t.getAttribute('data-date') || ''; ipcState.editId = ''; ipcState.pop = null; ipcRefreshSection(); return; }
     var r = ipcCurrent();
     if (!r) return;
     ipcSyncTime();
+    /* 2027-01-01 · [주차장 28] 시간표 보기 전환 · 형광펜/완료 모드 · 항목 추가/삭제 · 칸 완료 팝오버 */
+    if (act === 'view-set') { ipcState.view = t.getAttribute('data-view') === 'timeline' ? 'timeline' : 'sheet'; ipcState.pop = null; ipcRefreshSection(); return; }
+    if (act === 'mode-set') { ipcState.mode = t.getAttribute('data-mode') === 'done' ? 'done' : 'pen'; ipcState.pop = null; ipcRefreshSection(); return; }
+    if (act === 'row-add-open') { ipcState.view = 'sheet'; ipcState.addRow = true; ipcRefreshSection(); return; }
+    if (act === 'row-add-cancel') { ipcState.addRow = false; ipcRefreshSection(); return; }
+    if (act === 'row-add') {
+      var rdi = document.getElementById('ipcRowText');
+      var rdt = rdi ? String(rdi.value || '').trim().slice(0, 30) : '';
+      if (!rdt) { try { toast('항목명을 입력하세요'); } catch (erd0) {} if (rdi) rdi.focus(); return; }
+      var rdD = ipcLoad(); var rdRec = ipcEnsurePatient(rdD, r);
+      if (!Array.isArray(rdRec.sheetRows)) rdRec.sheetRows = [];
+      var rdDup = rdRec.sheetRows.some(function (x) { return x && (x.id === rdt || x.label === rdt); });
+      if (!rdDup && IPC_SHEET_ROWS.some(function (x) { return x.id === rdt || x.label === rdt; })) rdDup = true;
+      if (rdDup) { try { toast('이미 있는 항목이에요'); } catch (erd1) {} return; }
+      rdRec.sheetRows.push({ id: ipcId('cx_'), label: rdt, kind: 'med', ts: Date.now(), by: actorName() || '' });
+      ipcSave(rdD); ipcState.addRow = false; ipcState.view = 'sheet'; ipcRefreshSection();
+      try { toast('항목 추가 · ' + rdt + ' 행이 시간표에 생겼어요'); } catch (erd2) {}
+      return;
+    }
+    if (act === 'row-del') {
+      var rdel = t.getAttribute('data-row') || '';
+      var ddD = ipcLoad(); var ddRec = ipcEnsurePatient(ddD, r);
+      ddRec.sheetRows = (ddRec.sheetRows || []).filter(function (x) { return x.id !== rdel; });
+      Object.keys(ddRec.charts || {}).forEach(function (dsx) { var chx = ddRec.charts[dsx]; if (chx && chx.schedule) delete chx.schedule[rdel]; });
+      ipcSave(ddD); ipcState.pop = null; ipcRefreshSection();
+      try { toast('항목 삭제 · 시간표에서 빠졌어요'); } catch (erd3) {}
+      return;
+    }
+    if (act === 'pop-cancel') { ipcState.pop = null; ipcRefreshSection(); return; }
+    if (act === 'pop-save') {
+      var pp = ipcState.pop; if (!pp) return;
+      var pValEl = document.getElementById('ipcPopVal');
+      var pVal = pValEl ? String(pValEl.value || '').trim().slice(0, 80) : String(pp.val || '').trim().slice(0, 80);
+      var pTimeEl = document.getElementById('ipcPopTime');
+      var pTimeV = pTimeEl && /^\d{2}:\d{2}$/.test(String(pTimeEl.value || '')) ? String(pTimeEl.value) : (ipcPad2(pp.hour) + ':00');
+      var pSel = ipcState.date || ipcYmd(Date.now());
+      var pD = ipcLoad(); var pRec = ipcEnsurePatient(pD, r);
+      var pRow = ipcSheetRowById(pRec, pp.rowId);
+      if (!pRow) { try { toast('항목을 찾을 수 없어요'); } catch (ep0) {} ipcState.pop = null; ipcRefreshSection(); return; }
+      var pTs = ipcTimeTs(pSel, pTimeV);
+      var pEnt = { id: ipcId('t_'), ts: pTs, hm: ipcHm(pTs), date: ipcYmd(pTs), kind: pRow.kind || 'memo', title: pRow.label, detail: pVal, by: actorName() || '', rowId: pRow.id, schedHour: pp.hour };
+      if (pRow.orderId) {
+        pEnt.orderId = pRow.orderId;
+        var pOrd = null; (pRec.orders || []).forEach(function (o) { if (o.id === pRow.orderId) pOrd = o; });
+        if (pOrd) {
+          pEnt.detail = (pOrd.interval === 'prn' ? '수시 기록' : (ipcIntervalLabel(pOrd.interval) + ' 오더 완료')) + (pOrd.note ? ' · ' + pOrd.note : '') + (pVal ? ' · ' + pVal : '');
+          if (!pOrd.lastDoneAt || pTs > Number(pOrd.lastDoneAt)) { pOrd.lastDoneAt = pTs; pOrd.lastDoneBy = actorName() || ''; }
+        }
+      }
+      if (pRow.id === 'rr' && pVal) { var pNum = pVal.replace(/[^0-9.]/g, ''); if (/^\d+(\.\d+)?$/.test(pNum) && parseFloat(pNum) > 0) pEnt.vitals = { r: pNum }; }
+      ipcAddEntry(pRec, ipcYmd(pTs), pEnt);
+      ipcSave(pD); ipcState.pop = null; ipcState.date = ipcYmd(pTs); ipcRefreshSection();
+      try { toast('완료 · ' + pRow.label + ' ' + ipcHourLabel(pp.hour) + ' → ' + pEnt.hm); } catch (ep1) {}
+      return;
+    }
     /* 2027-01-01 · [주차장 27] 기록 시각 직접 지정 — [지금] 리셋 · 빠른 기록 · 처치/메모 · 오더 완료 · 시각 수정 */
     if (act === 'time-now') {
       ipcState.time = ''; ipcState.editId = '';
@@ -16611,6 +16879,7 @@
       var oid = t.getAttribute('data-id') || '';
       var d4 = ipcLoad(); var rec4 = ipcEnsurePatient(d4, r);
       rec4.orders = (rec4.orders || []).filter(function (o) { return o.id !== oid; });
+      Object.keys(rec4.charts || {}).forEach(function (dsx) { var chx = rec4.charts[dsx]; if (chx && chx.schedule) delete chx.schedule['ord:' + oid]; });
       ipcSave(d4); ipcRefreshSection();
       try { toast('예정 오더 삭제 · /ops/ 입원에 바로 반영'); } catch (e6) {}
       return;
@@ -16631,6 +16900,10 @@
   document.addEventListener('change', function (e) {
     var el = e.target;
     if (!el || !el.hasAttribute) return;
+    if (el.id === 'ipcPopVal' || el.id === 'ipcPopTime') {
+      if (ipcState.pop) { if (el.id === 'ipcPopVal') ipcState.pop.val = el.value; else ipcState.pop.time = el.value; }
+      return;
+    }
     if (el.id === 'ipcTime') {
       el.setAttribute('data-touched', '1');
       ipcSyncTime();
@@ -16670,13 +16943,82 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && ipcState.pop) { ipcState.pop = null; ipcRefreshSection(); return; }
     if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
     var el = e.target;
     if (!el || !el.id) return;
+    if (el.id === 'ipcPopVal' || el.id === 'ipcPopTime') { e.preventDefault(); var bp = document.querySelector('[data-ipc-act="pop-save"]'); if (bp) bp.click(); return; }
+    if (el.id === 'ipcRowText') { e.preventDefault(); var brw = document.querySelector('[data-ipc-act="row-add"]'); if (brw) brw.click(); return; }
     if (el.id === 'ipcCautInp') { e.preventDefault(); var b = document.querySelector('[data-ipc-act="caution-add"]'); if (b) b.click(); }
     else if (el.id === 'ipcOrdText' || el.id === 'ipcOrdNote') { e.preventDefault(); var b2 = document.querySelector('[data-ipc-act="order-add"]'); if (b2) b2.click(); }
     else if (el.id === 'ipcRecText') { e.preventDefault(); var b3 = document.querySelector('[data-ipc-act="rec-add"]'); if (b3) b3.click(); }
   });
+
+
+  /* 2027-01-01 · [주차장 28] 시간표 칸 — 형광펜 톡톡/드래그 긋기 · 완료·기록 팝오버 */
+  (function bindIpcSheet() {
+    var drag = null;
+    function cellOf(ev) { var el = ev && ev.target; return (el && el.closest) ? el.closest('.ipc-cell') : null; }
+    function paint(cell, hour, on) {
+      if (!drag) return;
+      if (!Object.prototype.hasOwnProperty.call(drag.changed, hour)) drag.changed[hour] = on;
+      else if (drag.changed[hour] !== on) return;
+      if (cell.classList.contains('is-done')) return;
+      if (on) cell.classList.add('is-sched'); else cell.classList.remove('is-sched');
+      cell.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    document.addEventListener('pointerdown', function (e) {
+      if (ipcState.view !== 'sheet') return;
+      var cell = cellOf(e); if (!cell) return;
+      if (e.button != null && e.button !== 0) return;
+      var r = ipcCurrent(); if (!r) return;
+      var rowId = cell.getAttribute('data-row') || '';
+      var hour = Number(cell.getAttribute('data-hour'));
+      if (ipcState.mode === 'done') { ipcOpenPop(rowId, hour); return; }
+      var d = ipcLoad(); var rec = ipcEnsurePatient(d, r);
+      var sel = ipcState.date || ipcYmd(Date.now());
+      var cur = ipcSchedHours(rec.charts && rec.charts[sel], rowId).indexOf(hour) !== -1;
+      drag = { rowId: rowId, target: !cur, changed: {} };
+      paint(cell, hour, drag.target);
+    });
+    document.addEventListener('pointerover', function (e) {
+      if (!drag) return;
+      var cell = cellOf(e); if (!cell) return;
+      if (cell.getAttribute('data-row') !== drag.rowId) return;
+      paint(cell, Number(cell.getAttribute('data-hour')), drag.target);
+    });
+    document.addEventListener('pointerup', function () {
+      if (!drag) return;
+      var dr = drag; drag = null;
+      ipcCommitSchedule(dr);
+    });
+    document.addEventListener('pointercancel', function () { if (drag) { drag = null; ipcRefreshSection(); } });
+    window.addEventListener('blur', function () { if (drag) { drag = null; ipcRefreshSection(); } });
+    document.addEventListener('contextmenu', function (e) {
+      if (ipcState.view !== 'sheet' || ipcState.mode !== 'pen') return;
+      var cell = cellOf(e); if (!cell) return;
+      e.preventDefault();
+      ipcOpenPop(cell.getAttribute('data-row') || '', Number(cell.getAttribute('data-hour')));
+    });
+    document.addEventListener('dblclick', function (e) {
+      if (ipcState.view !== 'sheet') return;
+      var cell = cellOf(e); if (!cell) return;
+      ipcOpenPop(cell.getAttribute('data-row') || '', Number(cell.getAttribute('data-hour')));
+    });
+    document.addEventListener('click', function (e) {
+      if (e.detail !== 0) return;
+      if (ipcState.view !== 'sheet') return;
+      var cell = cellOf(e); if (!cell) return;
+      var r = ipcCurrent(); if (!r) return;
+      var rowId = cell.getAttribute('data-row') || ''; var hour = Number(cell.getAttribute('data-hour'));
+      if (ipcState.mode === 'done') { ipcOpenPop(rowId, hour); return; }
+      var d = ipcLoad(); var rec = ipcEnsurePatient(d, r);
+      var sel = ipcState.date || ipcYmd(Date.now());
+      var cur = ipcSchedHours(rec.charts && rec.charts[sel], rowId).indexOf(hour) !== -1;
+      var chg = {}; chg[hour] = !cur;
+      ipcCommitSchedule({ rowId: rowId, target: !cur, changed: chg });
+    });
+  })();
 
   /* ============================================================
      ⑥ 수납 — 📅 재진일 · 팔로우업(연락 예정) 1클릭 등록 (① 일정 연동)
