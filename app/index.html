@@ -2398,6 +2398,65 @@ body { min-height: 100dvh; }
   .ov-manage-acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 14px; }
   .ov-manage-acts .btn { min-height: 44px; }
 </style>
+<style id="parking10to15-20261231">
+  /* ============================================================
+     2026-12-31 · [주차장 10~14] 보호자 앱
+       10. 일정 › 진료시간 카드 → 자주 묻는 안내 안으로 이동
+       11. 일정 › 현재 진료 상태 배지 → 날짜 상세(진료시간 칸)의 날짜 배지(오늘·예약 가능일) 왼쪽
+       12. 일정 › 아이별 선택 칩 → 달력 아래
+       13. 상담/문의 › 카톡형 채팅방 목록(병원문의 + 아이별 방) → 방 선택 입장 · ‹ 목록 복귀
+       14. 내 아이 › 내 아이 기록하기 → 아이 기본 정보 바로 아래 · 선호 주치의 바로 위
+     ============================================================ */
+  /* 11 · 날짜 상세 상단: [현재 진료 상태][오늘/예약 가능일/지난 기록] */
+  .detail-date-bar { flex-wrap: wrap; row-gap: 4px; }
+  .detail-badges { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto; }
+  .detail-badges .hc-status { white-space: nowrap; }
+  /* 10 · 자주 묻는 안내 안으로 들어간 진료시간 블록 */
+  .faq-hours-wrap { margin: 0 0 10px; }
+  .faq-hours-wrap .hours-summary { margin-bottom: 0; background: var(--fill); }
+  .faq-hours-wrap .hc-today { background: var(--card); }
+  /* 12 · 달력 아래 아이별 선택 */
+  .cal-pet-below { margin: 10px 0 0; }
+  /* 13 · 상담/문의 카톡형 채팅방 목록 · 대화방 상단바 */
+  .chat-list-card .card-head { margin-bottom: 6px; }
+  .chat-room-list { display: flex; flex-direction: column; min-width: 0; }
+  .gchat-row {
+    appearance: none; -webkit-appearance: none; display: flex; align-items: center; gap: 10px;
+    width: 100%; min-height: 66px; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line);
+    background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+    min-width: 0; -webkit-tap-highlight-color: transparent;
+  }
+  .gchat-row:last-child { border-bottom: 0; }
+  .gchat-row:active { background: var(--fill); }
+  .gchat-row:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 10px; }
+  .gchat-av { flex: none; width: 46px; height: 46px; border-radius: 16px; background: var(--fill); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; }
+  .gchat-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .gchat-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .gchat-name { font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gchat-state { flex: none; }
+  .gchat-prev { font-size: 12.5px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gchat-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; align-self: flex-start; padding-top: 2px; min-width: 34px; }
+  .gchat-time { font-size: 11px; color: var(--quiet); font-weight: 700; }
+  .gchat-unread { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .chat-room-topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); min-width: 0; }
+  .chat-back-btn {
+    appearance: none; -webkit-appearance: none; flex: none; min-height: 40px; padding: 0 10px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--fill); color: var(--text);
+    font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chat-back-btn:active { transform: scale(.97); }
+  .chat-back-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .chat-room-topinfo { flex: 1 1 auto; min-width: 0; }
+  .chat-room-topinfo .h2 { margin: 0; font-size: 15.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-room-topinfo .caption { display: block; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 14 · 아이 카드 안으로 이동한 내 아이 기록하기 줄 */
+  .ov-entry-inline { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--fill); min-width: 0; }
+  .ov-entry-inline.ov-open { border-color: var(--brand); }
+  .ov-entry-inline .ov-entry-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+  .ov-entry-inline .ov-entry-title { font-size: 13.5px; font-weight: 900; color: var(--text); }
+  .ov-entry-inline .ov-entry-btn { flex: none; white-space: nowrap; }
+</style>
 </head>
 <body>
 <div class="toast" id="toast"></div>
@@ -2442,8 +2501,8 @@ body { min-height: 100dvh; }
     <!-- 1. 일정 (동물병원 캘린더) -->
     <section id="gTab-calendar">
       <!-- 2026-12-25 · 간편 접수 상시 진입 버튼 제거 — 병원(⑦ 어플관리) 요청이 있을 때만 상단 배너 + 상담/문의 입력창 위 카드로 노출 -->
-      <div class="hours-summary" id="calHoursSummary" aria-live="polite"></div>
-      <div class="pet-row" id="calPetFilter"></div>
+      <!-- 2026-12-31 · [주차장 10] 진료시간 카드 이동: 일정 탭 첫 화면에서 빼고 '📌 자주 묻는 안내'(#homeFaqCard) 안으로 넣는다 (renderHoursSummary 가 #calHoursSummary 를 그대로 채운다) -->
+      <!-- 2026-12-31 · [주차장 12] 아이별 선택 칩(#calPetFilter)은 달력(#calGrid) 아래로 이동 -->
 
       <div class="grid-2">
         <div class="card">
@@ -2480,6 +2539,8 @@ body { min-height: 100dvh; }
             <div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div>
           </div>
           <div class="cal-grid" id="calGrid"></div>
+          <!-- 2026-12-31 · [주차장 12] 아이별 선택 칩/탭을 달력 아래로 이동 (탭 진입 시 달력이 첫 화면에 바로 보이도록) -->
+          <div class="pet-row cal-pet-below" id="calPetFilter" role="group" aria-label="아이별 일정 보기"></div>
           <!-- 2026-12-28 · [주차장 00:25] 달력 바로 아래 1줄 예상 대기 바로가기 → 📌 자주 묻는 안내(#homeFaqCard)로 부드럽게 스크롤 -->
           <button type="button" class="wait-shortcut" id="calWaitShortcut" onclick="wfOpenHomeFaq()"></button>
           <!-- 2026-12-28 · [주차장] 선택형 미리접수 — 차트에서 '미리접수 허용'을 켠 보호자에게만 노출 (기본 숨김 · 잠금) -->
@@ -2507,18 +2568,27 @@ body { min-height: 100dvh; }
 
     <!-- 2. 상담/문의 (1:1 채팅) -->
     <section id="gTab-chat" class="hidden">
-      <div class="card">
+      <!-- 2026-12-31 · [주차장 13] 카톡 채팅방 목록(병원문의 + 아이별 방) → 방을 고르면 그 대화방으로 입장 · ‹ 목록 버튼으로 복귀
+           기존 대화 저장값(gunsan.chats 등) · AI 1차 안내 · 간편 접수 요청 카드 · memorialQueue 기능은 그대로 보존 -->
+      <div class="card chat-list-card" id="gChatListView">
         <div class="card-head">
           <div>
             <h2 class="h2" id="chatTitle">군산동물의료센터 1:1 상담</h2>
-            <span class="caption">일반 카톡 대신 앱 안에서 여러 PC가 동시 응대</span>
+            <span class="caption">대화방을 골라 들어가면 상담을 이어갈 수 있어요</span>
           </div>
           <span class="tag tag-green">응대 가능</span>
         </div>
+        <div class="chat-room-list" id="gChatRoomList" role="list" aria-label="상담 채팅방 목록"></div>
+      </div>
 
-        <div class="chat-room-bar" id="gChatRoomBar">
-          <div class="chat-room-chips" id="gChatPetChips" role="tablist" aria-label="상담할 아이 선택"></div>
-          <div class="chat-current-pet" id="gChatCurrentBadge" aria-live="polite"></div>
+      <div class="card chat-room-view hidden" id="gChatRoomView">
+        <div class="chat-room-topbar">
+          <button type="button" class="chat-back-btn" id="gChatBackBtn" onclick="wfGuardianChatBack()" aria-label="채팅방 목록으로 돌아가기">‹ 목록</button>
+          <div class="chat-room-topinfo">
+            <h2 class="h2" id="chatRoomTitle">상담방</h2>
+            <span class="caption" id="chatRoomSub"></span>
+          </div>
+          <span class="tag tag-green">응대 가능</span>
         </div>
 
         <div class="ai-scope-line" id="aiScopeLine">기본 안내는 AI가 먼저 도와드리고, 필요 시 병원 직원이 이어서 확인해 드립니다.</div>
@@ -2541,31 +2611,8 @@ body { min-height: 100dvh; }
 
     <!-- 4. 내 아이 -->
     <section id="gTab-pets" class="hidden">
-      <!-- 2026-12-31 · 내 아이 기록하기 — 보호자 직접 체중·심박수·호흡수 기록 (차트 ⑦ 어플관리 › 보호자 기록 연동 · localStorage gunsan.emr.ownerVitals) -->
-      <div class="card ov-entry" id="ownerVitalsEntry">
-        <div class="card-head">
-          <div>
-            <h2 class="h2">📝 내 아이 기록하기</h2>
-            <span class="caption" id="ownerVitalsEntryHint">체중 · 심박수 · 호흡수를 직접 기록하고 날짜별 추이를 확인하세요</span>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" id="ownerVitalsOpenBtn" onclick="wfOwnerVitalsOpen()">기록하기</button>
-        </div>
-      </div>
-
-      <div class="card ov-panel hidden" id="ownerVitalsPanel" aria-label="내 아이 기록하기">
-        <div class="card-head">
-          <div>
-            <h2 class="h2">📝 내 아이 기록하기</h2>
-            <span class="caption">날짜별 체중 · 심박수 · 호흡수 · 추이 그래프 · 입력한 기록은 병원 차트로도 전달돼요</span>
-          </div>
-          <button type="button" class="btn btn-soft btn-sm" id="ownerVitalsCloseBtn" onclick="wfOwnerVitalsClose()">닫기</button>
-        </div>
-        <div id="ovFormWrap"></div>
-        <div id="ovChartWrap"></div>
-        <div id="ovListWrap"></div>
-        <div id="ownerVitalsTapHost"></div>
-      </div>
-
+      <!-- 2026-12-31 · [주차장 14] '내 아이 기록하기'는 아이 기본 정보(종·나이 등) 바로 아래 · 선호 주치의 바로 위로 이동
+           (renderPetsTab 이 아이별 카드 안에 그리고, 기록 패널은 '내 아이 정보' 카드 바로 아래에 둔다) -->
       <div id="petPointsCard" class="pet-points-card" aria-live="polite"></div>
       <div id="petBillingCard" class="pet-billing-card" aria-live="polite"></div>
       <div id="petInpatientList" class="inpatient-list" aria-live="polite"></div>
@@ -2580,6 +2627,20 @@ body { min-height: 100dvh; }
           </div>
         </div>
         <div id="petList"></div>
+      </div>
+      <!-- 2026-12-31 · [주차장 14] 내 아이 기록하기 패널 — 아이 카드의 [기록하기]를 누르면 이 패널이 열리고(누른 아이로 자동 선택) 여기로 스크롤 -->
+      <div class="card ov-panel hidden" id="ownerVitalsPanel" aria-label="내 아이 기록하기">
+        <div class="card-head">
+          <div>
+            <h2 class="h2">📝 내 아이 기록하기</h2>
+            <span class="caption">날짜별 체중 · 심박수 · 호흡수 · 추이 그래프 · 입력한 기록은 병원 차트로도 전달돼요</span>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" id="ownerVitalsCloseBtn" onclick="wfOwnerVitalsClose()">닫기</button>
+        </div>
+        <div id="ovFormWrap"></div>
+        <div id="ovChartWrap"></div>
+        <div id="ovListWrap"></div>
+        <div id="ownerVitalsTapHost"></div>
       </div>
       <!-- 2026-12-26 · [Part A-2] 기억함 보관함 (별이 된 아이만 — '내 아이' 활성 목록에서 내려 조용히 보관) -->
       <div id="petStarMemory" class="star-memory hidden" aria-live="polite"></div>
@@ -4094,18 +4155,22 @@ function renderCalDetail() {
   /* 2026-12-28 · 예약현황은 달력에서 이 날짜를 클릭(state.resvDatePick === ds)했을 때만 표시 */
   const reqs = (state.resvDatePick === ds) ? state.requests.filter(r => r.kind === 'resv' && !wfIsStarPet(r.petId) && r.date === ds && (state.calPetFilter === 'all' || r.petId === state.calPetFilter)) : [];
 
-  const dStatus = isToday ? wfTodayStatus(info) : null;
+  /* 2026-12-31 · [주차장 11] 지금 진료 상태(진료 중 / 점심시간 / 진료 전 / 진료 종료 / 휴무)를
+     날짜 상세(진료시간 칸)의 날짜 배지(오늘 · 예약 가능일 · 지난 기록) 왼쪽에 배치한다. 예전 진료시간 줄 오른쪽 배지는 뺀다. */
+  const nowStatus = wfTodayStatus(getDayInfo(TODAY));
   let html = `
     <div class="detail-date-bar">
       <h2 class="h2">${m}월 ${d}일 (${dowTxt})</h2>
-      ${badge}
+      <span class="detail-badges">
+        <span class="hc-status st-${nowStatus.key} detail-now-status" data-now-status="${nowStatus.key}" title="지금 진료 상태"><i></i>${wfH(nowStatus.label)}</span>
+        ${badge}
+      </span>
     </div>
     <div class="day-hours">
       <div class="dh-main">
         <span class="dh-k">진료시간</span>
         <span class="dh-v${info.closed ? ' off' : ''}">${wfH(info.closed ? '휴진' : wfHoursDash(info.hours))}</span>
         ${info.hoursIsOverride && !info.closed ? '<span class="dh-chip">변경된 운영시간</span>' : ''}
-        ${dStatus ? `<span class="hc-status st-${dStatus.key}"><i></i>${wfH(dStatus.label)}</span>` : ''}
       </div>
       <div class="dh-sub">
         <span class="dh-k">근무 수의사</span>
@@ -4774,9 +4839,11 @@ function wfHomeFaqHtml() {
     `</div>`
   ).join('');
   return `<div class="card-head faq-head"><div><h2 class="h2">📌 자주 묻는 안내</h2>` +
-    `<span class="caption">전화 없이 앱에서 바로 확인해요 · 오시는 길 · 주차 · 고양이 대기실 · 예상 대기</span></div>` +
+    `<span class="caption">전화 없이 앱에서 바로 확인해요 · 진료시간 · 오시는 길 · 주차 · 고양이 대기실 · 예상 대기</span></div>` +
     `<button type="button" class="faq-toggle" id="homeFaqToggle" aria-expanded="${open ? 'true' : 'false'}" aria-controls="homeFaqBody" onclick="wfToggleHomeFaq()">${open ? '접기 ▴' : '펼치기 ▾'}</button></div>` +
     `<div class="faq-body" id="homeFaqBody"${open ? '' : ' hidden'}>` +
+      `<!-- 2026-12-31 · [주차장 10] 일정 탭 첫 화면에 있던 진료시간 박스를 자주 묻는 안내 안으로 이동 (renderHoursSummary 가 #calHoursSummary 를 채운다) -->` +
+      `<div class="faq-hours-wrap" id="homeFaqHoursWrap"><div class="hours-summary" id="calHoursSummary" aria-live="polite"></div></div>` +
       `<div class="faq-list">${items}</div>` +
       `<div class="faq-note caption">※ ‘예시’ 표시 항목은 아직 미정이라 개원 시 실제 정보로 바뀔 수 있어요.</div>` +
     `</div>`;
@@ -4789,6 +4856,8 @@ function wfRenderHomeFaq(force) {
   box.dataset.rendered = '1';
   box.dataset.faqOpen = wfFaqExpanded() ? '1' : '0';
   box.dataset.faqDefault = 'collapsed';
+  /* 2026-12-31 · [주차장 10] 자주 묻는 안내 안에 새로 만들어진 진료시간 블록(#calHoursSummary)을 바로 채운다 */
+  if (typeof renderHoursSummary === 'function') renderHoursSummary();
 }
 function wfSetHomeFaqOpen(open) {
   state.gFaqOpen = !!open;
@@ -5071,6 +5140,14 @@ function renderPetsTab() {
         <div class="muted" style="font-size:12.5px;margin:8px 0 0">
           <strong>알러지</strong> ${p.allergy || '없음'} · <strong>특이사항</strong> ${p.note || '없음'}
         </div>
+      </div>
+      <!-- 2026-12-31 · [주차장 14] 내 아이 기록하기 — 아이 기본 정보(종·나이·체중·알러지) 바로 아래, 선호 주치의 바로 위 -->
+      <div class="ov-entry-inline${(state.ovOpen && state.ovPetId === p.id) ? ' ov-open' : ''}" data-ov-entry="${aiEscHtml(p.id)}">
+        <div class="ov-entry-txt">
+          <b class="ov-entry-title">📝 내 아이 기록하기</b>
+          <span class="caption" data-ov-entry-hint="${aiEscHtml(p.id)}">체중 · 심박수 · 호흡수를 직접 기록하고 날짜별 추이를 확인하세요</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm ov-entry-btn" data-ov-open="${aiEscHtml(p.id)}" onclick="wfOwnerVitalsOpen('${aiEscHtml(p.id)}')">기록하기</button>
       </div>
       <div class="prefvet-box" data-pet-prefvet="${aiEscHtml(p.id)}">
         <div class="prefvet-head">
@@ -6456,7 +6533,17 @@ function setGTab(t) {
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   /* 2026-12-25 · 상담/문의 탭을 열면 병원 메시지 읽음 처리(미완료 간편 접수 요청 건수는 배지에 유지) */
-  if (t === 'chat') wfMarkChatRead();
+  /* 2026-12-31 · [주차장 13] 상담/문의 탭에 들어오면 카톡형 채팅방 목록부터 보여 준다 (다른 화면에서 방을 지정해 들어올 때는 그 방으로) */
+  if (t === 'chat') {
+    if (state._gChatEnterRoom) {
+      state.gChatOpenRoom = state._gChatEnterRoom;
+      state.gChatRoom = state._gChatEnterRoom;
+      state._gChatEnterRoom = null;
+    } else {
+      state.gChatOpenRoom = null;
+    }
+    wfMarkChatRead();
+  }
   if (prevGTab !== t) wfSgArmResetTop();
   renderGuardian();
 }
@@ -6757,7 +6844,11 @@ function wfChatPetSnapshot(roomId) {
 }
 function wfChatPetTag(c) {
   const info = wfRoomInfo(wfChatRoomId(c));
-  return `<span class="chat-msg-pet">${info.icon} ${wfEsc(info.name)}</span>`;
+  return `<span class="chat-msg-pet">${info.icon} ${wfEsc(wfGuardianChatLabel(info))}</span>`;
+}
+/* 2026-12-31 · [주차장 13] 보호자 쪽 방 이름: 아이 방은 아이 이름, 아이를 특정하지 않는 방은 '병원문의' (저장값의 '공통/기타' 표기는 그대로 둔다) */
+function wfGuardianChatLabel(info) {
+  return (info && info.isPet) ? String(info.name || '') : '병원문의';
 }
 function wfGuardianRoom() {
   const ids = wfRooms().map(r => r.id);
@@ -6864,11 +6955,79 @@ function wfRenderGuardianChatBar() {
   }
 }
 function pickGChatRoom(id) {
+  /* 2026-12-31 · [주차장 13] 방 선택 = 그 대화방으로 입장 */
+  wfGuardianChatOpen(id);
+}
+
+/* ---------- 2026-12-31 · [주차장 13] 상담/문의 카톡형 채팅방 목록 ---------- */
+function wfGuardianRoomList() {
+  const rooms = wfRooms();
+  /* 병원문의(공통) 방이 맨 위, 그 아래 아이별 방(보리 · 구름 …) */
+  return rooms.filter(r => !r.isPet).concat(rooms.filter(r => r.isPet));
+}
+function wfRenderGuardianChatList() {
+  const box = document.getElementById('gChatRoomList');
+  if (!box) return;
+  const chats = (state.chats || []).filter(c => !isLegacyPreIntakeChat(c));
+  let read = Number(state.chatReadCount);
+  if (!isFinite(read) || read < 0) read = 0;
+  box.innerHTML = wfGuardianRoomList().map(r => {
+    let last = null, unread = 0;
+    chats.forEach((c, i) => {
+      if (wfChatRoomId(c) !== r.id) return;
+      last = c;
+      if (i >= read && wfIsHospitalChatMsg(c)) unread += 1;
+    });
+    const prevTxt = last
+      ? ((last.role === 'user' ? '나: ' : '') + String(last.text || '').replace(/\s+/g, ' ').trim())
+      : '아직 대화가 없어요 · 궁금한 점을 남겨 보세요';
+    const st = wfRoomState(r.id);
+    const stateTag = st.status === 'needs_desk' ? '<span class="tag tag-amber gchat-state">직원 확인 중</span>'
+      : st.status === 'desk_active' ? '<span class="tag tag-blue gchat-state">직원 응대 중</span>' : '';
+    return `<button type="button" class="gchat-row" role="listitem" data-room="${wfEsc(r.id)}" onclick="wfGuardianChatOpen('${wfEsc(r.id)}')">
+      <span class="gchat-av" aria-hidden="true">${r.icon}</span>
+      <span class="gchat-main">
+        <span class="gchat-top"><b class="gchat-name">${wfEsc(wfGuardianChatLabel(r))}</b>${stateTag}</span>
+        <span class="gchat-prev">${wfEsc(prevTxt)}</span>
+      </span>
+      <span class="gchat-side">
+        <span class="gchat-time">${last && last.time ? wfEsc(last.time) : ''}</span>
+        ${unread ? `<span class="gchat-unread" aria-label="안 읽은 메시지 ${unread}건">${unread > 99 ? '99+' : unread}</span>` : ''}
+      </span>
+    </button>`;
+  }).join('');
+}
+function wfRenderGuardianChatView() {
+  const listView = document.getElementById('gChatListView');
+  const roomView = document.getElementById('gChatRoomView');
+  if (!listView || !roomView) return;
+  const ids = wfRooms().map(r => r.id);
+  const open = (state.gChatOpenRoom && ids.indexOf(state.gChatOpenRoom) !== -1) ? state.gChatOpenRoom : null;
+  state.gChatOpenRoom = open;
+  listView.classList.toggle('hidden', !!open);
+  roomView.classList.toggle('hidden', !open);
+  if (!open) return;
+  const info = wfRoomInfo(open);
+  const t = document.getElementById('chatRoomTitle');
+  const s = document.getElementById('chatRoomSub');
+  if (t) t.textContent = `${info.icon} ${wfGuardianChatLabel(info)}`;
+  if (s) {
+    s.textContent = info.isPet
+      ? ([info.species, info.breed, info.age, info.weight].filter(Boolean).join(' · ') + ' 상담방')
+      : '병원 전체 문의 · 아이를 특정하지 않고 묻는 방';
+  }
+}
+function wfGuardianChatOpen(id) {
   const ids = wfRooms().map(r => r.id);
   if (ids.indexOf(id) === -1) return;
   state.gChatRoom = id;
+  state.gChatOpenRoom = id;
   wfSaveSession('wf_g_chat_room', id);
-  renderChatBoxes();
+  syncChatUi();
+}
+function wfGuardianChatBack() {
+  state.gChatOpenRoom = null;
+  syncChatUi();
 }
 
 function wfDeskMemo(roomId) {
@@ -6998,6 +7157,8 @@ function openChart(petId) {
 
 function renderChatBoxes() {
   wfRenderGuardianChatBar();
+  wfRenderGuardianChatList();
+  wfRenderGuardianChatView();
   wfRenderDeskChatRooms();
   wfRenderDeskPetSummary();
   wfRenderAiOrderBar();
@@ -9349,6 +9510,8 @@ function wfRenderPublicRecords() {
   box.innerHTML = html;
 }
 function wfAskAboutRecord() {
+  /* 2026-12-31 · [주차장 13] 채팅방 목록 대신 '병원문의' 방으로 바로 들어가 입력칸에 포커스를 준다 */
+  state._gChatEnterRoom = WF_GENERAL_ROOM;
   setGTab('chat');
   const inp = document.getElementById('chatInput');
   if (inp) {
@@ -10173,6 +10336,7 @@ function wfRetailInquire(productId) {
   wfSetRoomState(roomId, 'needs_desk', '용품 구매·상담 문의');
   syncChatUi();
   updateDeskBadge();
+  state._gChatEnterRoom = roomId;
   setGTab('chat');
   showToast('용품 구매·상담 문의를 접수했어요.');
 }
@@ -10560,16 +10724,23 @@ function wfOvRowHtml(x, armed) {
     '</div>' + act + '</div>';
 }
 function wfOwnerVitalsEntryHint() {
-  var el = document.getElementById('ownerVitalsEntryHint');
-  if (!el) return;
+  /* 2026-12-31 · [주차장 14] 아이 카드마다 들어간 기록하기 줄의 안내 문구를 아이별 기록 건수로 갱신 */
+  var els = document.querySelectorAll('[data-ov-entry-hint]');
+  if (!els || !els.length) return;
   var list = wfOvLoad();
-  if (!list.length) { el.textContent = '체중 · 심박수 · 호흡수를 직접 기록하고 날짜별 추이를 확인하세요'; return; }
-  var latest = list.slice().sort(function (a, b) {
-    var da = String(a.date || ''), db = String(b.date || '');
-    if (da !== db) return da < db ? 1 : -1;
-    return String(a.updatedAt || '') < String(b.updatedAt || '') ? 1 : -1;
-  })[0];
-  el.textContent = '기록 ' + list.length + '건 · 최근 ' + String(latest.date || '') + ' ' + String(latest.petName || '');
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i];
+    var petId = el.getAttribute('data-ov-entry-hint') || '';
+    var petName = wfOvPetName(petId);
+    var mine = list.filter(function (x) { return String(x.petName || '') === String(petName || ''); });
+    if (!mine.length) { el.textContent = '체중 · 심박수 · 호흡수를 직접 기록하고 날짜별 추이를 확인하세요'; continue; }
+    mine.sort(function (a, b) {
+      var da = String(a.date || ''), db = String(b.date || '');
+      if (da !== db) return da < db ? 1 : -1;
+      return String(a.updatedAt || '') < String(b.updatedAt || '') ? 1 : -1;
+    });
+    el.textContent = '기록 ' + mine.length + '건 · 최근 ' + String(mine[0].date || '');
+  }
 }
 function wfOvCurrentPetId() {
   var pets = wfActivePets();
@@ -10647,17 +10818,17 @@ function wfOwnerVitalsRender() {
   wfOvRenderList();
   wfOwnerVitalsEntryHint();
 }
-function wfOwnerVitalsOpen() {
+function wfOwnerVitalsOpen(petId) {
   state.ovOpen = true;
   state.ovEditId = null;
   state.ovDelArm = null;
   state.ovDate = wfOvTodayStr();
-  state.ovPetId = wfOvCurrentPetId();
+  var pets = wfActivePets();
+  state.ovPetId = (petId && pets.some(function (p) { return p.id === petId; })) ? petId : wfOvCurrentPetId();
   var panel = document.getElementById('ownerVitalsPanel');
   if (panel) panel.classList.remove('hidden');
   wfOwnerVitalsRender();
-  var entry = document.getElementById('ownerVitalsEntry');
-  if (entry) entry.classList.add('ov-open');
+  try { renderPetsTab(); wfOwnerVitalsEntryHint(); } catch (e0) {}
   try { var pb = document.getElementById('ownerVitalsPanel'); if (pb && pb.scrollIntoView) pb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
 }
 function wfOwnerVitalsClose() {
@@ -10667,6 +10838,7 @@ function wfOwnerVitalsClose() {
   wfOvTapClose();
   var panel = document.getElementById('ownerVitalsPanel');
   if (panel) panel.classList.add('hidden');
+  try { renderPetsTab(); wfOwnerVitalsEntryHint(); } catch (e0) {}
 }
 function wfOwnerVitalsPetChange(petId) {
   state.ovPetId = petId;
@@ -11027,6 +11199,7 @@ function wfBoot() {
   state.deskEditReqId = null;
   state.parsedRosterHours = null;
   state.gChatRoom = wfLoadSession('wf_g_chat_room', null);
+  state.gChatOpenRoom = null;   /* 2026-12-31 · [주차장 13] 상담/문의 첫 화면은 채팅방 목록 */
   state.deskChatRoom = wfLoadSession('wf_d_chat_room', null);
   state.retailPetId = wfLoadSession('wf_retail_pet', '') || '';
   state.resvVetTouched = false;

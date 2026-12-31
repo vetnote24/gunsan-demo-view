@@ -922,8 +922,10 @@
 
   /* ---------- 측정 (실시간 탭 카운터 · 기본 바이탈) ---------- */
   .vital-cols { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .vital-measure { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   @media (min-width: 960px) {
-    .vital-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: 14px; }
+    /* 2026-12-31 · [주차장 15] 왼쪽 = 선택한 아이 정보 · 오른쪽 = 측정 패널(템포 카운터 + 입력·전송) */
+    .vital-cols { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: start; gap: 14px; }
   }
   .vital-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .vital-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -993,6 +995,42 @@
   .vf-chips .chip { padding: 0 12px; font-size: 13px; }
   .vf-save { width: 100%; min-height: 50px; font-size: 15px; }
   .vital-sect { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  /* 2026-12-31 · [주차장 15] 원내 환자 한 줄 스트립 · 왼쪽 '선택한 아이' 정보 카드 */
+  .vq-strip-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .vq-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .vq-title { display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 800; }
+  .vq-title .glyph { width: 16px; height: 16px; vertical-align: 0; }
+  .vq-count { font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .vq-src { margin-left: auto; font-size: 11.5px; color: var(--quiet); }
+  .vq-row { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 2px; min-width: 0; }
+  .vq-empty { font-size: 12.5px; color: var(--quiet); line-height: 1.45; }
+  .vp-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 11px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 13.5px; font-weight: 700; white-space: nowrap; transition: background .15s, color .15s, transform .12s ease-out; }
+  .vp-chip:active { transform: scale(.97); }
+  .vp-chip.on { background: var(--key); color: var(--on-key); }
+  .vp-chip-ico { font-size: 15px; line-height: 1; }
+  .vp-chip-name { font-weight: 800; }
+  .vp-tag { display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .vp-blue { background: var(--blue-soft); color: var(--blue); }
+  .vp-amber { background: var(--amber-soft); color: var(--amber); }
+  .vp-violet { background: var(--violet-soft); color: var(--violet); }
+  .vp-green { background: var(--green-soft); color: var(--green); }
+  .vp-chip.on .vp-tag { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+  .vital-patient { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .vp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .vp-head h3 { font-size: 14px; font-weight: 800; }
+  .vp-status { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .vp-hero { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border-radius: 14px; background: var(--fill); }
+  .vp-av { flex: none; width: 46px; height: 46px; border-radius: 16px; background: var(--card); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; }
+  .vp-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .vp-name { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .vp-sub { font-size: 12.5px; color: var(--quiet); font-weight: 600; }
+  .vp-rows { display: flex; flex-direction: column; gap: 7px; margin: 0; }
+  .vp-row { display: flex; gap: 8px; min-width: 0; font-size: 13px; line-height: 1.45; }
+  .vp-row dt { flex: none; width: 44px; font-size: 12px; font-weight: 700; color: var(--quiet); padding-top: 1px; }
+  .vp-row dd { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+  .vp-empty { font-size: 13px; color: var(--quiet); line-height: 1.5; padding: 2px 0 4px; }
+  .vp-foot { display: flex; gap: 8px; }
+  .vp-use-btn { flex: 1; font-size: 13px; min-height: 40px; padding: 0 10px; }
   .vlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .vrec { background: var(--card); border-radius: var(--r); padding: 12px 10px 8px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .vrec-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; min-width: 0; }
@@ -1442,7 +1480,9 @@
      상태
      ============================================================ */
   var ui = {
-    tab: ssGet(PFX + 'tab2', 'chat'),
+    /* 2026-12-31 · [주차장 15] 기본 첫 화면 탭 chat → vital(측정) */
+    tab: ssGet(PFX + 'tab2', 'vital'),
+    vPatient: '',
     ckSeg: ssGet(PFX + 'ckseg', 'am'),
     ckDate: ssGet(PFX + 'ckdate', ''),
     ckEdit: false,
@@ -1468,7 +1508,7 @@
   (function () {
     var ok = false;
     TABS.forEach(function (t) { if (t.id === ui.tab) ok = true; });
-    if (!ok) ui.tab = 'chat';
+    if (!ok) ui.tab = 'vital';
     var pOk = false;
     PERIODS.forEach(function (p) { if (p.id === ui.ckSeg) pOk = true; });
     if (!pOk) ui.ckSeg = 'am';
@@ -3539,6 +3579,7 @@
     rec.sent = sent;
     lsSet(PFX + 'vital.' + rec.id, rec);
     vfReset();
+    ui.vPatient = '';
     vitalResetMeas();
     ui.vDel = null;
     render(true);
@@ -3565,6 +3606,198 @@
     return '<li class="vrec" data-vid="' + esc(r.id) + '"><div class="vrec-top">' + main +
       '<button type="button" class="icbtn" data-act="vital-del-open" data-id="' + esc(r.id) + '" aria-label="측정 기록 삭제">' + glyph('trash') + '</button>' +
       '</div></li>';
+  }
+  /* ============================================================
+     2026-12-31 · [주차장 15] 🩺 차트 연동 — 원내 체류 환축 한 줄(접수대기 · 진료중 · 입원 · 수납대기)
+       · 차트(gunsan-emr)가 localStorage 에 저장하는 방문·입원·환자·보호자 값을 읽는다
+       · 저장 키가 아직 없으면(차트가 기본 시드만 들고 있을 때) 차트 기본 시드와 같은 최소 목록을 대신 쓴다
+  ============================================================ */
+  var EMR_KEY_VISITS = 'gunsan.emr.visits';
+  var EMR_KEY_INP = 'gunsan.emr.inpatients';
+  var EMR_KEY_PETS = 'gunsan.emr.pets';
+  var EMR_KEY_OWNERS = 'gunsan.emr.owners';
+  var EMR_ACTIVE_VISIT = {
+    '진료중': { key: 'treat', label: '진료중', order: 0 },
+    '대기': { key: 'wait', label: '접수대기', order: 1 },
+    '수납대기': { key: 'pay', label: '수납대기', order: 3 }
+  };
+  var EMR_SEED_PETS = [
+    { id: 'p1', ownerId: 'o1', name: '코코', species: '개', breed: '말티즈', sex: '여(중)', age: '8세', weight: '3.4', disease: 'MMVD Stage B2 (피모벤단)', caution: '흥분 시 개구호흡 · 산소 우선' },
+    { id: 'p2', ownerId: 'o2', name: '두부', species: '고양이', breed: '코숏', sex: '남(중)', age: '5세', weight: '4.8', disease: '없음', caution: '병원 낯가림 심함' },
+    { id: 'p3', ownerId: 'o3', name: '루시', species: '개', breed: '푸들', sex: '여(중)', age: '11세', weight: '4.1', disease: '우측 슬개골 Gr II', caution: '뒷다리 촉진 예민 · 입질 주의' },
+    { id: 'p4', ownerId: 'o4', name: '초코', species: '개', breed: '비숑', sex: '남', age: '1세', weight: '5.2', disease: '없음', caution: '특이사항 없음' },
+    { id: 'p5', ownerId: 'o4', name: '탄이', species: '개', breed: '포메라니안', sex: '남(중)', age: '7세', weight: '3.8', disease: '급성 췌장염 회복', caution: '고지방 간식 금지' }
+  ];
+  var EMR_SEED_OWNERS = [
+    { id: 'o1', name: '박서연' }, { id: 'o2', name: '이준호' }, { id: 'o3', name: '정현우' }, { id: 'o4', name: '최은지' }
+  ];
+  var EMR_SEED_VISITS = [
+    { id: 'v1', petId: 'p1', zone: '진료실1', room: '진료실1', status: '진료중', time: '12:08', reason: '개구호흡·기침 급증' },
+    { id: 'v2', petId: 'p2', zone: '접수실', room: '미배정', status: '대기', time: '12:14', reason: '가벼운 구토 1회 · 식욕 약간 저하' },
+    { id: 'v3', petId: 'p3', zone: '접수실', room: '2번 상담실', status: '대기', time: '12:18', reason: '우측 뒷다리 절뚝임 3일째' },
+    { id: 'v4', petId: 'p4', zone: '약제실', room: '미배정', status: '수납대기', time: '12:22', reason: '심장사상충·구충제 약 요청' }
+  ];
+  var EMR_SEED_INP = [
+    { id: 'i1', petId: 'p1', cage: '산소 1호', reason: '폐수종 산소 집중', admitDate: '12-21' },
+    { id: 'i2', petId: 'p5', cage: '입원 3호', reason: '급성 췌장염 수액', admitDate: '12-20' }
+  ];
+  function emrReadList(key) {
+    var v = lsGet(key, null);
+    if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
+    return Array.isArray(v) ? v : null;
+  }
+  function emrPickList(key, seed) {
+    var v = emrReadList(key);
+    return v === null ? seed : v;
+  }
+  function emrSpeciesIcon(sp) {
+    var s2 = String(sp || '');
+    if (s2.indexOf('고양') !== -1 || s2 === 'cat') return '🐱';
+    if (s2.indexOf('개') !== -1 || s2.indexOf('강아') !== -1 || s2 === 'dog') return '🐶';
+    return '🐾';
+  }
+  function emrInHousePatients() {
+    if (!EMR_LINK_ENABLED) return [];
+    var pets = emrPickList(EMR_KEY_PETS, EMR_SEED_PETS);
+    var owners = emrPickList(EMR_KEY_OWNERS, EMR_SEED_OWNERS);
+    var visits = emrPickList(EMR_KEY_VISITS, EMR_SEED_VISITS);
+    var inps = emrPickList(EMR_KEY_INP, EMR_SEED_INP);
+    var petById = {}, ownerById = {};
+    pets.forEach(function (p) { if (p && p.id) petById[p.id] = p; });
+    owners.forEach(function (o) { if (o && o.id) ownerById[o.id] = o; });
+    var map = {}, keys = [];
+    function entryFor(petId) {
+      if (!map[petId]) {
+        var p = petById[petId] || {};
+        var o = ownerById[p.ownerId] || {};
+        map[petId] = {
+          key: petId, name: p.name || ('환자 ' + petId), species: p.species || '', breed: p.breed || '',
+          sex: p.sex || '', age: p.age || '', weight: p.weight || '', disease: p.disease || '', caution: p.caution || '',
+          ownerName: o.name || '', statuses: [], sortOrder: 9, visit: null, inpatient: null, location: '', patientField: ''
+        };
+        keys.push(petId);
+      }
+      return map[petId];
+    }
+    visits.forEach(function (v) {
+      if (!v || !v.petId) return;
+      var st = EMR_ACTIVE_VISIT[v.status];
+      if (!st) return;
+      var e = entryFor(v.petId);
+      e.visit = v;
+      if (st.order < e.sortOrder) e.sortOrder = st.order;
+      e.statuses.push({ key: st.key, label: st.label, sub: '' });
+    });
+    inps.forEach(function (it) {
+      if (!it || !it.petId) return;
+      var e = entryFor(it.petId);
+      e.inpatient = it;
+      if (2 < e.sortOrder) e.sortOrder = 2;
+      e.statuses.push({ key: 'inp', label: '입원', sub: String(it.cage || '') });
+    });
+    var out = keys.map(function (k) { return map[k]; }).filter(function (e) { return e.statuses.length > 0; });
+    out.sort(function (a, b) {
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+      return String(a.name).localeCompare(String(b.name), 'ko');
+    });
+    var badgeOrder = { treat: 0, wait: 1, inp: 2, pay: 3 };
+    out.forEach(function (e) {
+      var loc = '';
+      if (e.inpatient && e.inpatient.cage) loc = String(e.inpatient.cage);
+      else if (e.visit) loc = (e.visit.room && e.visit.room !== '미배정') ? String(e.visit.room) : String(e.visit.zone || '');
+      e.location = loc;
+      e.patientField = e.name + (loc ? ' / ' + loc : '');
+      e.statuses.sort(function (a, b) { return badgeOrder[a.key] - badgeOrder[b.key]; });
+    });
+    return out;
+  }
+  function emrSelectedPatient() {
+    if (!ui.vPatient) return null;
+    var list = emrInHousePatients();
+    for (var i = 0; i < list.length; i++) if (list[i].key === ui.vPatient) return list[i];
+    return null;
+  }
+  function emrStatusTagHtml(st) {
+    var cls = st.key === 'treat' ? 'vp-blue' : st.key === 'wait' ? 'vp-amber' : st.key === 'inp' ? 'vp-violet' : 'vp-green';
+    return '<span class="vp-tag ' + cls + '">' + esc(st.label) + (st.sub ? ' · ' + esc(st.sub) : '') + '</span>';
+  }
+  function vitalStripHtml() {
+    var list = emrInHousePatients();
+    var cur = emrSelectedPatient();
+    var chips = list.map(function (e) {
+      var on = !!(cur && cur.key === e.key);
+      return '<button type="button" class="vp-chip' + (on ? ' on' : '') + '" data-act="vital-pick" data-key="' + esc(e.key) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="vp-chip-ico" aria-hidden="true">' + emrSpeciesIcon(e.species) + '</span>' +
+        '<span class="vp-chip-name">' + esc(e.name) + '</span>' +
+        e.statuses.map(emrStatusTagHtml).join('') +
+        '</button>';
+    }).join('');
+    return '<section class="card vq-strip-card" id="vitalInhouseStrip" aria-label="원내 환자 한 줄 (차트 연동)">' +
+      '<div class="vq-head">' +
+        '<span class="vq-title">' + glyph('pulse') + ' 원내 환자</span>' +
+        '<span class="vq-count">' + list.length + '마리</span>' +
+        '<span class="vq-src">🩺 차트 연동 · 접수대기 · 진료중 · 입원</span>' +
+      '</div>' +
+      (list.length
+        ? '<div class="vq-row" id="vitalInhouseRow" role="group" aria-label="원내 환자 고르기">' + chips + '</div>'
+        : '<div class="vq-empty">지금 원내에 있는 환자가 없어요 · 차트에 접수대기·진료중·입원 환자가 있으면 여기에 바로 보여요</div>') +
+      '</section>';
+  }
+  function vitalPatientCardHtml() {
+    var cur = emrSelectedPatient();
+    if (!cur) {
+      var cnt = emrInHousePatients().length;
+      return '<section class="card vital-patient" id="vitalPatientCard" aria-label="선택한 아이 정보">' +
+        '<div class="vp-head"><h3>선택한 아이</h3></div>' +
+        '<div class="vp-empty">' + (cnt ? '위 한 줄에서 원내 환자를 고르면 여기에 아이 정보가 표시되고, 누른 아이로 환자명이 채워져요.' : '원내 환자가 없어요. 접수·진료·입원 환자가 차트에 있으면 여기에 표시돼요.') + '</div>' +
+        '</section>';
+    }
+    var bits = [cur.species, cur.breed, cur.age, cur.sex].filter(Boolean).join(' · ');
+    var rows = [];
+    if (cur.ownerName) rows.push(['보호자', cur.ownerName]);
+    if (cur.visit) {
+      var vloc = [cur.visit.zone, (cur.visit.room && cur.visit.room !== '미배정' && cur.visit.room !== cur.visit.zone) ? cur.visit.room : ''].filter(Boolean).join(' · ');
+      var vtime = cur.visit.time ? ' (' + cur.visit.time + ' 접수)' : '';
+      rows.push(['진료', vloc + vtime + (cur.visit.reason ? ' — ' + cur.visit.reason : '')]);
+    }
+    if (cur.inpatient) {
+      var ip = cur.inpatient;
+      rows.push(['입원', (ip.cage || '병동') + (ip.admitDate ? ' · ' + ip.admitDate + ' 입원' : '') + (ip.reason ? ' — ' + ip.reason : '')]);
+    }
+    if (cur.disease && cur.disease !== '없음') rows.push(['질환', cur.disease]);
+    if (cur.caution && cur.caution !== '특이사항 없음') rows.push(['주의', cur.caution]);
+    return '<section class="card vital-patient" id="vitalPatientCard" data-pet="' + esc(cur.key) + '" aria-label="선택한 아이 정보">' +
+      '<div class="vp-head"><h3>선택한 아이</h3><span class="vp-status">' + cur.statuses.map(emrStatusTagHtml).join('') + '</span></div>' +
+      '<div class="vp-hero">' +
+        '<span class="vp-av" aria-hidden="true">' + emrSpeciesIcon(cur.species) + '</span>' +
+        '<div class="vp-id">' +
+          '<b class="vp-name">' + esc(cur.name) + '</b>' +
+          (bits ? '<span class="vp-sub">' + esc(bits) + '</span>' : '') +
+          (cur.weight ? '<span class="vp-sub">체중 ' + esc(cur.weight) + ' kg</span>' : '') +
+        '</div>' +
+      '</div>' +
+      (rows.length ? '<dl class="vp-rows">' + rows.map(function (r) {
+        return '<div class="vp-row"><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+      }).join('') + '</dl>' : '') +
+      '<div class="vp-foot"><button type="button" class="btn vp-use-btn" data-act="vital-pick-clear">선택 해제</button></div>' +
+      '</section>';
+  }
+  function vitalPick(key) {
+    var list = emrInHousePatients();
+    var hit = null;
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) hit = list[i];
+    if (!hit) return;
+    if (ui.vPatient === hit.key) { vitalPickClear(); return; }
+    ui.vPatient = hit.key;
+    vf.patient = hit.patientField;
+    render(true);
+    toast(hit.name + ' 선택 · 환자명에 넣었어요');
+  }
+  function vitalPickClear() {
+    var cur = emrSelectedPatient();
+    if (cur && vf.patient === cur.patientField) vf.patient = '';
+    ui.vPatient = '';
+    render(true);
   }
   function vitalTabHtml() {
     var m = VITAL_MODES[vital.mode];
@@ -3612,9 +3845,12 @@
         '<button type="button" class="btn key vf-save" data-act="vital-save">' + esc(VITAL_SAVE_LABEL) + '</button>' +
       '</section>';
     var recSect = '<div class="vital-sect"><div class="sect-head"><h3>최근 측정 기록</h3></div>' + recHtml + '</div>';
+    var patientCard = vitalPatientCardHtml();
+    var measurePanel = '<div class="vital-measure" id="vitalMeasurePanel" aria-label="측정 패널 — 탭 템포 · 바이탈 입력 · 차트 전송">' + counterCard + formCard + '</div>';
     return '<div class="tab-head"><div><h2>측정</h2><div class="tab-sub">탭 템포로 호흡수·심박수를 재고, 기본 바이탈을 한 번에 기록해요</div></div></div>' +
       '<div class="tab-body">' +
-        '<div class="vital-cols">' + counterCard + formCard + '</div>' +
+        vitalStripHtml() +
+        '<div class="vital-cols">' + patientCard + measurePanel + '</div>' +
         recSect +
       '</div>';
   }
@@ -3945,6 +4181,8 @@
         break;
       }
       case 'vital-save': vitalSave(); break;
+      case 'vital-pick': vitalPick(ds.key || ''); break;
+      case 'vital-pick-clear': vitalPickClear(); break;
       case 'vital-del-open': ui.vDel = ds.id || null; render(true); break;
       case 'vital-del-cancel': ui.vDel = null; render(true); break;
       case 'vital-del-confirm': {
@@ -4027,6 +4265,8 @@
     if (!e || !e.key) return;
     var hit = e.key.indexOf(PFX) === 0;
     hit = hit || e.key === SHARED_MSG || e.key === VITAL_QUEUE_KEY;
+    /* 2026-12-31 · [주차장 15] 차트에서 원내 환자(방문·입원·환자·보호자)가 바뀌면 측정 탭 한 줄을 바로 갱신 */
+    hit = hit || e.key === EMR_KEY_VISITS || e.key === EMR_KEY_INP || e.key === EMR_KEY_PETS || e.key === EMR_KEY_OWNERS;
     if (hit) {
       if (ui.tab === 'chat' && ui.openRoom && e.key.indexOf(PFX + 'chat.') === 0) markChatRead(ui.openRoom);
       render(true);
@@ -4046,10 +4286,10 @@
 
   /* 시작 */
   seedOnce();
-  // 연동 버전 첫 화면: 1탭(채팅) 안에서 원내 메신저 방을 바로 연 상태로 시작. ‹ 목록을 누르면 전체 방 목록.
-  ui.tab = 'chat';
-  ssSet(PFX + 'tab2', 'chat');
-  ui.openRoom = roomById('call') ? 'call' : null;
+  // 2026-12-31 · [주차장 15] 기본 첫 화면 탭을 채팅 → 측정(vital)으로 변경. 위 원내 환자 한 줄에서 골라 바로 측정한다.
+  ui.tab = 'vital';
+  ssSet(PFX + 'tab2', 'vital');
+  ui.openRoom = null;
   render(false);
 })();
 </script>
