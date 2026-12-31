@@ -1,0 +1,18 @@
+{
+  "name": "심박·호흡 측정기",
+  "short_name": "바이탈탭",
+  "description": "탭 한 번으로 호흡수(회/분)와 심박수(bpm)를 재는 초경량 측정기",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1017",
+  "theme_color": "#0a1017",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

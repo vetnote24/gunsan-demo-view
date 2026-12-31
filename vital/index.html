@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>바이탈탭 · 심박·호흡 측정기</title>
+<meta name="description" content="탭 한 번으로 호흡수와 심박수를 재는 초경량 측정기">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="바이탈탭">
+<meta name="theme-color" content="#0a1017">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a1017;
+  --surface: #131d2a;
+  --surface-hi: #1a2738;
+  --line: #263548;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --resp: #2dd4bf;
+  --heart: #fb7185;
+  --on-accent: #06131b;
+  --warn: #fbbf24;
+  --warn-text: #fde68a;
+  --toast-bg: #e8eef5;
+  --toast-text: #0b1016;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f5f8;
+  --surface: #ffffff;
+  --surface-hi: #eef2f6;
+  --line: #d5dde6;
+  --text: #0f172a;
+  --muted: #52606f;
+  --resp: #0f766e;
+  --heart: #be123c;
+  --on-accent: #ffffff;
+  --warn: #b45309;
+  --warn-text: #7c2d12;
+  --toast-bg: #101820;
+  --toast-text: #ffffff;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background .25s ease, color .25s ease;
+}
+body[data-mode="resp"] { --accent: var(--resp); }
+body[data-mode="heart"] { --accent: var(--heart); }
+
+.app {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
+}
+
+/* ── 상단 ── */
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+.brand { display: flex; align-items: baseline; gap: 8px; }
+.brand b { font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.brand span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  font-size: 19px; line-height: 1; display: grid; place-items: center; cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.icon-btn:active { transform: scale(.95); }
+
+/* ── 모드 전환 탭 ── */
+.seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 18px; padding: 5px;
+}
+.seg-btn {
+  position: relative; min-height: 52px; padding: 0 6px;
+  border: 0; border-radius: 13px; background: transparent; color: var(--muted);
+  font: inherit; font-weight: 800; font-size: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  cursor: pointer; transition: background .2s, color .2s, box-shadow .2s;
+}
+.seg-btn[data-mode="resp"] { --c: var(--resp); }
+.seg-btn[data-mode="heart"] { --c: var(--heart); }
+.seg-btn small { font-size: 12px; font-weight: 700; opacity: .9; }
+.seg-btn[aria-selected="true"] {
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--c);
+}
+.seg-btn[aria-selected="true"] small { color: var(--c); opacity: 1; }
+.seg-last {
+  display: none; min-width: 26px; padding: 1px 6px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent);
+}
+.seg-last.has { display: inline-block; }
+
+/* ── 중앙 스테이지 ── */
+.stage {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px;
+}
+.notice { min-height: 32px; display: flex; align-items: center; justify-content: center; }
+.notice span {
+  display: inline-block; max-width: 92vw;
+  font-size: 13.5px; font-weight: 700; line-height: 1.25; text-align: center;
+  padding: 6px 13px; border-radius: 999px;
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  color: var(--warn-text);
+  opacity: 0; transform: translateY(4px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.notice.show span { opacity: 1; transform: none; }
+
+.pad-wrap { position: relative; width: min(74vw, 288px); aspect-ratio: 1; display: grid; place-items: center; }
+.halo {
+  position: absolute; inset: -5px; border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  opacity: 0; transform: scale(1); pointer-events: none;
+  transition: background .25s ease;
+}
+.pad-wrap.live .halo { animation: breathe 1.9s ease-in-out infinite; }
+@keyframes breathe {
+  0%, 100% { opacity: .35; transform: scale(1); }
+  50% { opacity: .85; transform: scale(1.045); }
+}
+.pad {
+  position: relative; width: 100%; height: 100%; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 72%, transparent);
+  background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--accent) 17%, var(--surface)) 0%, var(--surface) 64%);
+  color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-family: inherit; cursor: pointer; touch-action: manipulation;
+  box-shadow:
+    0 0 0 9px color-mix(in srgb, var(--accent) 8%, transparent),
+    0 20px 50px -18px color-mix(in srgb, var(--accent) 60%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .07);
+  transition: transform .09s ease, border-color .2s ease, background .25s ease, opacity .2s ease;
+}
+.pad.hit { transform: scale(.962); }
+.pad.stale { opacity: .78; }
+.pad:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+.pad-top { font-size: 13.5px; font-weight: 800; letter-spacing: .1em; color: var(--accent); }
+.pad-main { font-size: 78px; font-weight: 800; letter-spacing: -.04em; line-height: 1.04; font-variant-numeric: tabular-nums; }
+.pad-main.small { font-size: 33px; letter-spacing: -.02em; }
+.pad-sub { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.pad-ring {
+  position: absolute; inset: -2px; border-radius: 50%;
+  border: 2.5px solid var(--accent); opacity: 0; pointer-events: none;
+}
+
+.meta { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: 100%; max-width: 340px; }
+.meta-box {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  padding: 9px 4px 10px; text-align: center;
+}
+.meta-box .k { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+.meta-box b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.last { font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; min-height: 18px; }
+
+/* ── 하단 버튼 ── */
+.actions { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
+.act {
+  height: 56px; border-radius: 17px; border: 0; font: inherit;
+  font-size: 17px; font-weight: 800; cursor: pointer;
+  transition: transform .08s ease, background .2s, opacity .2s;
+}
+.act:active { transform: scale(.97); }
+.act.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+.act.primary { background: var(--accent); color: var(--on-accent); }
+
+.toast {
+  position: fixed; left: 50%; z-index: 20;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
+  transform: translate(-50%, 8px);
+  max-width: calc(100vw - 32px);
+  padding: 11px 17px; border-radius: 999px;
+  background: var(--toast-bg); color: var(--toast-text);
+  font-size: 14px; font-weight: 700; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+  opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .5);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-height: 700px) {
+  .pad-wrap { width: min(64vw, 236px); }
+  .pad-main { font-size: 62px; }
+  .pad-main.small { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pad-wrap.live .halo { animation: none; opacity: .55; }
+  .pad, .act, .icon-btn { transition: none; }
+}
+</style>
+</head>
+<body data-mode="resp">
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><b>바이탈탭</b><span>호흡수 · 심박수</span></div>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="라이트 모드로 전환">☀️</button>
+  </header>
+
+  <nav class="seg" role="tablist" aria-label="측정 종류">
+    <button class="seg-btn" type="button" role="tab" id="tabResp" data-mode="resp" aria-selected="true" aria-controls="pad">
+      호흡수 <small>회/분</small> <span class="seg-last" id="lastResp"></span>
+    </button>
+    <button class="seg-btn" type="button" role="tab" id="tabHeart" data-mode="heart" aria-selected="false" aria-controls="pad">
+      심박수 <small>bpm</small> <span class="seg-last" id="lastHeart"></span>
+    </button>
+  </nav>
+
+  <main class="stage">
+    <div class="notice" id="notice" role="status" aria-live="polite"><span id="noticeText"></span></div>
+
+    <div class="pad-wrap" id="padWrap">
+      <div class="halo" aria-hidden="true"></div>
+      <button class="pad" id="pad" type="button" aria-label="탭해서 측정">
+        <span class="pad-ring" id="ring" aria-hidden="true"></span>
+        <span class="pad-top" id="padTop">호흡수</span>
+        <span class="pad-main" id="padMain">탭하세요</span>
+        <span class="pad-sub" id="padSub">시작하려면 탭</span>
+      </button>
+    </div>
+
+    <div class="meta">
+      <div class="meta-box"><span class="k">탭 횟수</span><b id="tapCount">0회</b></div>
+      <div class="meta-box"><span class="k">경과 시간</span><b id="elapsed">0.0초</b></div>
+      <div class="meta-box"><span class="k">평균 간격</span><b id="avgGap">—</b></div>
+    </div>
+
+    <div class="last" id="lastLine">최근 기록 없음</div>
+  </main>
+
+  <footer class="actions">
+    <button id="resetBtn" class="act ghost" type="button">초기화</button>
+    <button id="copyBtn" class="act primary" type="button">복사</button>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var MODES = {
+    resp: {
+      key: 'resp', name: '호흡수', unit: '회/분',
+      minGap: 900,      // 이보다 짧은 간격은 중복 탭으로 무시 (최대 66회/분)
+      maxGap: 7500,     // 이보다 긴 간격은 이상 간격 → 새 측정 (최소 8회/분)
+      pauseGap: 10000,  // 이보다 오래 멈추면 오랜 정지 감지
+      fmt: function (v) { return '호흡수 ' + v + '회/분'; }
+    },
+    heart: {
+      key: 'heart', name: '심박수', unit: 'bpm',
+      minGap: 250,      // 최대 240 bpm
+      maxGap: 2400,     // 최소 25 bpm
+      pauseGap: 4000,
+      fmt: function (v) { return '심박수 ' + v + ' bpm'; }
+    }
+  };
+  var KEY = 'vitaltap.v1';
+  var MAX_TAPS = 80;
+
+  var S = {
+    mode: 'resp',
+    theme: 'dark',
+    data: {
+      resp: { taps: [], last: null, paused: false },
+      heart: { taps: [], last: null, paused: false }
+    }
+  };
+
+  /* ── 저장/복원 ── */
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        mode: S.mode,
+        theme: S.theme,
+        last: { resp: S.data.resp.last, heart: S.data.heart.last }
+      }));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!raw || typeof raw !== 'object') return;
+      if (raw.mode === 'resp' || raw.mode === 'heart') S.mode = raw.mode;
+      if (raw.theme === 'dark' || raw.theme === 'light') S.theme = raw.theme;
+      else S.theme = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+      if (raw.last) {
+        ['resp', 'heart'].forEach(function (k) {
+          var l = raw.last[k];
+          if (l && typeof l.value === 'number' && isFinite(l.value)) {
+            S.data[k].last = { value: l.value, at: typeof l.at === 'number' ? l.at : Date.now() };
+          }
+        });
+      }
+    } catch (e) {}
+  }
+
+  /* ── 계산 ── */
+  function compute(mode) {
+    var m = MODES[mode], taps = S.data[mode].taps;
+    if (taps.length < 2) return null;
+    var iv = [];
+    for (var i = 1; i < taps.length; i++) iv.push(taps[i] - taps[i - 1]);
+    var valid = iv, excluded = 0;
+    if (iv.length >= 3) {
+      var sorted = iv.slice().sort(function (a, b) { return a - b; });
+      var med = sorted[Math.floor(sorted.length / 2)];
+      if (med > 0) {
+        var kept = iv.filter(function (x) { return Math.abs(x - med) / med <= 0.4; });
+        if (kept.length >= Math.max(2, Math.ceil(iv.length / 2))) {
+          valid = kept;
+          excluded = iv.length - kept.length;
+        }
+      }
+    }
+    var sum = 0;
+    for (var j = 0; j < valid.length; j++) sum += valid[j];
+    var avg = sum / valid.length;
+    if (!(avg > 0)) return null;
+    var v = Math.round(60000 / avg);
+    v = Math.max(1, Math.min(999, v));
+    return { value: v, avg: avg, n: valid.length, excluded: excluded };
+  }
+
+  /* ── 알림/토스트 ── */
+  var noticeTimer = 0, toastTimer = 0;
+  function setNotice(text) {
+    clearTimeout(noticeTimer);
+    var box = $('notice');
+    if (!text) { box.classList.remove('show'); return; }
+    $('noticeText').textContent = text;
+    box.classList.add('show');
+    noticeTimer = setTimeout(function () { box.classList.remove('show'); }, 2400);
+  }
+  function toast(text) {
+    clearTimeout(toastTimer);
+    var el = $('toast');
+    el.textContent = text;
+    el.classList.add('show');
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
+  }
+
+  function hhmm(ts) {
+    var d = new Date(ts);
+    var h = d.getHours(), mi = d.getMinutes();
+    return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+  }
+
+  /* ── 렌더 ── */
+  function fmtSec(ms) {
+    var s = Math.max(0, ms / 1000);
+    return s.toFixed(1) + '초';
+  }
+
+  function render() {
+    var m = MODES[S.mode], d = S.data[S.mode];
+    document.body.dataset.mode = S.mode;
+
+    $('tabResp').setAttribute('aria-selected', S.mode === 'resp' ? 'true' : 'false');
+    $('tabHeart').setAttribute('aria-selected', S.mode === 'heart' ? 'true' : 'false');
+
+    ['resp', 'heart'].forEach(function (k) {
+      var el = $(k === 'resp' ? 'lastResp' : 'lastHeart');
+      var l = S.data[k].last;
+      if (l && typeof l.value === 'number') {
+        el.textContent = String(l.value);
+        el.classList.add('has');
+      } else {
+        el.textContent = '';
+        el.classList.remove('has');
+      }
+    });
+
+    var padMain = $('padMain'), padSub = $('padSub'), padTop = $('padTop'), pad = $('pad'), wrap = $('padWrap');
+    var c = compute(S.mode);
+    var now = Date.now();
+    var live = d.taps.length > 0 && !d.paused;
+
+    pad.classList.toggle('stale', !!d.paused);
+    wrap.classList.toggle('live', live);
+
+    padTop.textContent = m.name;
+    if (!d.taps.length) {
+      padMain.textContent = '탭하세요';
+      padMain.classList.add('small');
+      padSub.textContent = '시작하려면 탭';
+      $('tapCount').textContent = '0회';
+      $('elapsed').textContent = '0.0초';
+      $('avgGap').textContent = '—';
+    } else {
+      if (c) {
+        padMain.textContent = String(c.value);
+        padMain.classList.remove('small');
+        padSub.textContent = d.paused ? '정지됨 · 다시 탭하면 새 측정' : m.unit;
+        $('avgGap').textContent = (c.avg / 1000).toFixed(2) + '초';
+      } else {
+        padMain.textContent = '—';
+        padMain.classList.remove('small');
+        padSub.textContent = d.paused ? '정지됨 · 다시 탭하면 새 측정' : '한 번 더 탭하세요';
+        $('avgGap').textContent = '—';
+      }
+      $('tapCount').textContent = d.taps.length + '회';
+      var end = d.paused ? d.taps[d.taps.length - 1] : now;
+      $('elapsed').textContent = fmtSec(end - d.taps[0]);
+    }
+
+    var lastLine = d.last
+      ? '최근 기록 · ' + m.fmt(d.last.value) + ' · ' + hhmm(d.last.at)
+      : '최근 기록 없음';
+    $('lastLine').textContent = lastLine;
+    $('pad').setAttribute('aria-label', m.name + ' 측정 · 화면을 탭하세요');
+  }
+
+  /* ── 진동/펄스 ── */
+  function buzz() {
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+  }
+  function pulse() {
+    var pad = $('pad');
+    pad.classList.remove('hit');
+    void pad.offsetWidth;
+    pad.classList.add('hit');
+    setTimeout(function () { pad.classList.remove('hit'); }, 130);
+    var ring = $('ring');
+    if (ring && ring.animate) {
+      try {
+        ring.animate([
+          { transform: 'scale(1)', opacity: 0.6 },
+          { transform: 'scale(1.24)', opacity: 0 }
+        ], { duration: 420, easing: 'cubic-bezier(.2,.6,.3,1)' });
+      } catch (e) {}
+    }
+  }
+
+  /* ── 탭 ── */
+  function tap() {
+    var m = MODES[S.mode], d = S.data[S.mode];
+    var now = Date.now();
+    var last = d.taps.length ? d.taps[d.taps.length - 1] : 0;
+    if (d.taps.length && now - last < 80) return;  // 같은 순간의 중복 이벤트(포인터+클릭) 무시
+
+    if (d.taps.length) {
+      var gap = now - last;
+      if (gap < m.minGap) {
+        setNotice('너무 빠른 탭 · 무시했어요');
+        pulse();
+        return;
+      }
+      if (gap > m.pauseGap || d.paused) {
+        d.taps = [now];
+        d.paused = false;
+        setNotice('오랜 정지 감지 · 새로 측정 시작');
+      } else if (gap > m.maxGap) {
+        d.taps = [now];
+        d.paused = false;
+        setNotice('간격이 너무 길어요 · 새로 측정 시작');
+      } else {
+        d.taps.push(now);
+        if (d.taps.length > MAX_TAPS) d.taps.splice(0, d.taps.length - MAX_TAPS);
+        setNotice('');
+      }
+    } else {
+      d.taps = [now];
+      d.paused = false;
+      setNotice('');
+    }
+
+    var c = compute(S.mode);
+    if (c) {
+      if (c.excluded > 0 && !$('notice').classList.contains('show')) {
+        setNotice('이상 간격 ' + c.excluded + '개 제외하고 계산');
+      }
+      d.last = { value: c.value, at: now };
+      save();
+    }
+    buzz();
+    pulse();
+    render();
+  }
+
+  /* ── 100ms 티커: 경과 시간 · 오랜 정지 감지 ── */
+  function tick() {
+    var now = Date.now();
+    ['resp', 'heart'].forEach(function (k) {
+      var m = MODES[k], d = S.data[k];
+      if (!d.taps.length || d.paused) return;
+      if (now - d.taps[d.taps.length - 1] > m.pauseGap) {
+        d.paused = true;
+        var c = compute(k);
+        if (c) { d.last = { value: c.value, at: d.taps[d.taps.length - 1] }; save(); }
+        if (k === S.mode) {
+          setNotice('오랜 정지 감지 · 다시 탭하면 새 측정');
+          render();
+        }
+      }
+    });
+
+    var m = MODES[S.mode], d = S.data[S.mode];
+    if (d.taps.length && !d.paused) {
+      $('elapsed').textContent = fmtSec(now - d.taps[0]);
+    }
+  }
+
+  /* ── 모드/테마/초기화/복사 ── */
+  function setMode(mode) {
+    if (!MODES[mode] || mode === S.mode) return;
+    S.mode = mode;
+    setNotice('');
+    save();
+    render();
+  }
+
+  function setTheme(t, persist) {
+    S.theme = t;
+    document.documentElement.dataset.theme = t;
+    $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+    $('themeBtn').setAttribute('aria-label', t === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#0a1017' : '#f2f5f8');
+    if (persist) save();
+  }
+
+  function reset() {
+    var m = MODES[S.mode], d = S.data[S.mode];
+    var had = d.taps.length > 0 || !!d.last;
+    d.taps = [];
+    d.last = null;
+    d.paused = false;
+    setNotice('');
+    save();
+    render();
+    toast(had ? m.name + ' 초기화됨' : '초기화할 기록이 없어요');
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copy() {
+    var m = MODES[S.mode], d = S.data[S.mode];
+    var c = d.taps.length >= 2 ? compute(S.mode) : null;
+    var v = c ? c.value : (d.last ? d.last.value : null);
+    if (v == null) { toast('측정값이 없어요'); return; }
+    var text = m.fmt(v);
+    var done = function (ok) { toast(ok ? '복사됨 · ' + text : '복사 실패 · ' + text); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+        done(fallbackCopy(text));
+      });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+
+  /* ── 이벤트 ── */
+  var pad = $('pad');
+  pad.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    tap();
+  });
+  pad.addEventListener('click', function (e) {
+    if (e.detail === 0) tap();  // 키보드(Enter/Space)
+  });
+  pad.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  $('tabResp').addEventListener('click', function () { setMode('resp'); });
+  $('tabHeart').addEventListener('click', function () { setMode('heart'); });
+  $('themeBtn').addEventListener('click', function () { setTheme(S.theme === 'dark' ? 'light' : 'dark', true); });
+  $('resetBtn').addEventListener('click', reset);
+  $('copyBtn').addEventListener('click', copy);
+
+  /* ── 시작 ── */
+  load();
+  setTheme(S.theme, false);
+  render();
+  setInterval(tick, 100);
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
