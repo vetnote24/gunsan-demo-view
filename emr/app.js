@@ -16145,13 +16145,72 @@
     order: { label: '예정 오더', dot: 'm', title: '예정 오더' }
   };
   var IPC_STATUS_LABEL = { hospitalized: '입원 중', watch: '집중 관찰', discharge_ready: '퇴원 대기', hotel: '호텔', daycare: '데이케어' };
-  var ipcState = { key: '', date: '' };
+  /* 2027-01-01 · [주차장 27] time = 기록 시각 직접 지정('' = 지금 시각 자동), editId = 시각 수정 중인 기록 */
+  var ipcState = { key: '', date: '', time: '', editId: '' };
 
   function ipcPad2(n) { return n < 10 ? '0' + n : '' + n; }
   function ipcHm(ts) { var d = new Date(Number(ts) || Date.now()); return ipcPad2(d.getHours()) + ':' + ipcPad2(d.getMinutes()); }
   function ipcYmd(ts) { var d = new Date(Number(ts) || Date.now()); return d.getFullYear() + '-' + ipcPad2(d.getMonth() + 1) + '-' + ipcPad2(d.getDate()); }
   function ipcMd(ds) { if (!ds) return '-'; var p = String(ds).split('-'); return p.length >= 3 ? (Number(p[1]) + '/' + Number(p[2])) : String(ds); }
   function ipcId(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100); }
+  /* 2027-01-01 · [주차장 27] 날짜(YYYY-MM-DD) + 지정 시각(HH:MM) → timestamp
+     · 시각 미지정이면 지금 시각(오늘이면 밀리초까지 그대로, 지난 날짜면 지금 시각의 시·분)
+     · 지정 시각이 있으면 그 날짜의 그 시각(:00초)으로 저장 → 타임라인은 ts 기준 시각순 자동 정렬 */
+  function ipcTimeTs(dateStr, hm) {
+    var nd = new Date();
+    var ds = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : ipcYmd(nd.getTime());
+    var ok = /^\d{2}:\d{2}$/.test(String(hm || ''));
+    if (!ok && ds === ipcYmd(nd.getTime())) return nd.getTime();
+    var hp = (ok ? String(hm) : ipcPad2(nd.getHours()) + ':' + ipcPad2(nd.getMinutes())).split(':');
+    var dp = ds.split('-');
+    return new Date(Number(dp[0]), Number(dp[1]) - 1, Number(dp[2]), Number(hp[0]), Number(hp[1]), 0, 0).getTime();
+  }
+  /* 시각 입력칸을 사용자가 직접 바꾼 경우(data-touched=1)에만 지정 시각으로 읽는다.
+     기본값으로 보여 주는 '지금 시각'은 건드리지 않은 것이므로 '' = 지금 시각 자동 유지 */
+  function ipcSyncTime() {
+    var ti = document.getElementById('ipcTime');
+    if (!ti) return;
+    if (ti.getAttribute('data-touched') !== '1') { ipcState.time = ''; return; }
+    var v = String(ti.value || '');
+    ipcState.time = /^\d{2}:\d{2}$/.test(v) ? v : '';
+  }
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el || el.id !== 'ipcTime') return;
+    el.setAttribute('data-touched', '1');
+    ipcSyncTime();
+    var qst = document.getElementById('ipcTimeStat');
+    if (qst) qst.textContent = (ipcState.time ? '지정 ' + ipcState.time : '지금 시각') + ' · ' + (ipcState.date ? ipcMd(ipcState.date) : ipcMd(ipcYmd(Date.now()))) + ' 차트';
+  });
+  function ipcAddEntry(rec, dateStr, entry) {
+    if (!rec.charts || typeof rec.charts !== 'object') rec.charts = {};
+    if (!rec.charts[dateStr] || typeof rec.charts[dateStr] !== 'object') rec.charts[dateStr] = { date: dateStr, createdAt: Date.now(), createdBy: actorName() || '', entries: [] };
+    if (!Array.isArray(rec.charts[dateStr].entries)) rec.charts[dateStr].entries = [];
+    rec.charts[dateStr].entries.push(entry);
+    if (rec.charts[dateStr].entries.length > 400) rec.charts[dateStr].entries.splice(0, rec.charts[dateStr].entries.length - 400);
+    rec.charts[dateStr].updatedAt = entry.ts || Date.now();
+    return entry;
+  }
+  function ipcFindEntry(d, key, id) {
+    var rec = d && d.patients && d.patients[key]; if (!rec || !rec.charts || !id) return null;
+    var hit = null;
+    Object.keys(rec.charts).forEach(function (dd) {
+      var es = (rec.charts[dd] && rec.charts[dd].entries) || [];
+      es.forEach(function (en) { if (!hit && en.id === id) hit = { rec: rec, chart: rec.charts[dd], date: en.date || dd, entry: en }; });
+    });
+    return hit;
+  }
+  function ipcRecomputeOrderDone(rec, orderId) {
+    var ord = null; (rec.orders || []).forEach(function (o) { if (o.id === orderId) ord = o; });
+    if (!ord) return;
+    var bestTs = 0, bestBy = '';
+    Object.keys(rec.charts || {}).forEach(function (dd) {
+      ((rec.charts[dd] || {}).entries || []).forEach(function (en) {
+        if (en.kind === 'order' && en.orderId === ord.id && (Number(en.ts) || 0) > bestTs) { bestTs = Number(en.ts) || 0; bestBy = en.by || ''; }
+      });
+    });
+    if (bestTs) { ord.lastDoneAt = bestTs; if (bestBy) ord.lastDoneBy = bestBy; }
+  }
   function ipcLoad() {
     var d = LS.get(IPC_KEY, null);
     if (!d || typeof d !== 'object' || !d.patients || typeof d.patients !== 'object') d = { v: 1, updatedAt: '', patients: {} };
@@ -16367,8 +16426,9 @@
           '<select class="sel ipc-ord-int" data-ipc-ord-int="' + esc(o.id) + '" aria-label="간격">' + opts + '</select>' +
           '<input class="inp ipc-ord-note" data-ipc-ord-note="' + esc(o.id) + '" value="' + esc(o.note || '') + '" maxlength="40" placeholder="용량·메모 (선택)" aria-label="용량·메모">' +
           '<span class="ipc-ord-due' + (due.key === 'late' ? ' is-late' : '') + '">' + esc(dueTxt) + '</span>' +
+          '<button type="button" class="btn sm key ipc-ord-done" data-ipc-act="order-done" data-id="' + esc(o.id) + '" aria-label="' + esc(o.text + (o.interval === 'prn' ? ' 기록' : ' 완료')) + '">' + (o.interval === 'prn' ? '기록' : '완료') + '</button>' +
         '</div>' +
-        '<div class="ipc-ord-last">' + (o.lastDoneAt ? ('마지막 시행 ' + esc(ipcWhenShort(o.lastDoneAt, today)) + (o.lastDoneBy ? ' · ' + esc(o.lastDoneBy) : '')) : '아직 시행 기록 없음 · /ops/ 입원에서 [완료]를 누르면 시각이 기록돼요') + '</div>' +
+        '<div class="ipc-ord-last">' + (o.lastDoneAt ? ('마지막 시행 ' + esc(ipcWhenShort(o.lastDoneAt, today)) + (o.lastDoneBy ? ' · ' + esc(o.lastDoneBy) : '')) : '아직 시행 기록 없음 · [완료]를 누르면 지정 시각(기본 지금)으로 기록돼요') + '</div>' +
       '</div>';
     }).join('') || '<div class="ipc-empty2">예정 오더가 없어요 — 아래에서 추가하면 /ops/ 입원 탭에 바로 보여요</div>';
     var intOpts = IPC_INTERVALS.map(function (iv) { return '<option value="' + iv.id + '"' + (iv.id === 'q8h' ? ' selected' : '') + '>' + esc(iv.label) + '</option>'; }).join('');
@@ -16398,15 +16458,41 @@
       ipcLv('T', 'T', vit.t) + ipcLv('P', 'P', vit.p) + ipcLv('R', 'R', vit.r) + ipcLv('BP', 'BP', vit.bp) + '</div>';
     var tl = entries.length ? entries.map(function (e) {
       var kd = IPC_KIND[e.kind] || IPC_KIND.memo;
-      return '<div class="ipc-tr"><div class="ipc-tt">' + esc(e.hm || ipcHm(e.ts)) + '</div><div class="ipc-dot ' + kd.dot + '" aria-hidden="true"></div>' +
-        '<div class="ipc-tb"><b>' + esc(e.title || kd.title) + '</b>' + (e.detail ? '<div class="sub">' + esc(e.detail) + '</div>' : '') + '</div>' +
+      var eHm = ipcHm(e.ts);
+      var isEdit = !!(ipcState.editId && e.id && ipcState.editId === e.id);
+      return '<div class="ipc-tr' + (isEdit ? ' is-editing' : '') + '">' + (isEdit
+        ? '<div class="ipc-tt">' + esc(eHm) + '</div>'
+        : '<button type="button" class="ipc-tt ipc-tt-btn" data-ipc-act="edit-time" data-id="' + esc(e.id || '') + '" title="시각 수정" aria-label="' + esc(eHm + ' 시각 수정') + '">' + esc(eHm) + '</button>') + '<div class="ipc-dot ' + kd.dot + '" aria-hidden="true"></div>' +
+        '<div class="ipc-tb"><b>' + esc(e.title || kd.title) + '</b>' + (e.detail ? '<div class="sub">' + esc(e.detail) + '</div>' : '') +
+        (isEdit ? '<div class="ipc-tedit"><input class="inp ipc-time-sm" type="time" id="ipcEditTime" value="' + esc(eHm) + '" aria-label="기록 시각 수정"><button type="button" class="btn sm key" data-ipc-act="edit-time-save">저장</button><button type="button" class="btn sm" data-ipc-act="edit-time-cancel">취소</button></div>' : '') +
+        '</div>' +
         (e.by ? '<div class="ipc-who">' + esc(e.by) + '</div>' : '') + '</div>';
     }).join('') : '<div class="ipc-empty2">' + (sel === today ? '오늘 입원차트에는 아직 기록이 없어요 · 📋 /ops/ 입원에서 1탭 기록을 남기면 여기에 바로 쌓여요' : (ipcMd(sel) + '에는 기록된 입원차트가 없어요 — 아래에서 이 날짜 차트를 만들 수 있어요')) + '</div>';
+    var qHm = ipcState.time || ipcHm(Date.now());
+    var quickRec = '<div class="ipc-quick" id="ipcQuick">' +
+      '<div class="ipc-timebar">' +
+        '<label class="ipc-tlbl" for="ipcTime">⏰ 기록 시각</label>' +
+        '<input class="inp ipc-time" type="time" id="ipcTime" value="' + esc(qHm) + '" data-touched="' + (ipcState.time ? '1' : '0') + '" aria-label="기록 시각 지정">' +
+        '<button type="button" class="btn sm" data-ipc-act="time-now">지금</button>' +
+        '<span class="ipc-tstat" id="ipcTimeStat">' + (ipcState.time ? '지정 ' + esc(ipcState.time) : '지금 시각') + ' · ' + esc(sel === today ? '오늘' : ipcMd(sel)) + ' 차트</span>' +
+      '</div>' +
+      '<div class="ipc-qbtns">' +
+        '<button type="button" class="ipc-qb" data-ipc-act="quick-rec" data-kind="elim">🚽 배뇨·배변</button>' +
+        '<button type="button" class="ipc-qb" data-ipc-act="quick-rec" data-kind="feed">🍽️ 식욕·구토</button>' +
+        '<button type="button" class="ipc-qb" data-ipc-act="quick-rec" data-kind="fluid">💧 수액 변경</button>' +
+        '<button type="button" class="ipc-qb" data-ipc-act="quick-rec" data-kind="med">💉 주사·내복</button>' +
+      '</div>' +
+      '<div class="ipc-memoline">' +
+        '<input class="inp" id="ipcRecText" maxlength="120" autocomplete="off" placeholder="처치·메모 내용 — 예: 흡기 시 기침 2회" aria-label="처치·메모 내용">' +
+        '<button type="button" class="btn sm key" data-ipc-act="rec-add">기록</button>' +
+      '</div>' +
+    '</div>';
     var dateBox = '<section class="ipc-box" id="ipcDateBox">' +
-      '<div class="ipc-bhd"><h4>📅 날짜별 입원차트</h4><span>지난 날짜 입원차트까지 전부 열람</span></div>' +
+      '<div class="ipc-bhd"><h4>📅 날짜별 입원차트</h4><span>지난 날짜 입원차트까지 전부 열람 · 시각을 누르면 수정</span></div>' +
       '<div class="ipc-dates-row" role="group" aria-label="날짜별 입원차트 선택">' + dateChips + '</div>' +
       '<div class="ipc-noterow"><label for="ipcNewDate">새 날짜 입원차트</label><input class="inp" type="date" id="ipcNewDate" value="' + esc(sel) + '" aria-label="새 날짜 입원차트 날짜"><button type="button" class="btn sm" data-ipc-act="chart-new">이 날짜 차트 만들기</button></div>' +
       latest +
+      quickRec +
       '<div class="ipc-tl" id="ipcTl">' + tl + '</div>' +
     '</section>';
     return head + '<div class="ipc-chips" role="group" aria-label="입원 환자 선택">' + chips + '</div>' +
@@ -16424,10 +16510,72 @@
     var t = e.target && e.target.closest ? e.target.closest('[data-ipc-act]') : null;
     if (!t) return;
     var act = t.getAttribute('data-ipc-act');
-    if (act === 'pick-patient') { ipcState.key = t.getAttribute('data-key') || ''; ipcState.date = ''; ipcRefreshSection(); return; }
-    if (act === 'pick-date') { ipcState.date = t.getAttribute('data-date') || ''; ipcRefreshSection(); return; }
+    if (act === 'pick-patient') { ipcState.key = t.getAttribute('data-key') || ''; ipcState.date = ''; ipcState.time = ''; ipcState.editId = ''; ipcRefreshSection(); return; }
+    if (act === 'pick-date') { ipcState.date = t.getAttribute('data-date') || ''; ipcState.editId = ''; ipcRefreshSection(); return; }
     var r = ipcCurrent();
     if (!r) return;
+    ipcSyncTime();
+    /* 2027-01-01 · [주차장 27] 기록 시각 직접 지정 — [지금] 리셋 · 빠른 기록 · 처치/메모 · 오더 완료 · 시각 수정 */
+    if (act === 'time-now') {
+      ipcState.time = ''; ipcState.editId = '';
+      ipcRefreshSection();
+      try { toast('지금 시각 ' + ipcHm(Date.now()) + ' · 지정 해제'); } catch (eTn) {}
+      return;
+    }
+    if (act === 'quick-rec') {
+      var qk = t.getAttribute('data-kind') || 'memo';
+      var qkd = IPC_KIND[qk] || IPC_KIND.memo;
+      var qd = ipcLoad(); var qrec = ipcEnsurePatient(qd, r);
+      var qBase = ipcState.date || ipcYmd(Date.now());
+      var qTs = ipcTimeTs(qBase, ipcState.time); var qDate = ipcYmd(qTs);
+      ipcAddEntry(qrec, qDate, { id: ipcId('t_'), ts: qTs, hm: ipcHm(qTs), date: qDate, kind: qk, title: qkd.title, detail: '', by: actorName() || '' });
+      ipcSave(qd); ipcState.date = qDate; ipcState.editId = ''; ipcRefreshSection();
+      try { toast(qkd.label + ' 기록 · ' + ipcHm(qTs) + ' 타임라인에 저장'); } catch (eq1) {}
+      return;
+    }
+    if (act === 'rec-add') {
+      var rti = document.getElementById('ipcRecText');
+      var rtxt = rti ? String(rti.value || '').trim() : '';
+      if (!rtxt) { try { toast('내용을 입력하세요'); } catch (eq2) {} if (rti) rti.focus(); return; }
+      var rd = ipcLoad(); var rrec = ipcEnsurePatient(rd, r);
+      var rBase = ipcState.date || ipcYmd(Date.now());
+      var rTs = ipcTimeTs(rBase, ipcState.time); var rDate = ipcYmd(rTs);
+      ipcAddEntry(rrec, rDate, { id: ipcId('t_'), ts: rTs, hm: ipcHm(rTs), date: rDate, kind: 'memo', title: IPC_KIND.memo.title, detail: rtxt.slice(0, 200), by: actorName() || '' });
+      ipcSave(rd); ipcState.date = rDate; ipcState.editId = ''; ipcRefreshSection();
+      try { toast('상태 메모 기록 · ' + ipcHm(rTs) + ' 타임라인에 저장'); } catch (eq3) {}
+      return;
+    }
+    if (act === 'order-done') {
+      var oid = t.getAttribute('data-id') || '';
+      var od = ipcLoad(); var orec = ipcEnsurePatient(od, r);
+      var oord = null; (orec.orders || []).forEach(function (o) { if (o.id === oid) oord = o; });
+      if (!oord) { try { toast('오더를 찾을 수 없어요'); } catch (eq4) {} return; }
+      var oBase = ipcState.date || ipcYmd(Date.now());
+      var oTs = ipcTimeTs(oBase, ipcState.time); var oDate = ipcYmd(oTs);
+      var oPrn = oord.interval === 'prn';
+      oord.lastDoneAt = oTs; oord.lastDoneBy = actorName() || '';
+      ipcAddEntry(orec, oDate, { id: ipcId('t_'), ts: oTs, hm: ipcHm(oTs), date: oDate, kind: 'order', orderId: oord.id, title: oord.text, detail: (oPrn ? '수시 기록' : (ipcIntervalLabel(oord.interval) + ' 오더 완료')) + (oord.note ? ' · ' + oord.note : ''), by: actorName() || '' });
+      ipcSave(od); ipcState.date = oDate; ipcState.editId = ''; ipcRefreshSection();
+      try { toast((oPrn ? '기록' : '완료') + ' · ' + oord.text + ' → ' + ipcHm(oTs) + ' 타임라인'); } catch (eq5) {}
+      return;
+    }
+    if (act === 'edit-time') { ipcState.editId = t.getAttribute('data-id') || ''; ipcRefreshSection(); return; }
+    if (act === 'edit-time-cancel') { ipcState.editId = ''; ipcRefreshSection(); return; }
+    if (act === 'edit-time-save') {
+      var ei = document.getElementById('ipcEditTime');
+      var ehm = ei && /^\d{2}:\d{2}$/.test(String(ei.value || '')) ? String(ei.value) : '';
+      if (!ehm) { try { toast('시각을 골라 주세요'); } catch (eq6) {} return; }
+      var ed = ipcLoad();
+      var hit = ipcFindEntry(ed, r.key, ipcState.editId || '');
+      if (!hit) { try { toast('기록을 찾을 수 없어요'); } catch (eq7) {} ipcState.editId = ''; ipcRefreshSection(); return; }
+      var nTs = ipcTimeTs(hit.date, ehm);
+      hit.entry.ts = nTs; hit.entry.hm = ipcHm(nTs); hit.entry.date = hit.date;
+      hit.chart.updatedAt = nTs;
+      if (hit.entry.kind === 'order' && hit.entry.orderId) ipcRecomputeOrderDone(hit.rec, hit.entry.orderId);
+      ipcSave(ed); ipcState.editId = ''; ipcState.date = hit.date; ipcRefreshSection();
+      try { toast('기록 시각 수정 · ' + ehm + ' 로 저장'); } catch (eq8) {}
+      return;
+    }
     if (act === 'caution-add') {
       var ci = document.getElementById('ipcCautInp');
       var ctext = ci ? ci.value.trim() : '';
@@ -16483,6 +16631,13 @@
   document.addEventListener('change', function (e) {
     var el = e.target;
     if (!el || !el.hasAttribute) return;
+    if (el.id === 'ipcTime') {
+      el.setAttribute('data-touched', '1');
+      ipcSyncTime();
+      var qst = document.getElementById('ipcTimeStat');
+      if (qst) qst.textContent = (ipcState.time ? '지정 ' + ipcState.time : '지금 시각') + ' · ' + (ipcState.date ? ipcMd(ipcState.date) : ipcMd(ipcYmd(Date.now()))) + ' 차트';
+      return;
+    }
     if (el.hasAttribute('data-ipc-caut') || el.hasAttribute('data-ipc-ord-text') || el.hasAttribute('data-ipc-ord-int') || el.hasAttribute('data-ipc-ord-note')) {
       var r = ipcCurrent();
       if (!r) return;
@@ -16520,6 +16675,7 @@
     if (!el || !el.id) return;
     if (el.id === 'ipcCautInp') { e.preventDefault(); var b = document.querySelector('[data-ipc-act="caution-add"]'); if (b) b.click(); }
     else if (el.id === 'ipcOrdText' || el.id === 'ipcOrdNote') { e.preventDefault(); var b2 = document.querySelector('[data-ipc-act="order-add"]'); if (b2) b2.click(); }
+    else if (el.id === 'ipcRecText') { e.preventDefault(); var b3 = document.querySelector('[data-ipc-act="rec-add"]'); if (b3) b3.click(); }
   });
 
   /* ============================================================

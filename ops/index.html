@@ -1106,6 +1106,14 @@
   .ipv-qb .e { font-size: 17px; line-height: 1.1; }
   .ipv-qb.pri { background: var(--green-soft); color: var(--green); }
   .ipv-note { font-size: 12px; color: var(--quiet); font-weight: 600; }
+  /* 2027-01-01 · [주차장 27] 입원 타임라인 기록 시각 직접 지정 · 시각 탭 수정 */
+  .ipv-timebar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .ipv-tlbl { font-size: 12px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+  .inp.ipv-timeinp { width: auto; flex: none; min-height: 44px; padding: 4px 8px; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; border-radius: 10px; }
+  .ipv-nowbtn { min-height: 44px; padding: 0 13px; border-radius: 10px; background: var(--fill-2); color: var(--text); font-size: 12.5px; font-weight: 800; white-space: nowrap; transition: transform .12s ease-out; }
+  .ipv-nowbtn:active { transform: scale(.96); }
+  .ipv-tstat { font-size: 11.5px; color: var(--quiet); font-weight: 700; }
+  .ipv-tt.ipv-tt-btn { flex: 0 0 46px; border: 0; background: transparent; padding: 11px 2px; margin: -11px 0; min-height: 44px; font-family: inherit; font-size: 12px; font-weight: 800; line-height: 1.25; color: var(--green); font-variant-numeric: tabular-nums; text-align: left; text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
   .ipv-empty { padding: 10px 2px; font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
   .ipv-order { display: flex; align-items: center; gap: 9px; padding: 9px 0; border-top: 1px solid var(--hair); min-width: 0; }
   .ipv-order:first-of-type { border-top: 0; padding-top: 2px; }
@@ -1593,7 +1601,9 @@
     /* 2027-01-01 · [주차장 16] 인수인계 하위 탭(handoff|orders) · 입원 처치표 선택 환자/날짜 */
     hSub: ssGet(PFX + 'hsub', 'handoff'),
     ipKey: '',
-    ipDate: ''
+    ipDate: '',
+    /* 2027-01-01 · [주차장 27] 입원 타임라인 기록 시각 직접 지정 ('' = 지금 시각 자동) */
+    ipTime: ''
   };
   (function () {
     var ok = false;
@@ -3323,6 +3333,16 @@
       title = ipvSheetTitle(ipvK);
       body = ipvSheetBody(ipvK);
       foot = '<button type="button" class="btn" data-act="sheet-close">취소</button><button type="button" class="btn key" data-act="sheet-submit">저장</button>';
+    } else if (sheet.type === 'ipvtime') {
+      title = '기록 시각 수정';
+      body = '<div class="sheet-p">' + esc(sheet.label || '기록') + '</div>' +
+        '<div class="ipv-timebar in-sheet">' +
+          '<label class="ipv-tlbl" for="ipvEditTime">⏰ 기록 시각</label>' +
+          '<input class="inp ipv-timeinp" type="time" id="ipvEditTime" value="' + esc(sheet.hm || nowHM(new Date(Number(sheet.ts) || Date.now()))) + '" aria-label="기록 시각 수정">' +
+          '<button type="button" class="ipv-nowbtn" data-act="ipv-time-now">지금</button>' +
+        '</div>' +
+        '<div class="sheet-note">' + esc(fmtMD(sheet.date)) + ' 입원차트 · 시간을 바꾸면 타임라인이 시각순으로 다시 정렬돼요</div>';
+      foot = '<button type="button" class="btn" data-act="sheet-close">취소</button><button type="button" class="btn key" data-act="sheet-submit">저장</button>';
     } else if (sheet.type === 'reset') {
       var rDay = ui.ckDate === todayStr() ? '오늘' : fmtMD(ui.ckDate);
       if (sheet.step === 1) {
@@ -3397,7 +3417,12 @@
       toast('요청을 남겼어요');
     } else if (sheet.type === 'ipv') {
       var ipvKd = sheet.kind || 'memo';
-      var ipvPts = Number(sheet.pressedTs) || Date.now();
+      var ipvPts0 = Number(sheet.pressedTs) || Date.now();
+      var ipvBaseDate = sheet.pressedDate || todayStr(new Date(ipvPts0));
+      var ipvTimeEl = document.getElementById('ipvSheetTime');
+      var ipvTimeHm = ipvTimeEl && /^\d{2}:\d{2}$/.test(String(ipvTimeEl.value || '')) ? String(ipvTimeEl.value) : '';
+      /* 시트 안 시각을 직접 바꾼 경우(timeEdited)만 그 시각으로, 아니면 열 때 잡은 시각(지금이면 밀리초까지) 그대로 */
+      var ipvPts = (sheet.timeEdited && ipvTimeHm) ? inpHmTs(ipvBaseDate, ipvTimeHm) : (Number(sheet.pressedTs) || inpHmTs(ipvBaseDate, ipvTimeHm));
       var ipvVal = function (id) { var el2 = document.getElementById(id); return el2 ? String(el2.value || '').trim() : ''; };
       var ipvRec0 = inpLoad();
       var ipvR = inpRosterByKey(sheet.key) || (ipvRec0.patients[sheet.key] ? inpFromRecord(ipvRec0.patients[sheet.key]) : null);
@@ -3445,6 +3470,42 @@
       ui.ipDate = ipvDate;
       render(true);
       toast(INP_KIND[ipvEntry.kind].label + ' 기록 · ' + ipvEntry.hm + ' 타임라인에 저장');
+    } else if (sheet.type === 'ipvtime') {
+      var etEl = document.getElementById('ipvEditTime');
+      var etHm = etEl && /^\d{2}:\d{2}$/.test(String(etEl.value || '')) ? String(etEl.value) : '';
+      if (!etHm) { setErr('시각을 골라 주세요'); return; }
+      var etD = inpLoad();
+      var etRec = etD.patients[sheet.key];
+      if (!etRec) { setErr('환자를 찾을 수 없어요'); return; }
+      var etDate = sheet.date;
+      var etCh = etRec.charts ? etRec.charts[etDate] : null;
+      var etEntry = null;
+      if (etCh && Array.isArray(etCh.entries)) etCh.entries.forEach(function (en) { if (en.id === sheet.id) etEntry = en; });
+      if (!etEntry) { setErr('기록을 찾을 수 없어요'); return; }
+      var etNewTs = inpHmTs(etDate, etHm);
+      etEntry.ts = etNewTs;
+      etEntry.hm = nowHM(new Date(etNewTs));
+      etEntry.date = etDate;
+      if (etCh) etCh.updatedAt = etNewTs;
+      /* 예정 오더 완료 기록이면 그 오더의 마지막 시행 시각도 다시 계산 */
+      if (etEntry.kind === 'order' && etEntry.orderId && Array.isArray(etRec.orders)) {
+        var etOrd = null;
+        etRec.orders.forEach(function (o) { if (o.id === etEntry.orderId) etOrd = o; });
+        if (etOrd) {
+          var etBest = 0, etBy = '';
+          Object.keys(etRec.charts || {}).forEach(function (dd) {
+            ((etRec.charts[dd] || {}).entries || []).forEach(function (en) {
+              if (en.kind === 'order' && en.orderId === etOrd.id && (Number(en.ts) || 0) > etBest) { etBest = Number(en.ts) || 0; etBy = en.by || ''; }
+            });
+          });
+          if (etBest) { etOrd.lastDoneAt = etBest; if (etBy) etOrd.lastDoneBy = etBy; }
+        }
+      }
+      inpSave(etD);
+      sheet = null;
+      ui.ipDate = etDate;
+      render(true);
+      toast('기록 시각 수정 · ' + etHm + ' 로 저장');
     } else if (sheet.type === 'worker') {
       var we = document.getElementById('swName');
       var wname = we ? we.value.trim() : '';
@@ -4208,6 +4269,18 @@
     var ds2 = todayStr(d2);
     return (ds2 === today ? '' : fmtMD(ds2) + ' ') + nowHM(d2);
   }
+  /* 2027-01-01 · [주차장 27] 날짜(YYYY-MM-DD) + 지정 시각(HH:MM) → timestamp
+     · 시각을 지정하지 않았으면 지금 시각(오늘이면 밀리초까지 그대로, 지난 날짜면 지금 시각의 시·분)
+     · 지정 시각이 있으면 그 날짜의 그 시각(:00초)으로 저장 → 타임라인은 ts 기준 시각순 자동 정렬 */
+  function inpHmTs(dateStr, hm) {
+    var nd = new Date();
+    var ds = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : todayStr(nd);
+    var ok = /^\d{2}:\d{2}$/.test(String(hm || ''));
+    if (!ok && ds === todayStr(nd)) return nd.getTime();
+    var hp = (ok ? String(hm) : nowHM(nd)).split(':');
+    var dp = ds.split('-');
+    return new Date(Number(dp[0]), Number(dp[1]) - 1, Number(dp[2]), Number(hp[0]), Number(hp[1]), 0, 0).getTime();
+  }
   function inpVitalHi(k, v) {
     var s = String(v || ''); var n = parseFloat(s);
     if (k === 'T') return !isNaN(n) && (n >= 39.5 || n <= 37.0);
@@ -4302,12 +4375,19 @@
     var quick = '';
     if (!isArch) {
       var q = [['vital', '🩺', '바이탈', 1], ['med', '💉', '주사·내복', 0], ['fluid', '💧', '수액 변경', 0], ['elim', '🚽', '배뇨·배변', 0], ['feed', '🍽️', '식욕·구토', 0], ['memo', '📝', '상태 메모', 0]];
+      var qTimeVal = ui.ipTime || nowHM(new Date(now));
       quick = '<section class="ipv-card" id="ipvQuick">' +
-        '<div class="ipv-ch"><h3>⚡ 지금 시각으로 바로 기록</h3><small>누르면 즉시 타임라인 저장</small></div>' +
+        '<div class="ipv-ch"><h3>⚡ 빠른 기록 · 시각 지정</h3><small>' + (sel === today ? '기본 지금 시각' : fmtMD(sel) + ' 차트') + '</small></div>' +
+        '<div class="ipv-timebar" id="ipvTimeBar">' +
+          '<label class="ipv-tlbl" for="ipvTimePick">⏰ 기록 시각</label>' +
+          '<input class="inp ipv-timeinp" type="time" id="ipvTimePick" value="' + esc(qTimeVal) + '" aria-label="기록 시각 지정">' +
+          '<button type="button" class="ipv-nowbtn" data-act="ipv-time-now">지금</button>' +
+          '<span class="ipv-tstat" id="ipvTimeStat">' + (ui.ipTime ? '지정 ' + esc(ui.ipTime) : '지금 시각') + '</span>' +
+        '</div>' +
         '<div class="ipv-qgrid">' + q.map(function (x) {
           return '<button type="button" class="ipv-qb' + (x[3] ? ' pri' : '') + '" data-act="ipv-quick" data-kind="' + x[0] + '"><span class="e" aria-hidden="true">' + x[1] + '</span>' + x[2] + '</button>';
         }).join('') + '</div>' +
-        (sel !== today ? '<div class="ipv-note">지금 누르는 기록은 <b>오늘(' + fmtMD(today) + ')</b> 차트에 현재 시각으로 저장돼요</div>' : '') +
+        (sel !== today ? '<div class="ipv-note">지정 시각은 선택한 <b>' + fmtMD(sel) + '</b> 입원차트에 저장돼요</div>' : '') +
       '</section>';
     }
     var ordHtml = orders.length ? orders.map(function (o) { return inpOrderRowHtml(o, now, today); }).join('') :
@@ -4319,12 +4399,13 @@
       inpVitalLv('T', 'T', vit.t) + inpVitalLv('P', 'P', vit.p) + inpVitalLv('R', 'R', vit.r) + inpVitalLv('BP', 'BP', vit.bp) + '</div>';
     var rows = entries.length ? entries.map(function (e) {
       var kd = INP_KIND[e.kind] || INP_KIND.memo;
-      return '<div class="ipv-tr"><div class="ipv-tt">' + esc(e.hm || nowHM(new Date(Number(e.ts) || Date.now()))) + '</div><div class="ipv-dot ' + kd.dot + '" aria-hidden="true"></div>' +
+      var eHm = nowHM(new Date(Number(e.ts) || Date.now()));
+      return '<div class="ipv-tr"><button type="button" class="ipv-tt ipv-tt-btn" data-act="ipv-edit-time" data-id="' + esc(e.id || '') + '" title="시각 수정" aria-label="' + esc(eHm + ' 시각 수정') + '">' + esc(eHm) + '</button><div class="ipv-dot ' + kd.dot + '" aria-hidden="true"></div>' +
         '<div class="ipv-tb"><b>' + esc(e.title || kd.title) + '</b>' + (e.detail ? '<div class="sub">' + esc(e.detail) + '</div>' : '') + '</div>' +
         (e.by ? '<div class="ipv-who">' + esc(e.by) + '</div>' : '') + '</div>';
     }).join('') : '<div class="ipv-empty">' + (sel === today ? '아직 오늘 기록이 없어요 — 위 1탭 버튼으로 지금 시각 기록을 남겨 보세요' : fmtMD(sel) + '에는 기록된 입원차트가 없어요') + '</div>';
     var tlTitle = sel === today ? '🕒 오늘 타임라인' : ('🕒 ' + fmtMD(sel) + ' 타임라인');
-    var tlCard = '<section class="ipv-card" id="ipvTimeline"><div class="ipv-ch"><h3>' + esc(tlTitle) + '</h3><small>실제 일어난 순서 · 차트 연동</small></div>' + latest + '<div class="ipv-tl" id="ipvTl">' + rows + '</div></section>';
+    var tlCard = '<section class="ipv-card" id="ipvTimeline"><div class="ipv-ch"><h3>' + esc(tlTitle) + '</h3><small>최신 순 시각 자동 정렬 · 시각을 누르면 수정</small></div>' + latest + '<div class="ipv-tl" id="ipvTl">' + rows + '</div></section>';
     return '<div class="tab-body" id="ipvSheet">' + top + quick + ordersCard + tlCard + '</div>';
   }
   function inpatientTabHtml() {
@@ -4357,9 +4438,17 @@
   }
   function ipvSheetBody(kind) {
     var pts = (sheet && sheet.pressedTs) ? sheet.pressedTs : Date.now();
-    var note = '<div class="sheet-note">누른 시각(' + nowHM(new Date(pts)) + ') 그대로 타임라인에 저장돼요</div>';
+    var tHm = nowHM(new Date(pts));
+    var tDate = todayStr(new Date(pts));
+    var timeRow = '<div class="ipv-timebar in-sheet">' +
+      '<label class="ipv-tlbl" for="ipvSheetTime">⏰ 기록 시각</label>' +
+      '<input class="inp ipv-timeinp" type="time" id="ipvSheetTime" value="' + esc(tHm) + '" aria-label="기록 시각">' +
+      '<button type="button" class="ipv-nowbtn" data-act="ipv-time-now">지금</button>' +
+      '<span class="ipv-tstat">' + esc(tDate === todayStr() ? '오늘' : fmtMD(tDate)) + ' 차트에 저장</span>' +
+    '</div>';
+    var note = '<div class="sheet-note">위 시각 그대로 타임라인에 저장돼요 · 시각을 바꾸면 그 시각으로 기록</div>';
     if (kind === 'vital') {
-      return '<div class="ipv-fgrid">' +
+      return timeRow + '<div class="ipv-fgrid">' +
         '<div class="field"><label class="flabel" for="ipvT">체온 T (°C)</label><input class="inp" id="ipvT" type="number" inputmode="decimal" step="0.1" autocomplete="off" placeholder="38.6"></div>' +
         '<div class="field"><label class="flabel" for="ipvP">심박 P (bpm)</label><input class="inp" id="ipvP" type="number" inputmode="numeric" step="1" autocomplete="off" placeholder="148"></div>' +
         '<div class="field"><label class="flabel" for="ipvR">호흡 R (회/분)</label><input class="inp" id="ipvR" type="number" inputmode="numeric" step="1" autocomplete="off" placeholder="46"></div>' +
@@ -4372,21 +4461,21 @@
       var chips = (kind === 'med' && otx.length) ? '<div class="field"><div class="flabel">예정 오더에서 채우기</div><div class="chips">' + otx.map(function (t) {
         return '<button type="button" class="chip" data-act="ipv-fill" data-val="' + esc(t) + '">' + esc(t) + '</button>';
       }).join('') + '</div></div>' : '';
-      return chips +
+      return timeRow + chips +
         '<div class="field"><label class="flabel" for="ipvText">' + (kind === 'med' ? '주사·내복 내용' : '수액 변경 내용') + '</label><input class="inp" id="ipvText" type="text" maxlength="120" autocomplete="off" placeholder="' + (kind === 'med' ? '예: 푸로세미드 2mg/kg IV' : '예: 10 → 8 ml/h') + '"></div>' +
         '<div class="field"><label class="flabel" for="ipvMemo">메모 (선택)</label><input class="inp" id="ipvMemo" type="text" maxlength="120" autocomplete="off" placeholder="' + (kind === 'med' ? '예: 1.25mg PO' : '예: 호흡수 상승으로 원장 지시 감량') + '"></div>' + note;
     }
     if (kind === 'elim') {
-      return '<div class="field"><div class="flabel">종류</div>' + ipvChipGroup('ipvKind', ['배뇨', '배변', '배뇨·배변'], '배뇨') + '</div>' +
+      return timeRow + '<div class="field"><div class="flabel">종류</div>' + ipvChipGroup('ipvKind', ['배뇨', '배변', '배뇨·배변'], '배뇨') + '</div>' +
         '<div class="field"><div class="flabel">상태</div>' + ipvChipGroup('ipvState', ['정상', '감소', '없음', '묽음'], '정상') + '</div>' +
         '<div class="field"><label class="flabel" for="ipvMemo">메모 (선택)</label><input class="inp" id="ipvMemo" type="text" maxlength="120" autocomplete="off" placeholder="예: 담황색, 혈뇨 없음"></div>' + note;
     }
     if (kind === 'feed') {
-      return '<div class="field"><div class="flabel">식욕</div>' + ipvChipGroup('ipvApp', ['정상', '△ 감소', '✕ 거부'], '정상') + '</div>' +
+      return timeRow + '<div class="field"><div class="flabel">식욕</div>' + ipvChipGroup('ipvApp', ['정상', '△ 감소', '✕ 거부'], '정상') + '</div>' +
         '<div class="field"><div class="flabel">구토</div>' + ipvChipGroup('ipvVom', ['없음', '1회', '2회 이상'], '없음') + '</div>' +
         '<div class="field"><label class="flabel" for="ipvMemo">메모 (선택)</label><input class="inp" id="ipvMemo" type="text" maxlength="120" autocomplete="off" placeholder="예: 캔 1/3 급여 · 설사 없음"></div>' + note;
     }
-    return '<div class="field"><label class="flabel" for="ipvText">상태 메모</label><textarea class="inp" id="ipvText" rows="3" maxlength="200" placeholder="예: 기침 2회 · 개구호흡 없음 · 산소 40% 상향"></textarea></div>' + note;
+    return timeRow + '<div class="field"><label class="flabel" for="ipvText">상태 메모</label><textarea class="inp" id="ipvText" rows="3" maxlength="200" placeholder="예: 기침 2회 · 개구호흡 없음 · 산소 40% 상향"></textarea></div>' + note;
   }
 
   /* ============================================================
@@ -4738,18 +4827,39 @@
       case 'ip-open': {
         ui.ipKey = ds.key || '';
         ui.ipDate = todayStr();
+        ui.ipTime = '';
         render(false);
         break;
       }
       case 'ip-back': {
         ui.ipKey = '';
         ui.ipDate = '';
+        ui.ipTime = '';
         render(false);
         break;
       }
       case 'ip-date': {
         ui.ipDate = ds.date || todayStr();
         render(true);
+        break;
+      }
+      case 'ipv-time-now': {
+        ui.ipTime = '';
+        var tn0 = nowHM(new Date());
+        var tp0 = document.getElementById('ipvTimePick'); if (tp0) tp0.value = tn0;
+        var ts0 = document.getElementById('ipvSheetTime');
+        if (ts0) {
+          ts0.value = tn0;
+          if (sheet && sheet.type === 'ipv') {
+            var b0 = sheet.pressedDate || todayStr();
+            sheet.pressedTs = inpHmTs(b0, '');
+            sheet.pressedHm = nowHM(new Date(sheet.pressedTs));
+            sheet.timeEdited = false;
+          }
+        }
+        var te0 = document.getElementById('ipvEditTime'); if (te0) te0.value = tn0;
+        var st0 = document.getElementById('ipvTimeStat'); if (st0) st0.textContent = '지금 시각';
+        toast('지금 시각 ' + tn0 + '으로');
         break;
       }
       case 'ipv-quick': {
@@ -4759,7 +4869,9 @@
         if (!qr0) break;
         var qrec = qd.patients[qr0.key] || null;
         var qtx = (qrec && Array.isArray(qrec.orders)) ? qrec.orders.map(function (o) { return o.text; }).filter(Boolean) : [];
-        sheet = { type: 'ipv', kind: qk, key: qr0.key, pressedTs: Date.now(), orderTexts: qtx };
+        var qBase = /^\d{4}-\d{2}-\d{2}$/.test(ui.ipDate || '') ? ui.ipDate : todayStr();
+        var qTs = inpHmTs(qBase, ui.ipTime);
+        sheet = { type: 'ipv', kind: qk, key: qr0.key, pressedTs: qTs, pressedHm: nowHM(new Date(qTs)), pressedDate: todayStr(new Date(qTs)), orderTexts: qtx };
         if (qk === 'vital') ui.focusAfter = 'ipvT';
         else if (qk !== 'elim' && qk !== 'feed') ui.focusAfter = 'ipvText';
         render(true);
@@ -4770,6 +4882,22 @@
         if (fe) { fe.value = t.getAttribute('data-val') || ''; fe.focus(); }
         break;
       }
+      case 'ipv-edit-time': {
+        var eid0 = ds.id || '';
+        var eld = inpLoad();
+        var elr = inpRosterByKey(ui.ipKey) || (eld.patients[ui.ipKey] ? inpFromRecord(eld.patients[ui.ipKey]) : null);
+        if (!elr) break;
+        var elrec = eld.patients[elr.key];
+        var elEntry = null, elDate = '';
+        if (elrec && elrec.charts) Object.keys(elrec.charts).forEach(function (dd) {
+          var ees = (elrec.charts[dd] && elrec.charts[dd].entries) || [];
+          ees.forEach(function (en) { if (!elEntry && eid0 && en.id === eid0) { elEntry = en; elDate = en.date || dd; } });
+        });
+        if (!elEntry) { toast('기록을 찾을 수 없어요'); break; }
+        sheet = { type: 'ipvtime', id: eid0, key: elr.key, date: elDate, ts: elEntry.ts, hm: nowHM(new Date(Number(elEntry.ts) || Date.now())), label: (elEntry.title || '기록') + (elEntry.detail ? ' · ' + elEntry.detail : '') };
+        render(true);
+        break;
+      }
       case 'ip-ord-done': {
         var odd = inpLoad();
         var orr = inpRosterByKey(ui.ipKey) || (odd.patients[ui.ipKey] ? inpFromRecord(odd.patients[ui.ipKey]) : null);
@@ -4778,7 +4906,8 @@
         var oord = null;
         (orec.orders || []).forEach(function (o) { if (o.id === ds.id) oord = o; });
         if (!oord) { toast('오더를 찾을 수 없어요'); break; }
-        var oNow = Date.now();
+        var oBase = /^\d{4}-\d{2}-\d{2}$/.test(ui.ipDate || '') ? ui.ipDate : todayStr();
+        var oNow = inpHmTs(oBase, ui.ipTime);
         var oDate = todayStr(new Date(oNow));
         var oHm = nowHM(new Date(oNow));
         var oPrn = oord.interval === 'prn';
@@ -4808,6 +4937,12 @@
       ssSet(PFX + 'msgdraft', el.value);
     } else if (el.id === 'chatInput') {
       ssSet(PFX + 'chat.draft', el.value);
+    } else if (el.id === 'ipvTimePick') {
+      ui.ipTime = /^\d{2}:\d{2}$/.test(String(el.value || '')) ? String(el.value) : '';
+      var tst2 = document.getElementById('ipvTimeStat');
+      if (tst2) tst2.textContent = ui.ipTime ? ('지정 ' + ui.ipTime) : '지금 시각';
+    } else if (el.id === 'ipvSheetTime') {
+      if (sheet && sheet.type === 'ipv') sheet.timeEdited = true;
     } else if (el.dataset && el.dataset.vf && vf.hasOwnProperty(el.dataset.vf)) {
       vf[el.dataset.vf] = el.value;
     }
@@ -4840,6 +4975,16 @@
     if (el && el.id === 'ipvDatePick') {
       ui.ipDate = el.value || todayStr();
       render(true);
+      return;
+    }
+    if (el && el.id === 'ipvTimePick') {
+      ui.ipTime = /^\d{2}:\d{2}$/.test(String(el.value || '')) ? String(el.value) : '';
+      var tst = document.getElementById('ipvTimeStat');
+      if (tst) tst.textContent = ui.ipTime ? ('지정 ' + ui.ipTime) : '지금 시각';
+      return;
+    }
+    if (el && el.id === 'ipvSheetTime') {
+      if (sheet && sheet.type === 'ipv') sheet.timeEdited = true;
       return;
     }
     if (el && el.classList && el.classList.contains('valinp')) {
