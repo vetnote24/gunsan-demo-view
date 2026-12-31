@@ -4,6 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>🏥 군산동물의료센터 앱</title>
+<!-- [주차장 26] PWA: 홈 화면 추가 (매니페스트 · 아이콘 · 테마컬러) -->
+<meta name="theme-color" content="#1E5B45" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="군산동물" />
 <style>
   :root {
     --ground: #F5F6F8;
@@ -2456,6 +2465,65 @@ body { min-height: 100dvh; }
   .ov-entry-inline .ov-entry-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
   .ov-entry-inline .ov-entry-title { font-size: 13.5px; font-weight: 900; color: var(--text); }
   .ov-entry-inline .ov-entry-btn { flex: none; white-space: nowrap; }
+</style>
+<!-- [주차장 26] PWA 홈 화면 추가 안내 배너 -->
+<style id="pwa-install-css">
+  #pwaInstallBar {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    z-index: 60;
+    display: none;
+    pointer-events: none;
+  }
+  #pwaInstallBar.show { display: block; }
+  #pwaInstallBar .pwa-card {
+    pointer-events: auto;
+    max-width: 560px;
+    margin: 0 auto;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 12px 13px;
+    box-sizing: border-box;
+  }
+  #pwaInstallBar [hidden] { display: none !important; }
+  #pwaInstallBar .pwa-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  #pwaInstallBar .pwa-ico { width: 42px; height: 42px; border-radius: 11px; flex: none; display: block; }
+  #pwaInstallBar .pwa-txt { min-width: 0; flex: 1 1 auto; }
+  #pwaInstallBar .pwa-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+  #pwaInstallBar .pwa-sub { margin-top: 2px; font-size: 12px; color: var(--quiet); line-height: 1.35; }
+  #pwaInstallBar .pwa-actions { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+  #pwaInstallBar .pwa-btn-primary {
+    appearance: none; border: 0; flex: 1 1 auto; min-height: 44px; padding: 0 14px;
+    border-radius: 12px; background: var(--brand); color: #fff;
+    font-size: 14px; font-weight: 800; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  #pwaInstallBar .pwa-btn-primary:active { transform: scale(.97); }
+  #pwaInstallBar .pwa-btn-ghost {
+    appearance: none; border: 0; background: transparent; color: var(--quiet);
+    font-size: 12.5px; font-weight: 700; min-height: 44px; padding: 0 10px;
+    border-radius: 10px; cursor: pointer; white-space: nowrap;
+  }
+  #pwaInstallBar .pwa-btn-ghost:active { background: var(--fill); }
+  #pwaInstallBar .pwa-ios { display: flex; align-items: center; gap: 8px; padding: 5px 7px 5px 12px; }
+  #pwaInstallBar .pwa-ios-ico { flex: none; color: var(--brand); display: inline-flex; align-items: center; }
+  #pwaInstallBar .pwa-ios-txt {
+    flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #pwaInstallBar .pwa-ios-close {
+    appearance: none; border: 0; flex: none; background: var(--fill); color: var(--quiet);
+    font-size: 12px; font-weight: 700; min-height: 40px; padding: 0 12px;
+    border-radius: 10px; cursor: pointer; white-space: nowrap;
+  }
+  @media (display-mode: standalone) {
+    #pwaInstallBar { display: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -11280,6 +11348,132 @@ var WF_SG_WRAPPED_COUNT = wfSgInstall([
 
 wfBoot();
 
+</script>
+
+<!-- [주차장 26] PWA: 홈 화면 추가 안내 배너 (standalone 이면 숨김 · 다시 보지 않기 localStorage) -->
+<div id="pwaInstallBar" aria-live="polite">
+  <div id="pwaAndroidBanner" class="pwa-card" hidden>
+    <div class="pwa-row">
+      <img class="pwa-ico" src="./icons/icon-192.png" width="42" height="42" alt="" />
+      <div class="pwa-txt">
+        <div class="pwa-title">홈 화면에 추가</div>
+        <div class="pwa-sub">탭 한 번으로 앱처럼 열 수 있어요</div>
+      </div>
+    </div>
+    <div class="pwa-actions">
+      <button type="button" class="pwa-btn-primary" id="pwaInstallBtn">홈 화면에 추가</button>
+      <button type="button" class="pwa-btn-ghost" data-pwa-dismiss aria-label="닫기 · 다시 보지 않기">다시 보지 않기</button>
+    </div>
+  </div>
+  <div id="pwaIosBand" class="pwa-card pwa-ios" hidden>
+    <span class="pwa-ios-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18.5 11H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+    <span class="pwa-ios-txt">공유 버튼 → 홈 화면에 추가</span>
+    <button type="button" class="pwa-ios-close" data-pwa-dismiss aria-label="닫기 · 다시 보지 않기">닫기</button>
+  </div>
+</div>
+<script id="pwa-install-js">
+(function () {
+  'use strict';
+  /* 배포 도메인(vetnote24.github.io)과 로컬 테스트(localhost/127.0.0.1)에서만 동작 —
+     Pickle 미니앱 화면 등 다른 호스트에서는 배너·서비스워커가 개입하지 않는다. */
+  var HOST_OK = /\.github\.io$/i.test(location.hostname) || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  var DISMISS_KEY = 'gunsan.pwa.installHintDismissed';
+  var bar = document.getElementById('pwaInstallBar');
+  var androidEl = document.getElementById('pwaAndroidBanner');
+  var iosEl = document.getElementById('pwaIosBand');
+  var installBtn = document.getElementById('pwaInstallBtn');
+  if (!bar || !androidEl || !iosEl) return;
+
+  function isStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function isDismissed() {
+    try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch (e) { return false; }
+  }
+  function canShow() { return HOST_OK && !isStandalone() && !isDismissed(); }
+  function hide() {
+    bar.classList.remove('show');
+    androidEl.hidden = true;
+    iosEl.hidden = true;
+  }
+  function dismiss() {
+    try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+    hide();
+  }
+  function showAndroid() {
+    if (!canShow()) return;
+    iosEl.hidden = true;
+    androidEl.hidden = false;
+    bar.classList.add('show');
+  }
+  function showIos() {
+    if (!canShow()) return;
+    androidEl.hidden = true;
+    iosEl.hidden = false;
+    bar.classList.add('show');
+  }
+
+  /* Android Chrome: beforeinstallprompt 이벤트를 잡아 두었다가 [홈 화면에 추가] 원탭 버튼으로 연결 */
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (/Android/i.test(navigator.userAgent || '')) showAndroid();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+    hide();
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', function () {
+      if (!deferredPrompt || typeof deferredPrompt.prompt !== 'function') return;
+      var ev = deferredPrompt;
+      deferredPrompt = null;
+      try { ev.prompt(); } catch (e) {}
+      var choice = ev.userChoice;
+      if (choice && typeof choice.then === 'function') {
+        choice.then(function (res) {
+          if (res && res.outcome === 'accepted') {
+            try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+          }
+          hide();
+        }).catch(function () { hide(); });
+      } else {
+        hide();
+      }
+    });
+  }
+  var dismissBtns = document.querySelectorAll('[data-pwa-dismiss]');
+  for (var i = 0; i < dismissBtns.length; i++) dismissBtns[i].addEventListener('click', dismiss);
+
+  /* iPhone Safari: 하단 작은 안내 띠 — 공유 버튼 → 홈 화면에 추가 */
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isOtherIOSApp = /(CriOS|FxiOS|EdgiOS|OPiOS|Line\/|KAKAOTALK|Instagram|FBAN|FBAV|NAVER|DaumApps)/i.test(ua);
+  var isSafari = isIOS && /Safari/i.test(ua) && !isOtherIOSApp;
+  if (isSafari) showIos();
+
+  try {
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(display-mode: standalone)');
+      if (mq.addEventListener) mq.addEventListener('change', function () { if (isStandalone()) hide(); });
+    }
+  } catch (e) {}
+
+  /* 서비스워커 등록 — 실패해도 앱 동작은 그대로 */
+  if (HOST_OK && 'serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      try {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+      } catch (e) {}
+    });
+  }
+})();
 </script>
 </body>
 </html>

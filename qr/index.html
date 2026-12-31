@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1E5B45">
+<meta name="robots" content="noindex, nofollow">
+<title>군산동물의료센터 앱 설치 QR</title>
+<style>
+  :root {
+    --ground: #EEF3EF;
+    --card: #FFFFFF;
+    --ink: #14201B;
+    --sub: #4C5F56;
+    --quiet: #6C7E76;
+    --line: #D8E4DC;
+    --brand: #1E5B45;
+    --brand-deep: #134234;
+    --brand-soft: #E3F0E9;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; max-width: 100%;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background:
+      radial-gradient(1200px 700px at 12% -10%, #F7FAF8 0%, rgba(247, 250, 248, 0) 60%),
+      radial-gradient(900px 600px at 105% 110%, #E2EEE7 0%, rgba(226, 238, 231, 0) 62%),
+      var(--ground);
+  }
+  .sheet {
+    display: grid;
+    grid-template-columns: minmax(300px, 392px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(26px, 4vw, 60px);
+    max-width: 1020px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: clamp(24px, 4vh, 46px) clamp(20px, 4vw, 48px);
+  }
+
+  /* QR panel */
+  .qr-panel { min-width: 0; }
+  .qr-frame {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    padding: clamp(16px, 2.4vw, 24px);
+    box-shadow: 0 18px 44px rgba(19, 66, 52, 0.12), 0 2px 6px rgba(19, 66, 52, 0.06);
+  }
+  .qr-box { width: 100%; aspect-ratio: 1 / 1; }
+  .qr-box svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+  .qr-url {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .qr-url code {
+    font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--sub);
+    letter-spacing: -0.01em;
+  }
+
+  /* Info panel */
+  .info { min-width: 0; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-deep);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1.16;
+    color: var(--ink);
+  }
+  .sub {
+    margin: 14px 0 0;
+    font-size: clamp(17px, 2.05vw, 22px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+    color: var(--brand-deep);
+  }
+  .guides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: clamp(18px, 3vh, 28px);
+  }
+  .guide {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 15px 16px 14px;
+    min-width: 0;
+  }
+  .guide h2 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .guide h2 small {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--quiet);
+    letter-spacing: 0;
+  }
+  .guide .os-ico { display: inline-flex; color: var(--brand); flex: none; }
+  .guide .flow {
+    margin: 10px 0 0;
+    font-size: clamp(15px, 1.5vw, 17px);
+    font-weight: 800;
+    color: var(--brand-deep);
+    letter-spacing: -0.02em;
+    line-height: 1.45;
+  }
+  .guide .flow .arrow { color: var(--quiet); font-weight: 700; padding: 0 2px; }
+  .guide .detail {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--sub);
+  }
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--sub);
+    line-height: 1.5;
+  }
+  .hint svg { flex: none; color: var(--brand); }
+
+  /* Controls (screen only) */
+  .toolbar {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 30;
+    display: flex;
+    gap: 8px;
+    transition: opacity 180ms ease;
+  }
+  .toolbar button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(19, 66, 52, 0.10);
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .toolbar button svg { flex: none; }
+  .toolbar button:hover { background: #fff; }
+  .toolbar button:active { transform: scale(.96); }
+  .toolbar button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  body.is-full .toolbar { opacity: 0.2; }
+  body.is-full .toolbar:hover,
+  body.is-full .toolbar:focus-within { opacity: 1; }
+
+  @media (max-width: 780px) {
+    .sheet {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: 22px;
+      padding: 68px 18px 28px;
+    }
+    .qr-panel { width: min(100%, 340px); }
+    .info { text-align: center; }
+    .guides { text-align: left; }
+    .hint { justify-content: center; }
+    .toolbar { top: 12px; right: 12px; }
+  }
+  @media (max-width: 460px) {
+    .guides { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toolbar, .toolbar button { transition: none; }
+  }
+
+  /* Print: A4 1장 */
+  @page { size: A4 portrait; margin: 11mm; }
+  @media print {
+    html, body {
+      background: #fff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .toolbar { display: none !important; }
+    .sheet {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-items: initial;
+      gap: 7mm;
+      max-width: none;
+      min-height: 0;
+      padding: 3mm 0 0;
+      text-align: center;
+    }
+    .qr-panel { width: 92mm; }
+    .qr-frame {
+      border-radius: 6mm;
+      padding: 5.5mm;
+      box-shadow: none;
+      border: 0.35mm solid #CFDDD4;
+    }
+    .qr-url { margin-top: 4mm; font-size: 10pt; }
+    .qr-url code { font-size: 9.5pt; }
+    .info { width: 100%; }
+    .eyebrow { margin-bottom: 4mm; font-size: 11pt; padding: 1.4mm 4mm; }
+    h1 { font-size: 28pt; }
+    .sub { margin-top: 3mm; font-size: 14pt; }
+    .guides { margin-top: 6mm; gap: 5mm; }
+    .guide { text-align: left; padding: 4.5mm 5mm; border-radius: 4mm; }
+    .guide h2 { font-size: 12pt; }
+    .guide h2 small { font-size: 10pt; }
+    .guide .flow { font-size: 12.5pt; margin-top: 2mm; }
+    .guide .detail { font-size: 9.5pt; margin-top: 1.5mm; }
+    .hint { justify-content: center; margin-top: 5mm; font-size: 10.5pt; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet" id="sheet">
+  <div class="qr-panel">
+    <div class="qr-frame">
+      <div class="qr-box" id="qrBox" role="img" aria-label="군산동물의료센터 앱 홈 페이지로 연결되는 QR 코드">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" focusable="false" shape-rendering="crispEdges" aria-hidden="true"><rect width="37" height="37" fill="#FFFFFF"/><path d="M2 2h7v1h-7zM13 2h4v1h-4zM18 2h5v1h-5zM24 2h2v1h-2zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM13 3h7v1h-7zM24 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM18 4h3v1h-3zM22 4h4v1h-4zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h5v1h-5zM16 5h3v1h-3zM22 5h1v1h-1zM24 5h3v1h-3zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM17 6h1v1h-1zM19 6h2v1h-2zM23 6h1v1h-1zM25 6h2v1h-2zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h3v1h-3zM20 7h1v1h-1zM22 7h3v1h-3zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h2v1h-2zM16 9h2v1h-2zM20 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM2 10h1v1h-1zM4 10h5v1h-5zM11 10h1v1h-1zM13 10h5v1h-5zM19 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h5v1h-5zM2 11h1v1h-1zM9 11h3v1h-3zM18 11h1v1h-1zM21 11h3v1h-3zM25 11h1v1h-1zM28 11h2v1h-2zM31 11h2v1h-2zM34 11h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM7 12h2v1h-2zM12 12h3v1h-3zM17 12h2v1h-2zM20 12h1v1h-1zM22 12h2v1h-2zM26 12h3v1h-3zM30 12h1v1h-1zM32 12h2v1h-2zM2 13h2v1h-2zM5 13h3v1h-3zM11 13h1v1h-1zM13 13h2v1h-2zM16 13h1v1h-1zM18 13h1v1h-1zM23 13h3v1h-3zM27 13h2v1h-2zM30 13h4v1h-4zM2 14h2v1h-2zM5 14h2v1h-2zM8 14h1v1h-1zM11 14h4v1h-4zM20 14h2v1h-2zM24 14h2v1h-2zM29 14h3v1h-3zM2 15h2v1h-2zM5 15h2v1h-2zM9 15h2v1h-2zM12 15h2v1h-2zM16 15h3v1h-3zM22 15h4v1h-4zM28 15h1v1h-1zM31 15h1v1h-1zM33 15h2v1h-2zM2 16h1v1h-1zM7 16h10v1h-10zM21 16h1v1h-1zM23 16h2v1h-2zM27 16h2v1h-2zM33 16h1v1h-1zM2 17h1v1h-1zM10 17h3v1h-3zM14 17h2v1h-2zM18 17h1v1h-1zM21 17h4v1h-4zM27 17h2v1h-2zM30 17h1v1h-1zM32 17h1v1h-1zM3 18h1v1h-1zM5 18h1v1h-1zM8 18h1v1h-1zM11 18h3v1h-3zM15 18h2v1h-2zM19 18h1v1h-1zM21 18h1v1h-1zM26 18h2v1h-2zM29 18h2v1h-2zM34 18h1v1h-1zM3 19h1v1h-1zM6 19h2v1h-2zM9 19h3v1h-3zM13 19h1v1h-1zM15 19h1v1h-1zM19 19h7v1h-7zM27 19h3v1h-3zM31 19h2v1h-2zM34 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM8 20h2v1h-2zM12 20h8v1h-8zM22 20h2v1h-2zM26 20h5v1h-5zM32 20h2v1h-2zM3 21h2v1h-2zM10 21h1v1h-1zM12 21h2v1h-2zM18 21h6v1h-6zM27 21h1v1h-1zM29 21h6v1h-6zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h2v1h-2zM11 22h1v1h-1zM13 22h3v1h-3zM18 22h1v1h-1zM24 22h1v1h-1zM26 22h2v1h-2zM29 22h3v1h-3zM2 23h3v1h-3zM9 23h1v1h-1zM11 23h1v1h-1zM13 23h2v1h-2zM17 23h1v1h-1zM20 23h1v1h-1zM23 23h3v1h-3zM27 23h2v1h-2zM31 23h1v1h-1zM34 23h1v1h-1zM2 24h1v1h-1zM5 24h1v1h-1zM8 24h1v1h-1zM12 24h2v1h-2zM17 24h4v1h-4zM27 24h1v1h-1zM31 24h3v1h-3zM2 25h1v1h-1zM4 25h4v1h-4zM11 25h1v1h-1zM13 25h2v1h-2zM16 25h2v1h-2zM20 25h1v1h-1zM23 25h1v1h-1zM26 25h1v1h-1zM28 25h1v1h-1zM31 25h3v1h-3zM2 26h1v1h-1zM6 26h5v1h-5zM16 26h2v1h-2zM19 26h2v1h-2zM25 26h6v1h-6zM10 27h2v1h-2zM16 27h1v1h-1zM18 27h1v1h-1zM20 27h7v1h-7zM30 27h1v1h-1zM32 27h3v1h-3zM2 28h7v1h-7zM13 28h2v1h-2zM16 28h3v1h-3zM20 28h1v1h-1zM23 28h1v1h-1zM25 28h2v1h-2zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h2v1h-2zM16 29h2v1h-2zM21 29h3v1h-3zM25 29h2v1h-2zM30 29h3v1h-3zM34 29h1v1h-1zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h2v1h-2zM15 30h1v1h-1zM20 30h2v1h-2zM26 30h6v1h-6zM33 30h2v1h-2zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h4v1h-4zM15 31h5v1h-5zM23 31h1v1h-1zM25 31h3v1h-3zM30 31h5v1h-5zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM16 32h1v1h-1zM19 32h1v1h-1zM22 32h5v1h-5zM28 32h2v1h-2zM32 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM12 33h3v1h-3zM16 33h1v1h-1zM18 33h1v1h-1zM20 33h4v1h-4zM27 33h1v1h-1zM30 33h3v1h-3zM2 34h7v1h-7zM10 34h2v1h-2zM16 34h1v1h-1zM19 34h1v1h-1zM21 34h1v1h-1zM25 34h2v1h-2zM28 34h2v1h-2zM33 34h1v1h-1z" fill="#15211B"/></svg>
+      </div>
+    </div>
+    <div class="qr-url">주소 <code>vetnote24.github.io/gunsan-demo-view/app/</code></div>
+  </div>
+
+  <div class="info">
+    <p class="eyebrow">보호자 앱 설치 안내</p>
+    <h1>군산동물의료센터 앱</h1>
+    <p class="sub">기본 카메라 앱으로 QR을 찍고 홈 화면에 추가하세요</p>
+
+    <div class="guides">
+      <section class="guide" aria-label="iPhone Safari 홈 화면 추가 방법">
+        <h2>
+          <span class="os-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 3v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18.5 11H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          iPhone <small>(Safari)</small>
+        </h2>
+        <p class="flow">공유 <span class="arrow" aria-hidden="true">→</span> 홈 화면에 추가</p>
+        <p class="detail">카메라로 QR을 찍어 Safari에서 연 뒤, 하단 공유 버튼을 누르세요.</p>
+      </section>
+
+      <section class="guide" aria-label="Android Chrome 홈 화면 추가 방법">
+        <h2>
+          <span class="os-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 3v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 17.5v1A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          Android <small>(Chrome)</small>
+        </h2>
+        <p class="flow">설치 버튼 <span class="arrow" aria-hidden="true">→</span> 추가</p>
+        <p class="detail">카메라로 QR을 찍어 Chrome에서 연 뒤, <b>[홈 화면에 추가]</b> 배너를 누르세요.</p>
+      </section>
+    </div>
+
+    <p class="hint">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7L12 3z" fill="currentColor"/></svg>
+      한 번 추가하면 홈 화면 아이콘으로 바로 열려요.
+    </p>
+  </div>
+</main>
+
+<div class="toolbar" id="toolbar">
+  <button type="button" id="printBtn">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M7 9V4h10v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="9" width="16" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    인쇄하기
+  </button>
+  <button type="button" id="fullBtn">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="fullBtnTxt">전체화면</span>
+  </button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var printBtn = document.getElementById('printBtn');
+  var fullBtn = document.getElementById('fullBtn');
+  var fullTxt = document.getElementById('fullBtnTxt');
+
+  printBtn.addEventListener('click', function () { window.print(); });
+
+  function fullEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function syncFull() {
+    var on = !!fullEl();
+    document.body.classList.toggle('is-full', on);
+    fullTxt.textContent = on ? '전체화면 종료' : '전체화면';
+    fullBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  fullBtn.addEventListener('click', function () {
+    try {
+      if (fullEl()) {
+        var exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { var r = exit.call(document); if (r && r.catch) r.catch(function () {}); }
+      } else {
+        var el = document.documentElement;
+        var req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) { var p = req.call(el); if (p && p.catch) p.catch(function () {}); }
+      }
+    } catch (e) {}
+    setTimeout(syncFull, 60);
+  });
+  document.addEventListener('fullscreenchange', syncFull);
+  document.addEventListener('webkitfullscreenchange', syncFull);
+  syncFull();
+})();
+</script>
+</body>
+</html>
