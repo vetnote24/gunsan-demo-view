@@ -2031,6 +2031,16 @@
   .desk-extra-sum b{color:var(--text);font-weight:900}
   .desk-extra-sum #desk-extra-grand{color:var(--brand);font-size:16px}
 
+  /* ============================================================
+     2026-12-31 · [주차장] #7 — 부스 1·2·3 화면 수납 요청 대기 패널 (데스크와 같은 카드)
+     ============================================================ */
+  .booth-qpanel{background:var(--card);border-radius:18px;padding:12px 14px;margin:0 0 12px;border:1.5px solid color-mix(in srgb, var(--brand) 34%, transparent)}
+  .booth-qhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:900}
+  .booth-qcnt{font-size:11.5px;font-weight:900;border-radius:999px;padding:3px 9px;background:var(--brand-soft);color:var(--brand);white-space:nowrap}
+  .booth-qhd .sub{font-weight:700;color:var(--quiet);font-size:12px}
+  .booth-qpanel .desk-qlist{margin-top:8px;gap:8px}
+  .booth-qpanel .desk-qcard{padding:12px 13px}
+
 </style>
 </head>
 <body>
@@ -2683,13 +2693,13 @@
     return hit;
   }
   /* 결제 완료 → 공용 결제 요청 큐에 status:'paid' + paidAt + 데스크 추가 항목(extraItems) 기록 */
-  function ncPayQueueOnPaid(it, now, method, receipt){
+  function ncPayQueueOnPaid(it, now, method, receipt, paidByLabel){
     if(!it || !it.queueId) return null;
     const extras = (Array.isArray(it.deskExtraItems) ? it.deskExtraItems : []).map(function(x){ return { name: String((x && x.name) || '').trim(), amount: Math.max(0, Math.round(Number((x && x.amount) || 0) || 0)) }; }).filter(function(x){ return x.name || x.amount; });
     const vetAmt = Math.max(0, Math.round(Number(it.deskVetAmount != null ? it.deskVetAmount : it.total) || 0));
     const finalAmt = Math.max(0, Math.round(Number(it.total) || 0));
     const patch = {
-      status: 'paid', paidAt: now || Date.now(), paidBy: '데스크 · 접수/결제실', paidVia: 'triage',
+      status: 'paid', paidAt: now || Date.now(), paidBy: String(paidByLabel || '데스크 · 접수/결제실'), paidVia: 'triage',
       method: String(method || ''), receipt: String(receipt || ''),
       extraItems: extras, extraTotal: extras.reduce(function(s, x){ return s + x.amount; }, 0),
       vetAmount: vetAmt, finalAmount: finalAmt
@@ -2775,7 +2785,7 @@
   }
 
   /* ---------- 데스크 · 결제 전용 화면 ---------- */
-  function deskQueueCardHtml(q){
+  function deskQueueCardHtml(q, roomNo){
     const reqTxt = ncPayQueueTimeText(q.requestedAt);
     const items = q.summaryItems || [];
     return '<div class="desk-qcard" data-desk-q="1" data-qid="' + esc(q.id) + '" data-qkind="' + q.kind + '">' +
@@ -2788,7 +2798,7 @@
       (q.requestedBy ? '<div class="desk-qby">요청: ' + esc(q.requestedBy) + '</div>' : '') +
       '<div class="desk-qbottom">' +
         '<span class="desk-qamt">' + (q.kind === 'final' ? '정산 요청 금액 ' : '수납 요청 금액 ') + '<b>' + money(q.amount) + '</b></span>' +
-        '<button type="button" class="btn primary sm desk-qgo" data-act="desk-pay-go" data-id="' + esc(q.id) + '">결제 진행 ›</button>' +
+        '<button type="button" class="btn primary sm desk-qgo" data-act="desk-pay-go" data-id="' + esc(q.id) + '"' + (roomNo ? ' data-room="' + esc(String(roomNo)) + '"' : '') + '>결제 진행 ›</button>' +
       '</div>' +
     '</div>';
   }
@@ -2803,9 +2813,33 @@
         '<div class="btnrow" style="margin-top:8px;margin-bottom:2px"><button type="button" class="btn ghost sm" data-act="desk-refresh">↻ 요청 목록 새로고침</button></div>' +
       '</div>' +
       (list.length
-        ? '<div class="desk-qlist" data-desk-qlist="1">' + list.map(deskQueueCardHtml).join('') + '</div>'
+        ? '<div class="desk-qlist" data-desk-qlist="1">' + list.map(function(q){ return deskQueueCardHtml(q); }).join('') + '</div>'
         : '<div class="emptyvet" data-desk-empty="1" style="margin-top:14px"><b>지금은 결제 요청 대기가 없어요</b><p>차트 ⑥ 수납에서 <b>1차 수납 요청</b> 또는 <b>최종 정산 요청</b>을 누르면 이 목록에 바로 표시됩니다.</p></div>') +
       '<p class="footnote">결제를 마치면 이 요청은 <b>status: paid</b> 로 바뀌어 다른 부스·데스크 화면에서도 즉시 사라져요. 이미 처리된 요청은 다시 결제할 수 없어요.</p>' +
+    '</section>';
+  }
+
+  /* ---------- 2026-12-31 · [주차장] #7 — 부스 1·2·3 화면에도 공용 수납 요청 대기 카드 표시 (데스크와 동일 큐 · 실시간) ---------- */
+  function boothRoomBusy(r){
+    if(!r) return false;
+    if(r.mode) return true;
+    if(r.submitted) return true;
+    if(r.step && r.step !== 'welcome' && r.step !== 'er-check') return true;
+    if(r.wiz && r.wiz.flow) return true;
+    return false;
+  }
+  function boothQueueHtml(room){
+    if(!room || room.room === NC_DESK_ROOM) return '';
+    let list = [];
+    try{ list = ncPayQueueRequested(); }catch(eBq){ list = []; }
+    /* 이 부스가 지금 결제 진행 중인 요청은 카드에서 빼서 같은 요청을 다시 누르지 않게 한다 */
+    const curQidBq = (room.mode === 'payment' && room.payment && room.payment.deskQueueId) ? String(room.payment.deskQueueId) : '';
+    if(curQidBq) list = list.filter(function(q){ return String(q.id) !== curQidBq; });
+    if(!list.length) return '';
+    return '<section class="booth-qpanel" id="boothQPanel" data-booth-q="' + esc(String(room.room)) + '" aria-label="수납 요청 대기">' +
+      '<div class="booth-qhd"><b>💳 수납 요청 대기</b><span class="booth-qcnt">' + list.length + '건</span>' +
+        '<span class="sub">1·2·3번 부스 · 데스크 어디서나 결제할 수 있어요</span></div>' +
+      '<div class="desk-qlist" data-booth-qlist="1">' + list.map(function(q){ return deskQueueCardHtml(q, room.room); }).join('') + '</div>' +
     '</section>';
   }
 
@@ -6020,7 +6054,9 @@
     if(pay.assigned && room.step !== 'pay-done'){
       const it = payItemById(pay.pickId);
       const nm = (it && it.patient && it.patient.name) || pay.assignedName || '아이';
-      html = String(html).replace(/^<section class="screen[^"]*">/, m => m + '<div class="assignedbar" id="pay-assigned-bar" role="status"><b>📌 배정됨 · ' + esc(nm) + '</b><span>테크가 미리 띄워 둔 결제·동의 화면이에요 · 본인 확인을 건너뛰고 바로 진행해요</span></div>');
+      html = String(html).replace(/^<section class="screen[^"]*">/, m => m + (pay.deskQueueId
+        ? '<div class="assignedbar" id="pay-assigned-bar" role="status"><b>📌 수납 요청 · ' + esc(nm) + '</b><span>차트 ⑥ 수납의 수납 요청이에요 · 결제를 마치면 모든 부스·데스크 대기 목록에서 바로 빠져요</span></div>'
+        : '<div class="assignedbar" id="pay-assigned-bar" role="status"><b>📌 배정됨 · ' + esc(nm) + '</b><span>테크가 미리 띄워 둔 결제·동의 화면이에요 · 본인 확인을 건너뛰고 바로 진행해요</span></div>'));
     }
     return html;
   }
@@ -8557,8 +8593,16 @@
       }
     }
     const card = consentFlowGuardianHtml(room);
-    if(!card) return html;
-    return String(html).replace(/^<section class="screen[^"]*">/, m => m + card);
+    if(card) html = String(html).replace(/^<section class="screen[^"]*">/, m => m + card);
+    /* 2026-12-31 · [주차장] #7 — 부스 1·2·3 화면 상단에 수납 요청 대기 카드 실시간 표시 (데스크 결제 전용 화면 제외) */
+    if(!(state.deskPay && room && room.room === NC_DESK_ROOM)){
+      const bqH = boothQueueHtml(room);
+      if(bqH){
+        const hS = String(html);
+        html = /^<section class="screen[^"]*">/.test(hS) ? hS.replace(/^<section class="screen[^"]*">/, m => m + bqH) : (bqH + hS);
+      }
+    }
+    return html;
   }
 
   /* ============================================================
@@ -10318,7 +10362,7 @@
     const ptUsed = isRefund ? 0 : payPointsState(r, it).used;
     applyPaymentResult(it, stage, now, method, receipt);
     /* 2026-12-30 2차 · 데스크 결제 큐(gunsan.emr.payQueue) 동기화 — queueId 가 있으면 status:'paid' + paidAt 즉시 기록 (부스·데스크 모든 탭 해제) */
-    try{ ncPayQueueOnPaid(it, now, method, receipt); }catch(eQ){}
+    try{ ncPayQueueOnPaid(it, now, method, receipt, r.room === NC_DESK_ROOM ? '데스크 · 접수/결제실' : ('상담실 ' + r.room + '번 부스')); }catch(eQ){}
     if(ptUsed > 0 && !it.pointsLedgerId) ncPtDeduct(it, ptUsed, now);
     /* 2026-12-26 · [주차장-1·3] 포인트 적립(실결제액 = 이번 결제액 − 포인트 사용액) / 환불 시 회수 + 오늘의 진료 설명 자동 공개 */
     try {
@@ -13193,6 +13237,14 @@
       case 'pay-exit':
       case 'pay-finish': {
         const n = r.room;
+        /* 2026-12-31 · [주차장] #7 — 부스에서 수납 요청을 결제·취소한 뒤에는 그 부스에 원래 있던 화면으로 되돌린다 */
+        if(r && r._prevBoothState && n !== NC_DESK_ROOM){
+          const backBQ = r._prevBoothState;
+          delete backBQ._prevBoothState;
+          backBQ.room = n; backBQ.updatedAt = Date.now();
+          state.rooms[n] = backBQ; state.payErr = ''; state.formErr = ''; state.privacyErr = '';
+          saveRoom(backBQ); render(); scrollTopSoft(); break;
+        }
         /* 2026-12-30 2차 · 데스크 결제 전용 — 결제가 끝났으면 데스크 요청 목록으로 복귀 */
         if(state.deskPay && n === NC_DESK_ROOM){
           state.rooms[n] = freshRoom(n);
@@ -13329,8 +13381,17 @@
         }
         const itQ = ncDeskPayItemEnsure(qHit);
         if(!itQ){ toast('결제 요청을 불러오지 못했어요'); break; }
-        const nD = NC_DESK_ROOM;
+        /* 2026-12-31 · [주차장] #7 — data-room(1·2·3번 부스)이 있으면 그 부스에서 결제, 없으면 데스크 결제 전용(room 4) */
+        const roomReqQ = parseInt(t.dataset.room || '', 10);
+        const isBoothGoQ = (roomReqQ >= 1 && roomReqQ <= 3);
+        const nD = isBoothGoQ ? roomReqQ : NC_DESK_ROOM;
         const nrD = freshRoom(nD);
+        if(isBoothGoQ){
+          const prevBQ = state.rooms[nD];
+          if(prevBQ && boothRoomBusy(prevBQ)) nrD._prevBoothState = JSON.parse(JSON.stringify(prevBQ));
+          state.activeRoom = nD;
+          try{ sessionStorage.setItem(SS_ROOM, String(nD)); }catch(_){}
+        }
         nrD.mode = 'payment';
         nrD.payment.pickId = itQ.id; nrD.payment.verified = true; nrD.payment.assigned = true;
         nrD.payment.assignedName = (itQ.patient && itQ.patient.name) || '';
@@ -14373,7 +14434,25 @@
         }
       }
       render();
+      return;
     }
+    /* 2026-12-31 · [주차장] #7 — 부스 1·2·3: 수납 요청 대기 카드 실시간 갱신 · 결제 중이던 요청이 다른 화면에서 처리되면 닫고 원래 화면 복귀 */
+    let needRenderQ = false;
+    [1,2,3].forEach(function(nBq){
+      const rbQ = state.rooms[nBq]; if(!rbQ) return;
+      if(rbQ.mode === 'payment' && rbQ.payment && rbQ.payment.deskQueueId && rbQ.step !== 'pay-done' && rbQ.step !== 'wiz'){
+        const itBq = payItemById(rbQ.payment.pickId);
+        const qBq = ncPayQueueFind(rbQ.payment.deskQueueId);
+        if((itBq && itBq.status !== 'waiting') || (qBq && qBq.status !== 'requested')){
+          const backBq = rbQ._prevBoothState ? rbQ._prevBoothState : freshRoom(nBq);
+          if(backBq._prevBoothState) delete backBq._prevBoothState;
+          backBq.room = nBq; backBq.updatedAt = Date.now();
+          state.rooms[nBq] = backBq; saveRoom(backBq); needRenderQ = true;
+          if(state.activeRoom === nBq) toast('다른 화면에서 이미 처리된 결제 요청이에요 · 원래 화면으로 돌아왔어요');
+        }
+      }
+    });
+    if(needRenderQ || state.tab === 'guardian') render();
   });
 
   /* ============================================================
@@ -14400,7 +14479,7 @@
 
   // 테스트 훅 (데모 검수용)
   window.__ncTriage = { state: state, evaluate: evaluate, ncPtRuleOf: ncPtRuleOf, ncPtRound10: ncPtRound10, ncPtAccrueForItem: ncPtAccrueForItem, ncPtClawbackForItem: ncPtClawbackForItem, ncPtBalancesOf: ncPtBalancesOf, ncPtEffectivePoolOf: ncPtEffectivePoolOf, ncPtAccrualMapOf: ncPtAccrualMapOf, ncPtClawbackPoolOf: ncPtClawbackPoolOf, ncPtOnPaid: ncPtOnPaid, ncPubExplainOnPaid: ncPubExplainOnPaid, reviewAttestCreate: reviewAttestCreate, reviewAttestOfItem: reviewAttestOfItem, satFeedbackSend: satFeedbackSend, paySatHtml: paySatHtml, buildDraft: buildDraft, render: render, saveRoom: saveRoom, defaultPayList: defaultPayList, syncAgeAuto: syncAgeAuto, adoptionEstimate: adoptionEstimate, analyzeEmotion: analyzeEmotion, appendUtterance: appendUtterance, appendAfterUtterance: appendAfterUtterance, roomEmotion: roomEmotion, hfNoteMiss: hfNoteMiss, hfWaitingTeams: hfWaitingTeams, hfLimitMin: hfLimitMin, HF_CLOSING_TEXT: HF_CLOSING_TEXT, buildSubjectiveMedical: buildSubjectiveMedical, buildEstimate: buildEstimate, vetSoapText: vetSoapText, vetCostRows: vetCostRows, consultRoomModel: consultRoomModel, aiHelpAnswer: aiHelpAnswer, buildConsultPacket: buildConsultPacket, canonicalizeEmrPacket: canonicalizeEmrPacket, applyEmrPacket: applyEmrPacket, emrSamplePacket: emrSamplePacket, loadLink: loadLink, privacyOk: privacyOk, payNeedsConsent: payNeedsConsent, demoConsentRequests: demoConsentRequests, normalizeConsentRequests: normalizeConsentRequests, payItemById: payItemById, satCounts: satCounts, satSummaryText: satSummaryText, buildPrintSheetHtml: buildPrintSheetHtml, consentQaAnswer: consentQaAnswer, consentExplainText: consentExplainText, EXPLAIN_MODES: EXPLAIN_MODES, EXPLAIN_SAFETY_LINE: EXPLAIN_SAFETY_LINE, buildExplainContent: buildExplainContent, explainModeOf: explainModeOf, explainModeFor: explainModeFor, vetExplainItem: vetExplainItem, payPointsState: payPointsState, ncPtBalanceFor: ncPtBalanceFor, ncPtOwnerInfo: ncPtOwnerInfo, payPointCardHtml: payPointCardHtml, mhStateOf: mhStateOf, mhSetState: mhSetState, mhReset: mhReset, MH_LABEL: MH_LABEL, completePayment: completePayment, renderWelcome: renderWelcome, renderGuardian: renderGuardian, wiz: { active: wizActive, start: wizStart, next: wizNext, back: wizBack, act: wizAct, render: wizRender, home: wizHome, submitGeneral: wizSubmitGeneral, submitEr: wizSubmitEr, autoReturn: wizAutoReturn, timerActive: wizTimerActive, timerClear: wizTimerClear, afterRender: wizAfterRender, total: wizTotal, doneStep: wizDoneStep, label: wizStepLabel, applyErKind: wizApplyErKind, applyGuardian: wizApplyGuardian, pickRegPet: wizPickRegPet, clearSamples: wizClearSamples, payLookup: wizPayLookup, paySignApply: wizPaySignApply, payApproveNow: wizPayApproveNow, askPayQa: wizAskPayQa, costExplain: wizCostExplain, flows: WIZ_FLOWS, sample: WIZ_SAMPLE, askChips: WIZ_ASK_CHIPS, autoMs: WIZ_AUTO_RETURN_MS, kbNotice: WIZ_KEYBOARD_NOTICE, erTop: WIZ_ER_TOP_NOTICE, cats: WIZ_CATS, protocols: WIZ_PROTOCOLS, vacWarnMixed: WIZ_VAC_WARN_MIXED, branchPages: wizBranchPages, branchIdx: wizBranchIdx, displayPos: wizDisplayPos, totalDyn: wizTotalDyn, catEnsure: wizCatEnsure, vacReady: wizVaccineReady, prefRange: wizPrefRangeOf, prefSkip: wizPrefSkipInfo, risk: wizRiskProfile, riskLines: wizRiskLines, voiceGuide: wizVoiceGuide, ownerStyleOf: wizOwnerStyleOf, ownerStyleSave: wizOwnerStyleSave, ownerStyleKey: OWNER_STYLE_KEY, formQuestions: wizFormQuestions, ttsSay: wizTtsSay, voicePick: function(){ return state.wizVoicePick; } }, scroll: { capture: scrollCapture, restore: scrollRestore, screenKey: scrollScreenKey, sel: SCROLL_KEEP_SEL }, inhouse: { notify: ncInhouseNotify, staffCall: ncStaffCallNotify, labInquiry: ncLabInquiryNotify, key: NC_INHOUSE_MSG_KEY, outboxKey: NC_INHOUSE_OUTBOX_KEY, labText: LAB_INQUIRY_TEXT }, payroom: { checklistOf: payroomChecklistOf, explainHtml: payroomExplainHtml, costsHtml: payroomCostsHtml, labInquiryHtml: payroomLabInquiryHtml, extraHtml: wizPayroomExtraHtml, isLabInquiryQ: payIsLabInquiryQ } };
-  window.__ncTriage.desk = { queueKey: NC_PAY_QUEUE_KEY, room: NC_DESK_ROOM, extraQuick: DESK_EXTRA_QUICK, read: ncPayQueueAll, requested: ncPayQueueRequested, patch: ncPayQueuePatch, find: ncPayQueueFind, onPaid: ncPayQueueOnPaid, ensureItem: ncDeskPayItemEnsure, extrasApply: ncDeskExtrasApply, extraTotal: ncDeskExtraTotal, extraHtml: deskExtraHtml, render: renderDeskPay, syncDom: deskExtraSyncDom, syncPaid: ncDeskSyncPaidFromQueue };
+  window.__ncTriage.desk = { queueKey: NC_PAY_QUEUE_KEY, room: NC_DESK_ROOM, extraQuick: DESK_EXTRA_QUICK, read: ncPayQueueAll, requested: ncPayQueueRequested, patch: ncPayQueuePatch, find: ncPayQueueFind, onPaid: ncPayQueueOnPaid, ensureItem: ncDeskPayItemEnsure, extrasApply: ncDeskExtrasApply, extraTotal: ncDeskExtraTotal, extraHtml: deskExtraHtml, render: renderDeskPay, syncDom: deskExtraSyncDom, syncPaid: ncDeskSyncPaidFromQueue, boothQueueHtml: boothQueueHtml, boothRoomBusy: boothRoomBusy };
 })();
 </script>
 </body>

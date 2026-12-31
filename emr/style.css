@@ -2512,7 +2512,7 @@ input[data-recall].flash { box-shadow: 0 0 0 2px var(--key); }
 /* ⑥ 수납 — 좌다단 순서(수납 대기 → 마무리 체크리스트 → 재진 팔로우 → 결제실 대기 → 결제 완료 → 서류 출력) */
 #billLeftCol > .panel, #billLeftCol > .stack { margin: 0; }
 @media (min-width: 1080px) { .bill { grid-template-columns: 340px minmax(0, 1fr) 300px; } }
-#billPayroomPanel .bill-qgroup, #billDonePanel .bill-qgroup { margin-bottom: 0; }
+#billPayroomPanel .bill-qgroup, #billDonePanel .bill-qgroup, #billDoneFirstPanel .bill-qgroup, #billDoneFinalPanel .bill-qgroup { margin-bottom: 0; }
 /* D1 — ⚙️ 기본 규칙 요약: details[open] 실제 상태에 따라 접힘/펼침 문구 전환 */
 .fee-rule-box .txrx-rule-state-open { display: none; }
 .fee-rule-box[open] .txrx-rule-state-closed { display: none; }
@@ -2623,7 +2623,7 @@ input[data-recall].flash { box-shadow: 0 0 0 2px var(--key); }
 .cop-tier-refuse .cop-refuse-row { background: var(--card); border-radius: 12px; flex-wrap: nowrap; align-items: center; }
 .cop-tier-refuse .cop-refuse-row .cop-item-name { color: var(--text); font-weight: 800; }
 .cop-refuse-acts { gap: 4px; flex-wrap: nowrap; justify-content: flex-end; align-items: center; }
-.cop-folded { padding: 0; overflow: hidden; }
+.cop-folded { padding: 0; overflow: hidden; flex: 0 0 auto; }   /* 2026-12-31 [주차장] #3 — flex 열에서 0 높이로 줄어 사라지던 것 방지 */
 .cop-fold-bar { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; padding: 8px 12px; border: 0; background: var(--fill); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 900; text-align: left; cursor: pointer; }
 .cop-fold-bar .sub { font-weight: 600; margin-left: auto; }
 .cop-fold-bar .cop-fold-caret { flex: none; color: var(--quiet); font-weight: 900; }
@@ -2810,7 +2810,7 @@ input[data-recall].flash { box-shadow: 0 0 0 2px var(--key); }
 
 /* [12] ⑥ 수납 — 최종 수납 처리 후 결제 완료 카드로 자동 이동 강조 */
 @keyframes billDoneFlash { 0% { box-shadow: 0 0 0 3px var(--green); } 100% { box-shadow: 0 0 0 0 transparent; } }
-#billDonePanel.bill-done-flash { animation: billDoneFlash 1.1s ease-out 2; }
+#billDonePanel.bill-done-flash, #billDoneFirstPanel.bill-done-flash, #billDoneFinalPanel.bill-done-flash { animation: billDoneFlash 1.1s ease-out 2; }
 
 /* [13] 💰 수가표 새 항목 추가 팝업 안내 */
 .fee-auto-rec-hint { margin: 8px 0; line-height: 1.5; }
