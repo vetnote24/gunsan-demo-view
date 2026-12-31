@@ -2042,6 +2042,89 @@
   .booth-qpanel .desk-qcard{padding:12px 13px}
 
 </style>
+
+<style id="triage-parking17to24-patch">
+  /* ============================================================
+     2027-01-01 · [주차장] 17~24번 — 접수/결제실
+     · 첫 대기(화면을 터치해 주세요) · 화면별 mp3 안내 · 처음으로 · 응급진료비 20,000원
+     · 성향 순차 설명(표준→최소→증상위주→4지선다) · 본문 강조/한계 톤다운 · 말로하기 확대
+     ============================================================ */
+  .wiz-idle{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;background:var(--ground,#F6F3EC);color:var(--text);text-align:center;cursor:pointer;user-select:none;min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+  .wiz-idle:active{background:var(--brand-soft,#EEF6F0)}
+  .wiz-idle .idle-ic{font-size:clamp(44px,12vw,84px);line-height:1}
+  .wiz-idle .idle-title{font-size:clamp(34px,9.5vw,72px);font-weight:900;letter-spacing:-.03em;line-height:1.12;margin:0;word-break:keep-all}
+  .wiz-idle .idle-sub{font-size:clamp(14px,3.6vw,20px);font-weight:800;color:var(--quiet);margin:0;word-break:keep-all}
+  .wiz-idle .idle-tap{margin-top:8px;font-size:clamp(13px,3.2vw,17px);font-weight:800;color:var(--brand);animation:idlePulse 1.8s ease-in-out infinite}
+  @keyframes idlePulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+  /* 18번 — 직원 호출 축소 + 처음으로 나란히 */
+  .gwrap.gwrap-main{justify-content:flex-end;align-items:stretch}
+  .guardbar .callbtn{flex:0 0 auto;min-height:42px;font-size:13px;padding:0 14px;border-radius:14px;gap:5px;box-shadow:none}
+  .guardbar .homebtn{flex:0 0 auto;min-height:42px;font-size:13px;padding:0 13px;border-radius:14px;background:var(--card);color:var(--text);border:1.5px solid var(--fill-2);font-weight:800;box-shadow:none}
+  .guardbar .homebtn:active{transform:scale(.97)}
+  .guardbar .realertbar{flex:1 1 auto;min-height:42px;font-size:13.5px;border-radius:14px}
+  .guardbar .guardconfirm{flex:1;display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--brand);border-radius:16px;padding:8px 10px}
+  .guardbar .guardconfirm .gc-tx{flex:1 1 100%;font-size:12.5px;line-height:1.35;font-weight:800;color:var(--text)}
+  .guardbar .guardconfirm .btn{flex:1 1 0;min-height:42px;font-size:13.5px;border-radius:12px;padding:0 8px}
+  .guardbar.care-slow .callbtn,.guardbar.care-slow .homebtn{min-height:48px;font-size:14px}
+
+  /* 17번 — 부스 음성 토글 · 음성바 */
+  .wl-audiobar{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:4px 2px 0}
+  .wl-audiobar .wvb-btn{min-height:34px;font-size:12px;padding:2px 11px}
+  .wiz-voicebar{flex-wrap:wrap;row-gap:2px;justify-content:flex-end}
+  .wiz-steps .stepmeta{flex-wrap:wrap;row-gap:2px}
+
+  /* 20번 — 응급진료비 20,000원 고지 */
+  .wiz-er-fee{display:flex;align-items:flex-start;gap:6px;background:var(--red-bg);color:var(--red-tx);border-radius:12px;padding:7px 10px;font-size:13px;font-weight:800;margin:0 0 6px;line-height:1.4}
+  .wiz-er-fee b{font-weight:900}
+  .wiz-er-top{flex-wrap:wrap}
+  .wiz-er-top .wiz-er-fee-inline{flex:1 1 100%;font-size:11.5px;font-weight:900;padding-left:22px}
+  .wiz-welcome .track-card .t-fee{display:block;font-size:11.5px;font-weight:900;color:var(--red-tx);margin-top:2px;line-height:1.3}
+
+  /* 21·23·24번 — 성향 안내: 본문 강조 · 한계 톤다운 · 버튼 1:1 균형 */
+  .wiz-prefsteps{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px;pointer-events:none;user-select:none}
+  .wiz-prefsteps .wpstep{display:inline-flex;align-items:center;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--fill);color:var(--quiet);opacity:.72}
+  .wiz-prefsteps .wpstep.on{background:var(--brand);color:var(--brand-ink);opacity:1}
+  .wiz-prefsteps .wpstep.done{opacity:.9}
+  .wiz-pref-limit{background:var(--fill);color:var(--quiet);border:1px solid var(--fill-2);border-radius:14px;padding:10px 12px;margin-top:8px}
+  .wpl-badge{background:var(--fill-2);color:var(--quiet);font-size:10.5px;font-weight:800;padding:2px 8px}
+  .wpl-pref{color:var(--quiet);font-size:12px;font-weight:700}
+  .wpl-body{color:var(--quiet);font-size:13.5px;font-weight:600;line-height:1.55}
+  .wiz-prefdetail .wpd-desc{font-size:18px;font-weight:800;line-height:1.62;color:var(--text);letter-spacing:-.005em;margin:2px 0 4px;word-break:keep-all}
+  .wiz-prefdetail .wiz-pref-limit{margin-top:10px;padding:8px 11px;opacity:.94}
+  .wiz-prefdetail .wpl-body{font-size:12.5px;font-weight:600;line-height:1.5;margin-top:3px;color:var(--quiet)}
+  .wiz-prefdetail .wiz-cost{margin-top:9px}
+  .wiz-prefdetail .wiz-pref-items .wiz-li{padding:4px 8px;font-size:11px}
+  .wiz-pref-actions{margin-top:9px;gap:6px;align-items:stretch}
+  .wiz-pref-actions .btn{min-height:50px;font-size:14.5px;border-radius:13px;padding:6px 8px;flex:1 1 0;min-width:0}
+  .wiz-pref-actions .btn.ghost.wiz-pref-prev{flex:0 0 auto;padding:6px 12px;font-size:13px;color:var(--quiet)}
+  .wiz-pref-actions .btn.pref-choose{background:var(--brand-soft);color:var(--brand);border:1.5px solid var(--brand);font-weight:900}
+  .wiz-pref-actions .btn.primary{font-weight:900}
+  .wiz-prefchoice .wiz-choicecard{min-height:66px;padding:10px 12px;gap:3px}
+  .wiz-prefchoice .wpc-name{font-size:16.5px}
+  .wiz-prefchoice .wpc-price{font-size:12.5px;font-weight:800}
+  .wiz-prefchoice .wpc-desc{display:block;font-size:11px;font-weight:700;color:var(--quiet);line-height:1.4}
+  .care-slow .wpd-desc{font-size:19px}
+  .care-slow .wiz-prefdetail .wpl-body{font-size:13.5px}
+  .care-slow .wiz-pref-actions .btn{min-height:54px;font-size:15.5px}
+
+  /* 22번 — 전 화면 '말로 하기' 버튼 가로 약 2.2배 · 세로 약 1.3배 (좁은 화면 클램프) */
+  .wiz-screen .micbtn,.wiz-memoline .micbtn{min-height:52px;height:52px;font-size:15.5px;font-weight:900;padding:0 18px;border-radius:14px;min-width:min(200px,100%);max-width:100%;flex:0 1 auto;white-space:normal;line-height:1.15;gap:6px;letter-spacing:-.01em}
+  .wiz-screen .agewrap > .btn.sm[data-act="voice-start-general"],.wiz-screen .agewrap > .btn.sm[data-act="voice-finish"]{min-height:52px;height:52px;font-size:15.5px;font-weight:900;padding:0 18px;border-radius:14px;min-width:min(200px,100%);max-width:100%;flex:0 0 auto;white-space:normal;line-height:1.15;letter-spacing:-.01em}
+  .wiz-askbar-voice .micbtn{min-height:54px;height:54px;font-size:15px;padding:0 16px;min-width:min(200px,100%);max-width:100%;white-space:normal;line-height:1.15;border-radius:14px}
+  .wiz-memoline .input{flex:1 1 100px;min-width:0}
+  .wiz-memoline{gap:6px}
+  .care-slow .wiz-screen .micbtn,.care-slow .wiz-memoline .micbtn,.care-slow .wiz-askbar-voice .micbtn,.care-slow .wiz-screen .agewrap > .btn.sm[data-act="voice-start-general"],.care-slow .wiz-screen .agewrap > .btn.sm[data-act="voice-finish"]{min-height:64px;height:64px;font-size:18px;min-width:min(220px,100%)}
+  @media (max-width:430px){
+    .wiz-screen .micbtn,.wiz-memoline .micbtn,.wiz-askbar-voice .micbtn,.wiz-screen .agewrap > .btn.sm[data-act="voice-start-general"],.wiz-screen .agewrap > .btn.sm[data-act="voice-finish"]{min-width:min(200px,100%);max-width:100%;padding:0 12px;font-size:14.5px}
+  }
+  @media (min-width:600px) and (max-height:1320px){
+    .wiz-prefdetail .wpd-desc{font-size:17px;line-height:1.55}
+    .wiz-prefdetail .wpl-body{font-size:12px;line-height:1.45}
+    .wiz-pref-actions .btn{min-height:48px}
+    .wiz-prefchoice .wiz-choicecard{min-height:58px;padding:8px 11px}
+  }
+</style>
 </head>
 <body>
 
@@ -2298,7 +2381,7 @@
     {id:'balanced', title:'최소 검사 치료', desc:'환축(반려동물) 증상과 관련된 여러가지 질병중 가장 의심되는 질병 1~2가지 검사만 진행. 노령 환축(반려동물) 비추천. 검사 결과에 따라 추가검사 권유 될수 있음', tag:'최소'},
     {id:'minimal', title:'증상 위주 치료', desc:'환축(반려동물) 증상에 대한 치료를 우선. 검사를 생략하거나 최소한만 진행. 정확한 진단은 어려우며, 가벼운 증상에만 추천', tag:'증상'}
   ];
-  const PREF_LABELS = {}; PREF_OPTS.forEach(o => PREF_LABELS[o.id] = o.title);
+  const PREF_LABELS = {}; PREF_OPTS.forEach(o => PREF_LABELS[o.id] = o.title); PREF_LABELS.vet = '수의사에게 맡김';
   const FOCUS_EXTRA_ZONES = [
     {id:'prev', label:'지난 진료 부위', abn:'이전과 달라진 점 있음', abnEasy:'지난번과 달라진 점이 있어요'},
     {id:'belly', label:'복부·체온', abn:'복부 팽만·체온 상승', abnEasy:'배가 빵빵하거나 열이 나요'},
@@ -2355,7 +2438,7 @@
     signWarn:false, privacyErr:'', privOpen:{}, wizGeneralPick:false, wizVoicePick:'basic', _screenKey:null, _lastScroll:null,
     vetSubtab:'chart', vetCostErr:'', consentErr:'',
     findPay:{name:'', last4:'', err:''},
-    tts:null, _spokenKey:null, deskPay:false, _boothRoom:null
+    tts:null, _spokenKey:null, deskPay:false, _boothRoom:null, idle:false, homeConfirm:false
   };
   let qrTimer = null;
   let toastTimer = null;
@@ -3297,11 +3380,6 @@
     room.memo = v.transcript;
     v.empathy = analyzeEmotion(v.transcript, room.careMode, symIdsForEmotion(room, v.transcript));
     v.hfMiss = 0;
-    if(normCare(room.careMode) === 'slow' && HF_EMERG_RE.test(t)){
-      v.hfEmergencyAt = Date.now();
-      v.handsFree = false;
-      if(!room.call || !room.call.active) room.call = {active:true, reason:'🚨 응급 신호 감지 — 말로 상담 중단 · 직원 연결', at:Date.now(), ack:false};
-    }
     saveRoom(room);
     return true;
   }
@@ -4643,16 +4721,27 @@
 
   function renderGuardbar(room){
     const gb = $('guardbar');
+    /* 18번 — 인라인 확인(네이티브 confirm 금지): 작성 내용 초기화 후 첫 대기 화면 복귀 */
+    if(state.homeConfirm){
+      gb.innerHTML = '<div class="gwrap"><div class="guardconfirm" role="alertdialog" aria-label="처음으로 확인" data-guard-confirm="1">' +
+        '<span class="gc-tx">처음 화면으로 돌아갈까요? 지금 작성 중인 내용은 모두 사라져요.</span>' +
+        '<button type="button" class="btn ghost" data-act="wiz-guard-home-no">계속 작성</button>' +
+        '<button type="button" class="btn primary" data-act="wiz-guard-home-yes">처음으로</button>' +
+      '</div></div>';
+      return;
+    }
     const active = room.call.active && !room.call.ack;
     const erWait = room.mode === 'emergency' && room.step === 'report' && room.submitted;
+    const homeBtn = '<button type="button" class="btn homebtn" data-act="wiz-guard-home" aria-label="처음으로">↺ 처음으로</button>';
     if(erWait){
       gb.innerHTML = '<div class="gwrap">' +
         '<button type="button" class="btn realertbar" data-act="er-realert"><span aria-hidden="true">🚨</span> 상태 급변 · 의료진 즉시 재호출</button>' +
+        homeBtn +
       '</div>';
       return;
     }
     const callBtn = '<button class="btn primary callbtn ' + (active ? 'active' : '') + '" data-act="open-call"><span class="calldotshow"></span>🔔 직원 호출</button>';
-    gb.innerHTML = '<div class="gwrap">' + callBtn + '</div>';
+    gb.innerHTML = '<div class="gwrap gwrap-main">' + callBtn + homeBtn + '</div>';
   }
 
   function setTab(tab){
@@ -4680,7 +4769,7 @@
   /* ---------- 말로 상담: [시작] 1터치 동의 후 대화 시작 (시연 UI) ----------
      · 착석 즉시 자동 발화/녹음하지 않는다 → "개인정보·음성 전달 동의 후 대화를 시작합니다" 안내 + [시작] 클릭 후에만 듣는 중 시연으로 전환.
      · 세션 상한: 대기 여유 시 최대 10분 · 대기 2팀 이상이면 5분 자동 축약 (화면 배지, '시간 초과/제한' 통제 표현 금지).
-     · 오인식 2회 또는 버튼 클릭 시 큰 버튼 5종 Fallback · 응급 신호 감지 시 즉시 중단·직원 연결 안내.
+     · 오인식 2회 또는 버튼 클릭 시 큰 버튼 5종 Fallback · 응급은 첫 화면의 응급 카드를 보호자가 직접 눌렀을 때만 진입(2027-01-01 19번 — 말로 상담 중 자동 응급 전환 없음).
      · 실제 마이크(실시간 STT→LLM→TTS)는 서버 연동 전까지 켜지지 않는다 — 화면에도 정직하게 표기. */
   const HF_CONSENT_TEXT = '개인정보·음성 전달 동의 후 대화를 시작합니다';
   const HF_SESSION_FREE_MIN = 10;
@@ -4750,8 +4839,8 @@
     return v.hfClosingPreview ? '<div class="hfclosing" id="hfClosing"><b>마무리 멘트 (고정)</b>' + esc(HF_CLOSING_TEXT) + '</div>' : '';
   }
   function hfEmergencyHtml(room){
-    const v = (room && room.voice) || {};
-    return v.hfEmergencyAt ? '<div class="hfemerg" id="hfEmergency" role="alert">🚨 응급 신호가 감지되어 대화를 멈췄어요. 지금 바로 선생님이 확인할게요. 잠깐만 기다려 주세요.</div>' : '';
+    /* 19번 — 말로 상담 중 자동 응급 전환 제거: 이 배너는 더 이상 자동 표시되지 않는다 */
+    return '';
   }
   /* ---------- 💚 민트 하트 버디: 말로 상담 상태 반응 캐릭터 (2026-12-24) ----------
      · 시안(downloads/mascot-minimal-buddy.png): 소프트 민트-세이지 조약돌 몸체 + 검은 눈·온화한 미소 + 하트 꼬임 헤드셋.
@@ -4952,7 +5041,20 @@
     '</div>';
   }
 
+  /* ---------- 2027-01-01 · 17~18번 — 첫 대기(터치) 화면 ---------- */
+  function renderIdle(room){
+    const n = (room && room.room) || state.activeRoom || 3;
+    return '<section class="screen wiz-idle" data-wiz-idle="1" data-act="wiz-idle-touch" role="button" tabindex="0" aria-label="화면을 터치해 주세요">' +
+      '<div class="idle-ic" aria-hidden="true">🐾</div>' +
+      '<h1 class="idle-title">화면을 터치해 주세요</h1>' +
+      '<p class="idle-sub">군산동물의료센터 접수/결제실 · 상담실 ' + n + '</p>' +
+      '<p class="idle-tap" aria-hidden="true">터치하면 안내가 시작됩니다</p>' +
+    '</section>';
+  }
+
   function renderWelcome(room){
+    const baW = boothAudioOf(room);
+    const baPct = Math.round((baW.vol || 1) * 100);
     const vm = (state.wizVoicePick === 'detail') ? 'detail' : 'basic';
     const pick = state.wizGeneralPick === true;
     const vbtn = (id, label) => '<button type="button" class="wl-explbtn' + (vm === id ? ' on' : '') + '" data-act="wiz-voice-mode" data-id="' + id + '" aria-pressed="' + (vm === id) + '">' + label + '</button>';
@@ -4962,11 +5064,15 @@
         '<h1 class="welcome-h">어떤 진료로 오셨나요?</h1>' +
         '<p class="sub">진행 방식을 하나 골라 주세요.</p>' +
       '</div>' +
+      '<div class="wl-audiobar" data-wiz-audiobar="1" role="group" aria-label="부스 음성 안내 설정">' +
+        '<button type="button" class="wvb-btn" data-act="wiz-audio-vol" aria-label="부스 음성 볼륨 ' + baPct + '%">🔉 음량 ' + baPct + '%</button>' +
+        '<button type="button" class="wvb-btn' + (baW.mute ? '' : ' on') + '" data-act="wiz-audio-mute" aria-pressed="' + baW.mute + '" aria-label="부스 음성 안내 ' + (baW.mute ? '켜기' : '음소거') + '">' + (baW.mute ? '🔇 음성 꺼짐' : '🔊 음성 켜짐') + '</button>' +
+      '</div>' +
       '<div class="wl-label">진행 방식</div>' +
       '<div class="wl-modes wl-modes-3" role="group" aria-label="진행 방식">' +
         '<button type="button" class="track-card er" data-act="wiz-start-er" aria-label="응급">' +
           '<span class="t-emoji" aria-hidden="true">🚨</span>' +
-          '<span class="t-body"><span class="t-title">응급</span><span class="t-desc">지금 바로 처치가 필요해요</span></span>' +
+          '<span class="t-body"><span class="t-title">응급</span><span class="t-desc">지금 바로 처치가 필요해요</span><span class="t-fee" data-wiz-er-fee-tag="1">응급진료비 20,000원 추가</span></span>' +
         '</button>' +
         '<button type="button" class="track-card gen' + (pick ? ' on' : '') + '" data-act="wiz-open-general" aria-pressed="' + pick + '" aria-label="일반진료">' +
           '<span class="t-emoji" aria-hidden="true">📋</span>' +
@@ -8063,6 +8169,7 @@
       if(e.chronic) bits.push('기저 ' + e.chronic);
       if(e.meds) bits.push('복용약 ' + e.meds);
       if(emergSigned) bits.push('보호자 서명 완료 ' + hm(esg.signedAt));
+      bits.push('응급진료비 20,000원 추가');
       if(room.pref) bits.push('보호자 성향(' + (PREF_LABELS[room.pref] || room.pref) + ')');
       summary = bits.join(' · ');
     } else if(isPay && payIt){
@@ -8096,6 +8203,7 @@
       sentAt: new Date().toISOString(),
       room: (room.room || 1) + '번 상담실',
       track: isPay ? '결제' : (isEr ? '응급' : '일반'),
+      emergencyFee: isEr ? 20000 : 0,
       privacyAgreed: !!room.privacyAgreed,
       cctvAgreed: !!room.cctvAgreed,
       privacyCctvAgreedAt: (room.privacyAgreed && room.cctvAgreed && room.privacyCctvAgreedAt) ? room.privacyCctvAgreedAt : null,
@@ -9677,25 +9785,28 @@
     renderRoombar();
     const main = $('main');
     const room = curRoom();
-    const wizDetailSlow = !!(state.tab === 'guardian' && room && wizActive(room) && wizDetailOn(room));
-    const slowCare = state.tab === 'guardian' && room && (wizDetailSlow || careModeFor(room) === 'slow');
+    /* 2027-01-01 · 17~18번 — 첫 대기(전체 화면 '화면을 터치해 주세요') 화면 */
+    const idleOn = !!(state.tab === 'guardian' && !state.deskPay && state.idle);
+    const wizDetailSlow = !!(state.tab === 'guardian' && !idleOn && room && wizActive(room) && wizDetailOn(room));
+    const slowCare = state.tab === 'guardian' && !idleOn && room && (wizDetailSlow || careModeFor(room) === 'slow');
     main.className = 'wrap ' + (state.tab === 'rooms' ? 'w1040' : (state.tab === 'vet' || state.tab === 'billing') ? 'w860' : 'w720') + (slowCare ? ' care-slow' : '');
-    if(state.tab === 'rooms') main.innerHTML = renderRooms();
+    if(idleOn) main.innerHTML = renderIdle(room);
+    else if(state.tab === 'rooms') main.innerHTML = renderRooms();
     else if(state.tab === 'guardian') main.innerHTML = renderGuardian(room);
     else if(state.tab === 'vet') main.innerHTML = renderVet(room);
     else main.innerHTML = renderBilling(room);
-    if(state.tab === 'guardian' && room){
+    if(!idleOn && state.tab === 'guardian' && room){
       if(room.mode === 'emergency' && room.step === 'er-sign') mountErSignPad(room);
       else if(room.mode === 'payment' && room.step === 'pay-consent') mountPaySignPad(room);
       wizAfterRender(room);
     }
     const gb = $('guardbar');
-    const gbShow = state.tab === 'guardian' && !state.deskPay;
+    const gbShow = state.tab === 'guardian' && !state.deskPay && !idleOn;
     gb.classList.toggle('show', gbShow);
     gb.classList.toggle('care-slow', slowCare);
     if(gbShow) renderGuardbar(room);
     renderSheet();
-    if(state.tab === 'guardian' && room && wizActive(room)){
+    if(!idleOn && state.tab === 'guardian' && room && wizActive(room)){
       wizTtsOnRender(room);   /* 2026-12-29 · 위저드 음성 안내 — 기본 2회(첫 인사·접수 완료) / 자세히 단계별 행동 안내 */
     } else if(slowCare){
       const gt = screenGuideText(room);
@@ -10735,12 +10846,14 @@
   const WIZ_ER_TOP_NOTICE = '의료진이 지금 바로 아이를 확인하고 있어요';
   const WIZ_CONSENT_WARN = '진행 과정에서 상태가 급변하거나 악화될 수 있고, 회복되지 않아 사망에 이를 수 있습니다. 예상되는 후유증·부작용을 충분히 확인하셨어야 합니다.';
   const WIZ_PREF_ORDER = ['thorough', 'balanced', 'minimal'];
-  const WIZ_PREF_TAG = { thorough: '표준치료', balanced: '최소 검사 치료', minimal: '증상 위주 치료' };
-  const WIZ_PREF_SHORT = { thorough: '표준', balanced: '최소', minimal: '증상' };
+  const WIZ_PREF_CHOICES = ['thorough', 'balanced', 'minimal', 'vet'];
+  const WIZ_PREF_TAG = { thorough: '표준치료', balanced: '최소 검사 치료', minimal: '증상 위주 치료', vet: '수의사에게 맡김' };
+  const WIZ_PREF_SHORT = { thorough: '표준', balanced: '최소', minimal: '증상', vet: '맡김' };
   const WIZ_PREF_DESC = {
     thorough: '교과서적인 치료 방법으로 환축(반려동물) 나이와 증상을 고려하여 여러가지 질병 가능성에 대한 검사를 진행, 검사 결과에 따라 치료를 진행',
     balanced: '환축(반려동물) 증상과 관련된 여러가지 질병중 가장 의심되는 질병 1~2가지 검사만 진행. 노령 환축(반려동물) 비추천. 검사 결과에 따라 추가검사 권유 될수 있음',
-    minimal: '환축(반려동물) 증상에 대한 치료를 우선. 검사를 생략하거나 최소한만 진행. 정확한 진단은 어려우며, 가벼운 증상에만 추천'
+    minimal: '환축(반려동물) 증상에 대한 치료를 우선. 검사를 생략하거나 최소한만 진행. 정확한 진단은 어려우며, 가벼운 증상에만 추천',
+    vet: '검사와 치료 방향을 수의사 선생님이 아이 상태를 직접 확인한 뒤 정해 드려요. 예상 비용은 진료 후 안내해 드려요.'
   };
   /* 2026-12-29 · 성향별 한계/주의 안내 — 선택 직후 다음 페이지에서 방금 고른 1개의 한계만 표시 */
   const WIZ_PREF_LIMIT = {
@@ -10751,8 +10864,10 @@
   const WIZ_PREF_LIMIT_TAG = {
     thorough: '표준치료의 한계',
     balanced: '최소 검사 치료의 한계',
-    minimal: '증상 위주 치료의 한계'
+    minimal: '증상 위주 치료의 한계',
+    vet: '수의사에게 맡김'
   };
+  const WIZ_PREF_NUM = { thorough: '①', balanced: '②', minimal: '③' };
   const WIZ_FLOWS = {
     first:   { total: 10, name: '초진(접종)',  labels: ['보호자 정보', '동의서', '아이 정보', '내원 이유', '기본 문진', '성향 선택', '성향 한계 안내', '성향 연동 검사 안내', '최종 확인', '접수 완료 · 대기 안내'] },
     revisit: { total: 10, name: '재진(접종)',  labels: ['조회 및 본인 선택', '동의서', '아이 선택', '내원 이유', '기본 문진', '성향 선택', '성향 한계 안내', '성향 연동 검사 안내', '최종 확인', '접수 완료 · 대기 안내'] },
@@ -10872,8 +10987,9 @@
   /* ============================================================
      2026-12-29 · 성향 선택 1P~4P 순차 설명 · 재확인 주기(1년→2년→3년) · 전신·w:3 고위험 안내 · 음성(TTS)
      ============================================================ */
-  const WIZ_PREF_PAGE = { thorough: 2, balanced: 3, minimal: 4 };
-  const WIZ_PAGE_PREF = { 2: 'thorough', 3: 'balanced', 4: 'minimal' };
+  /* 2027-01-01 · 23번 — 페이지 1~3 = 표준·최소·증상위주 순차 설명(첫 화면=표준치료) · 페이지 4 = 4지선다 최종 선택 */
+  const WIZ_PREF_PAGE = { thorough: 1, balanced: 2, minimal: 3 };
+  const WIZ_PAGE_PREF = { 1: 'thorough', 2: 'balanced', 3: 'minimal' };
   const WIZ_RISK3_SHORT = { bloody_stool: '혈변', bloat: '복부 팽만', dyspnea: '호흡 빠름', walk: '걷기 힘듦' };
   const WIZ_TTS_HELLO = '안녕하세요, 편하게 화면 눌러 진행하시면 돼요.';
   const WIZ_TTS_DONE = '접수 끝났어요, 잠시만 기다려 주세요.';
@@ -10914,7 +11030,7 @@
     if(!o.vaccineInfo || typeof o.vaccineInfo !== 'object' || Array.isArray(o.vaccineInfo)) o.vaccineInfo = { type: '', species: '', protocolAsk: null };
     o.branchIdx = (typeof o.branchIdx === 'number' && o.branchIdx >= 0) ? Math.floor(o.branchIdx) : -1;
     /* 2026-12-29 · 성향 1P~4P · 재확인 · 동적 기본 문진 · 음성 안내 모드 정규화 */
-    o.prefPage = (o.prefPage === 2 || o.prefPage === 3 || o.prefPage === 4) ? o.prefPage : 1;
+    o.prefPage = (o.prefPage >= 1 && o.prefPage <= 4) ? Math.floor(o.prefPage) : 1;
     o.prefChosen = !!o.prefChosen;
     o.prefBrowse = !!o.prefBrowse;
     o.prefKept = !!o.prefKept;
@@ -11053,6 +11169,10 @@
     return d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate());
   }
   function wizPrefRangeOf(room, prefId){
+    if(prefId === 'vet'){
+      const estV = buildEstimate(room, 'balanced');
+      return { low: 0, high: 0, est: estV, vet: true };
+    }
     const id = WIZ_PREF_ORDER.indexOf(prefId) !== -1 ? prefId : 'balanced';
     const est = buildEstimate(room, id);
     return { low: (est.low || 0) + (est.treatLow || 0), high: (est.high || 0) + (est.treatHigh || 0), est: est };
@@ -11198,6 +11318,114 @@
     return String(w.prefPage || 1) + '/4';
   }
 
+  /* ---------- 2027-01-01 · 17번 — 화면별 고정 안내 음성 mp3 (사전 생성 16종 내장 · 부스별 음소거/볼륨) ---------- */
+  const WIZ_CLIPS = {
+    hello: 'audio/wiz-01-hello.mp3',
+    symptom: 'audio/wiz-02-symptom.mp3',
+    owner: 'audio/wiz-03-owner.mp3',
+    pet: 'audio/wiz-04-pet.mp3',
+    prefThorough: 'audio/wiz-05-pref-thorough.mp3',
+    prefBalanced: 'audio/wiz-06-pref-balanced.mp3',
+    prefMinimal: 'audio/wiz-07-pref-minimal.mp3',
+    prefChoice: 'audio/wiz-08-pref-choice.mp3',
+    confirmThorough: 'audio/wiz-09-confirm-thorough.mp3',
+    confirmBalanced: 'audio/wiz-10-confirm-balanced.mp3',
+    confirmMinimal: 'audio/wiz-11-confirm-minimal.mp3',
+    confirmVet: 'audio/wiz-12-confirm-vet.mp3',
+    emergency: 'audio/wiz-13-emergency.mp3',
+    consent: 'audio/wiz-14-consent.mp3',
+    pay: 'audio/wiz-15-pay.mp3',
+    payDone: 'audio/wiz-16-paydone.mp3'
+  };
+  const BOOTH_AUDIO_KEY = 'nc.triage.boothAudio.v1';
+  const BOOTH_VOLS = [1.0, 0.8, 0.6];
+  let wizAudioEl = null;
+  function boothAudioAll(){
+    try{ const raw = localStorage.getItem(BOOTH_AUDIO_KEY); const o = raw ? JSON.parse(raw) : {}; return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
+  }
+  function boothAudioOf(room){
+    const n = String((room && room.room) || state.activeRoom || 3);
+    const a = boothAudioAll()[n] || {};
+    const v = Number(a.vol);
+    return { mute: !!a.mute, vol: BOOTH_VOLS.indexOf(v) !== -1 ? v : 1.0 };
+  }
+  function boothAudioSet(room, patch){
+    const n = String((room && room.room) || state.activeRoom || 3);
+    const all = boothAudioAll();
+    const cur = all[n] || {};
+    all[n] = Object.assign({ mute:false, vol:1.0 }, cur, patch || {});
+    try{ localStorage.setItem(BOOTH_AUDIO_KEY, JSON.stringify(all)); }catch(e){}
+  }
+  function wizAudio(){
+    if(wizAudioEl) return wizAudioEl;
+    try{ wizAudioEl = new Audio(); wizAudioEl.preload = 'auto'; }catch(e){ wizAudioEl = null; }
+    return wizAudioEl;
+  }
+  function wizAudioStop(){
+    try{ const a = wizAudio(); if(a){ a.pause(); try{ a.currentTime = 0; }catch(_){} } }catch(e){}
+  }
+  function wizClipPlay(room, clip, opts){
+    opts = opts || {};
+    const file = WIZ_CLIPS[clip]; if(!file) return false;
+    const ba = boothAudioOf(room);
+    const muted = !!ba.mute;
+    let spoke = false;
+    if(!muted){
+      try{
+        const a = wizAudio();
+        if(a){
+          a.src = file; a.volume = Math.max(0, Math.min(1, Number(ba.vol) || 1)); a.playbackRate = Number(opts.rate) || 1;
+          const pr = a.play();
+          if(pr && pr.catch) pr.catch(function(){});
+          spoke = true;
+        }
+      }catch(e){ spoke = false; }
+    }
+    ttsSeq++;
+    state.tts = { clip: clip, file: file, at: Date.now(), count: ttsSeq, spoke: spoke, muted: muted, volume: ba.vol, kind: opts.kind || 'wiz-clip' };
+    state._lastClip = clip;
+    return spoke;
+  }
+  function wizAudioToggleMute(room){
+    const ba = boothAudioOf(room);
+    boothAudioSet(room, { mute: !ba.mute });
+    if(!ba.mute) wizAudioStop();
+    render();
+    toast(ba.mute ? '부스 음성 안내를 켰어요' : '부스 음성 안내를 꺼 두었어요');
+  }
+  function wizAudioCycleVol(room){
+    const ba = boothAudioOf(room);
+    const i = BOOTH_VOLS.indexOf(ba.vol);
+    const nv = BOOTH_VOLS[(i + 1) % BOOTH_VOLS.length];
+    boothAudioSet(room, { vol: nv });
+    const a = wizAudio(); if(a) a.volume = nv;
+    render();
+    toast('부스 음성 볼륨 ' + Math.round(nv * 100) + '%');
+  }
+  function wizIdleWake(){
+    if(!state.idle) return;
+    const r = curRoom();
+    state.idle = false; state.homeConfirm = false;
+    state._spokenKey = 'wiz-idle-hello';
+    wizClipPlay(r, 'hello', { kind: 'wiz-hello' });
+    render();
+  }
+  function wizHasProgress(room){
+    if(!room) return false;
+    if(wizActive(room)) return room.wiz.step !== wizDoneStep(room);
+    if(room.mode === 'emergency' && room.step === 'report' && room.submitted) return false;
+    return !!(room.mode || (room.step && room.step !== 'welcome') || room.submitted);
+  }
+  function guardHomeAsk(r){
+    if(wizHasProgress(r)){ state.homeConfirm = true; render(); return; }
+    state.homeConfirm = false; wizHome(r);
+  }
+  function guardHomeYes(r){ state.homeConfirm = false; wizHome(r); }
+  function wizHomeAsk(r){
+    if(wizHasProgress(r)){ state.homeConfirm = true; render(); return; }
+    wizHome(r);
+  }
+
   /* ---------- 2026-12-29 · 음성(TTS) 안내 — 기본 2회(첫 인사·완료) / 자세히 모드 단계별 행동 안내 · 🔇 음소거 · Web Speech API 가드 ---------- */
   function wizDetailOn(room){ return !!(room && room.wiz && room.wiz.voiceMode === 'detail'); }
   function wizTtsAvailable(){
@@ -11228,12 +11456,17 @@
   function wizVoiceBarHtml(room){
     const w = (room && room.wiz) || {};
     const detail = w.voiceMode === 'detail';
-    const mute = !!w.ttsMute;
-    return '<div class="wiz-voicebar" data-wiz-voicebar="1" data-mode="' + (detail ? 'detail' : 'basic') + '" data-mute="' + (mute ? '1' : '0') + '" role="group" aria-label="음성 안내 설정">' +
+    const ba = boothAudioOf(room);
+    const mute = ba.mute;
+    const pct = Math.round((ba.vol || 1) * 100);
+    const volIc = ba.vol >= 1 ? '🔊' : (ba.vol >= 0.8 ? '🔉' : '🔈');
+    return '<div class="wiz-voicebar" data-wiz-voicebar="1" data-mode="' + (detail ? 'detail' : 'basic') + '" data-mute="' + (mute ? '1' : '0') + '" data-vol="' + pct + '" role="group" aria-label="음성 안내 설정">' +
       '<button type="button" class="wvb-btn' + (!detail ? ' on' : '') + '" data-act="wiz-voice-mode" data-id="basic" aria-pressed="' + (!detail) + '">일반설명</button>' +
       '<button type="button" class="wvb-btn' + (detail ? ' on' : '') + '" data-act="wiz-voice-mode" data-id="detail" aria-pressed="' + detail + '">자세히</button>' +
-      (detail ? '<button type="button" class="wvb-btn" data-act="wiz-tts-replay">🔊 다시 듣기</button><button type="button" class="wvb-btn" data-act="wiz-tts-slow">🐢 천천히</button>' : '') +
-      '<button type="button" class="wvb-btn wvb-mute" data-act="wiz-tts-mute" aria-pressed="' + mute + '" aria-label="음성 안내 ' + (mute ? '켜기' : '음소거') + '">' + (mute ? '🔇' : '🔊') + '</button>' +
+      '<button type="button" class="wvb-btn" data-act="wiz-tts-replay" aria-label="현재 안내 다시 듣기">🔊 다시 듣기</button>' +
+      '<button type="button" class="wvb-btn" data-act="wiz-tts-slow" aria-label="천천히 다시 듣기">🐢 천천히</button>' +
+      '<button type="button" class="wvb-btn wvb-vol" data-act="wiz-audio-vol" aria-label="부스 음성 볼륨 ' + pct + '%">' + volIc + ' ' + pct + '%</button>' +
+      '<button type="button" class="wvb-btn wvb-mute" data-act="wiz-audio-mute" aria-pressed="' + mute + '" aria-label="음성 안내 ' + (mute ? '켜기' : '음소거') + '">' + (mute ? '🔇' : '🔊') + '</button>' +
     '</div>';
   }
   function wizPrefVoiceGuide(room){
@@ -11296,29 +11529,48 @@
       default: return '';
     }
   }
+  function wizPrefConfirmClipOf(pref){
+    return pref === 'thorough' ? 'confirmThorough' : pref === 'balanced' ? 'confirmBalanced' : pref === 'minimal' ? 'confirmMinimal' : pref === 'vet' ? 'confirmVet' : '';
+  }
+  function wizPrefConfirmVoice(room, pref){
+    const clip = wizPrefConfirmClipOf(pref); if(!clip) return false;
+    state._spokenKey = 'wiz-pref-confirm:' + room.room + ':' + pref;
+    return wizClipPlay(room, clip, { kind: 'wiz-pref-confirm' });
+  }
+  function wizClipFor(room){
+    if(!room || !room.wiz || !wizActive(room)) return null;
+    const w = room.wiz, flow = w.flow, step = w.step;
+    if(flow === 'first' || flow === 'revisit' || flow === 'er'){
+      if(step === 1) return { key:'wiz-owner:' + room.room + ':' + flow, clip:'owner' };
+      if(step === 2) return { key:'wiz-consent:' + room.room + ':' + flow, clip:'consent' };
+      if(step === 3) return { key:'wiz-pet:' + room.room + ':' + flow, clip:'pet' };
+      if(step === wizReasonStep(room) && wizBranchIdx(room) < 0) return { key:'wiz-symptom:' + room.room + ':' + flow, clip:'symptom' };
+      if(step === 6){
+        if(wizPrefUseSaved(room)) return null;
+        const pg = w.prefPage || 1;
+        if(pg === 1) return { key:'wiz-pref-intro:' + room.room + ':' + flow + ':1', clip:'prefThorough' };
+        if(pg === 2) return { key:'wiz-pref-intro:' + room.room + ':' + flow + ':2', clip:'prefBalanced' };
+        if(pg === 3) return { key:'wiz-pref-intro:' + room.room + ':' + flow + ':3', clip:'prefMinimal' };
+        if(pg === 4) return { key:'wiz-pref-intro:' + room.room + ':' + flow + ':4', clip:'prefChoice' };
+      }
+      return null;
+    }
+    if(flow === 'pay'){
+      if(step === 3) return { key:'wiz-pay-consent:' + room.room, clip:'consent' };
+      if(step === 6) return { key:'wiz-pay:' + room.room, clip:'pay' };
+      if(step === 7 && room.payment && room.payment.paidId) return { key:'wiz-paydone:' + room.room + ':' + room.payment.paidId, clip:'payDone' };
+      return null;
+    }
+    return null;
+  }
   function wizTtsOnRender(room){
     if(!room || !room.wiz || !wizActive(room)) return;
-    const w = room.wiz, flow = w.flow, step = w.step;
-    if(wizDetailOn(room)){
-      const gt = wizVoiceGuide(room);
-      const key = 'wiz-detail:' + room.room + ':' + flow + ':' + step + ':' + (w.branchIdx == null ? -1 : w.branchIdx) + ':' + (w.prefPage || 1) + ':' + (w.prefBrowse ? 1 : 0);
-      if(gt && state._spokenKey !== key){
-        state._spokenKey = key;
-        wizTtsSay(room, gt, { kind: 'wiz-guide' });
-      }
-      return;
-    }
-    /* 기본 모드 — 매 페이지 말고 딱 2번만: ① 첫 진입 인사 ② 접수 완료 마무리 */
-    const firstStep = (flow === 'er') ? 0 : 1;
-    if(step === firstStep && !w.ttsHelloAt){
-      w.ttsHelloAt = Date.now(); saveRoom(room);
-      wizTtsSay(room, WIZ_TTS_HELLO, { kind: 'wiz-hello' });
-      return;
-    }
-    if(step === wizDoneStep(room) && !w.ttsDoneAt){
-      w.ttsDoneAt = Date.now(); saveRoom(room);
-      wizTtsSay(room, (flow === 'pay') ? WIZ_TTS_PAY_DONE : WIZ_TTS_DONE, { kind: 'wiz-done' });
-    }
+    const c = wizClipFor(room);
+    if(!c) return;
+    if(state._spokenKey === c.key) return;
+    state._spokenKey = c.key;
+    if(!c.clip) return;
+    wizClipPlay(room, c.clip, { kind: 'wiz-screen' });
   }
 
   /* ---------- 2026-12-29 · 4P 6대 분류 상태(분류별 세부 증상·언제부터·횟수/정도·메모) · 접종 정보 ---------- */
@@ -11544,6 +11796,8 @@
     if(!r || !wizActive(r) || r.wiz.step !== wizDoneStep(r)) return;
     state.rooms[n] = freshRoom(n);
     state.formErr = ''; state.privacyErr = ''; state.payErr = ''; state.wizGeneralPick = false;
+    state.homeConfirm = false;
+    state.idle = !state.deskPay;
     saveRoom(state.rooms[n]);
     if(state.activeRoom === n) render();
   }
@@ -11607,15 +11861,25 @@
     state.rooms[n] = nr;
     state.formErr = ''; state.privacyErr = ''; state.payErr = ''; state.wizGeneralPick = false; state.signWarn = false; state.newConfirm = false;
     state._spokenKey = '';
+    state.idle = false; state.homeConfirm = false;
     saveRoom(nr);
+    if(flow === 'er'){
+      /* 17·20번 — 응급 카드를 직접 눌렀을 때만 응급 트랙 진입 + 응급진료비 20,000원 추가 음성 고지 */
+      state._spokenKey = 'wiz-er-voice:' + n;
+      wizClipPlay(nr, 'emergency', { kind: 'wiz-er' });
+    }
     render(); scrollTopSoft();
   }
   function wizHome(r){
     wizTimerClear();
+    wizAudioStop();
     const n = r ? r.room : state.activeRoom;
     state.rooms[n] = freshRoom(n);
     state.formErr = ''; state.privacyErr = ''; state.payErr = ''; state.wizGeneralPick = false; state.signWarn = false;
     state._spokenKey = '';
+    state.homeConfirm = false;
+    /* 18번 — 처음으로 → '화면을 터치해 주세요' 첫 대기 화면으로 즉시 복귀 */
+    state.idle = !state.deskPay;
     saveRoom(state.rooms[n]);
     render(); scrollTopSoft();
   }
@@ -12048,49 +12312,38 @@
   function wizPrefStepHtml(room){
     if(wizPrefUseSaved(room)) return wizPrefSavedHtml(room);
     const pg = (room.wiz && room.wiz.prefPage) || 1;
-    if(pg === 2 || pg === 3 || pg === 4) return wizPrefDetailHtml(room, WIZ_PAGE_PREF[pg]);
-    return wizPrefListHtml(room);
+    if(pg === 1 || pg === 2 || pg === 3) return wizPrefDetailHtml(room, WIZ_PAGE_PREF[pg]);
+    return wizPrefChoiceHtml(room);
   }
-  function wizPrefListHtml(room){
-    const w = room.wiz;
-    const risk = wizRiskLines(room);
-    const cur = room.pref || '';
-    let html = wizHead('검사·진료, 어떤 방향으로 할까요?', '세 가지 방법의 <b>총 예상 비용</b>을 먼저 보여 드려요. 누르면 자세한 설명을 볼 수 있어요.');
-    if(risk) html += '<div class="wiz-notice wiz-risknote" data-wiz-risk="1" role="note">' + esc(risk.rec) + '</div>';
-    html += '<div class="wiz-preflist" data-wiz-pref-list="1">' + WIZ_PREF_ORDER.map(function(id){
-      const rg = wizPrefRangeOf(room, id);
-      const isRec = (id === 'thorough');
-      const isMin = (id === 'minimal');
-      const badge = isRec ? '<span class="wpc-badge">권장</span>' : ((risk && isMin) ? '<span class="wpc-badge warn">비권장</span>' : '');
-      let why = '';
-      if(risk && isRec) why = '<span class="wpc-why" data-wiz-risk-why="rec">' + esc(risk.rec) + '</span>';
-      else if(risk && isMin) why = '<span class="wpc-why warn" data-wiz-risk-why="hard">' + esc(risk.hard) + '</span>';
-      const on = (cur === id && w.prefChosen);
-      return '<button type="button" class="wiz-prefcard' + (on ? ' on' : '') + '" data-act="wiz-pref-open" data-id="' + id + '" data-wiz-prefcard="' + id + '" aria-pressed="' + on + '">' +
-        '<span class="wpc-top"><span class="wpc-name">' + esc(WIZ_PREF_TAG[id]) + '</span>' + badge + '</span>' +
-        '<span class="wpc-price" data-wiz-pref-range="' + id + '">총 예상 비용 ' + esc(wizPrefRangeText(rg)) + '</span>' + why +
-      '</button>';
+  function wizPrefStepStripHtml(pg){
+    /* 읽기 전용 안내 순서 표시 — 첫 화면에서도 선택 카드는 눌리지 않는다 (21번) */
+    return '<div class="wiz-prefsteps" data-wiz-prefsteps="1" aria-label="치료 방식 안내 순서">' + WIZ_PREF_CHOICES.map(function(id, i){
+      const on = (i + 1) === pg;
+      const done = (i + 1) < pg;
+      return '<span class="wpstep' + (on ? ' on' : (done ? ' done' : '')) + '" data-wiz-prefstep="' + esc(id) + '" aria-disabled="true">' + esc(WIZ_PREF_TAG[id]) + '</span>';
     }).join('') + '</div>';
-    html += wizErrHtml();
-    html += '<div class="btnrow wiz-nav"><button type="button" class="btn ghost" data-act="wiz-back">‹ 이전</button></div>';
-    return html;
   }
   function wizPrefDetailHtml(room, pref){
-    if(WIZ_PREF_ORDER.indexOf(pref) === -1) return wizPrefListHtml(room);
+    if(WIZ_PREF_ORDER.indexOf(pref) === -1) return wizPrefDetailHtml(room, 'thorough');
     const pg = WIZ_PREF_PAGE[pref];
     const rg = wizPrefRangeOf(room, pref);
     const est = rg.est;
     const risk = wizRiskLines(room);
     const isRec = (pref === 'thorough'), isMin = (pref === 'minimal');
-    let html = wizHead(esc(WIZ_PREF_TAG[pref]) + ' — 이 방법은', '설명과 한계, 예상 비용을 함께 보여 드려요.');
+    /* 24번 — 표준치료 한계는 설명 중에는 표시하지 않음(선택 후 마지막에만). 최소·증상위주 한계는 중간 설명에서 유지 */
+    const showLimit = (pref === 'balanced' || pref === 'minimal');
+    let html = wizHead(esc(WIZ_PREF_NUM[pref] + ' ' + WIZ_PREF_TAG[pref]) + ' — 이 방법은', '설명을 먼저 천천히 읽어 보세요. 이 방법으로 하시려면 <b>이 방법으로 하기</b>, 다른 방법을 보시려면 <b>다음</b>을 눌러 주세요.');
+    html += wizPrefStepStripHtml(pg);
     html += '<div class="wiz-card wiz-prefdetail" data-wiz-pref-detail="' + esc(pref) + '" data-pref="' + esc(pref) + '">' +
       ((risk && isRec) ? '<div class="wiz-notice wiz-risknote" data-wiz-risk="1" data-wiz-risk-why="rec">' + esc(risk.rec) + '</div>' : '') +
       ((risk && isMin) ? '<div class="wiz-notice wiz-risknote" data-wiz-risk="1" data-wiz-risk-why="hard">' + esc(risk.hard) + '</div>' : '') +
-      '<div class="wpd-desc">' + esc(WIZ_PREF_DESC[pref]) + '</div>' +
-      '<div class="wiz-pref-limit" data-wiz-detail-limit="1">' +
-        '<div class="wpl-badge">' + esc(WIZ_PREF_LIMIT_TAG[pref]) + '</div>' +
-        '<div class="wpl-body">' + esc(WIZ_PREF_LIMIT[pref]) + '</div>' +
-      '</div>' +
+      '<div class="wpd-desc" data-wiz-pref-desc="' + esc(pref) + '">' + esc(WIZ_PREF_DESC[pref]) + '</div>' +
+      (showLimit
+        ? '<div class="wiz-pref-limit" data-wiz-detail-limit="1" data-limit-pref="' + esc(pref) + '">' +
+            '<div class="wpl-badge">' + esc(WIZ_PREF_LIMIT_TAG[pref]) + '</div>' +
+            '<div class="wpl-body">' + esc(WIZ_PREF_LIMIT[pref]) + '</div>' +
+          '</div>'
+        : '') +
       '<div class="wiz-cost" data-wiz-detail-cost="1">총 예상 비용 <b>' + esc(wizPrefRangeText(rg)) + '</b></div>' +
       '<div class="wiz-list wiz-pref-items">' +
         est.items.map(function(x){ return '<div class="wiz-li"><span class="wl-price">' + ((x.low || x.high) ? x.low + '~' + x.high + '만 원' : '상담 후 안내') + '</span><b>' + esc(x.name) + '</b></div>'; }).join('') +
@@ -12098,19 +12351,47 @@
       '</div>' +
       '<p class="disc">※ 말씀하신 내용을 바탕으로 한 참고용 예상 범위예요. 실제 검사와 처치는 수의사 진료 후 결정됩니다.</p>' +
     '</div>';
-    const nextPg = (pg === 2) ? 3 : (pg === 3 ? 4 : 1);
-    const nextLbl = (pg === 4) ? '처음 목록' : '다른 방법 보기 →';
+    const prevBtn = (pg === 1)
+      ? '<button type="button" class="btn ghost wiz-pref-prev" data-act="wiz-back" data-wiz-pref-prev="1">‹ 이전</button>'
+      : '<button type="button" class="btn ghost wiz-pref-prev" data-act="wiz-pref-next" data-id="' + (pg - 1) + '" data-wiz-pref-prev="1">‹ 이전</button>';
     html += wizErrHtml() +
-      '<div class="btnrow wiz-nav wiz-pref-actions">' +
-        '<button type="button" class="btn ghost" data-act="wiz-back">‹ 이전</button>' +
-        '<button type="button" class="btn ghost" data-act="wiz-pref-next" data-id="' + nextPg + '">' + nextLbl + '</button>' +
-        '<button type="button" class="btn primary" data-act="wiz-pref-choose" data-id="' + pref + '">이 방법으로 하기</button>' +
+      '<div class="btnrow wiz-nav wiz-pref-actions" data-wiz-pref-actions="1">' +
+        prevBtn +
+        '<button type="button" class="btn pref-choose" data-act="wiz-pref-choose" data-id="' + pref + '" data-wiz-pref-choose="1">이 방법으로 하기</button>' +
+        '<button type="button" class="btn primary" data-act="wiz-pref-next" data-id="' + (pg + 1) + '" data-wiz-pref-next="1">다음</button>' +
       '</div>';
+    return html;
+  }
+  function wizPrefChoiceHtml(room){
+    /* 23번 — 마지막 페이지(증상위주)까지 [이 방법으로 하기] 없이 [다음]을 누르면 4가지 최종 선택 화면 */
+    const w = room.wiz;
+    const risk = wizRiskLines(room);
+    let html = wizHead('치료 방향, 어떻게 진행할까요?', '네 가지 방법 중 하나를 누르면 그 방법으로 접수해요.');
+    html += wizPrefStepStripHtml(4);
+    html += '<div class="wiz-preflist wiz-prefchoice" data-wiz-pref-choice="1">' + WIZ_PREF_CHOICES.map(function(id){
+      const rg = wizPrefRangeOf(room, id);
+      const isRec = (id === 'thorough');
+      const isMin = (id === 'minimal');
+      const badge = id === 'vet' ? '' : (isRec ? '<span class="wpc-badge">권장</span>' : ((risk && isMin) ? '<span class="wpc-badge warn">비권장</span>' : ''));
+      let why = '';
+      if(id !== 'vet' && risk && isRec) why = '<span class="wpc-why" data-wiz-risk-why="rec">' + esc(risk.rec) + '</span>';
+      else if(id !== 'vet' && risk && isMin) why = '<span class="wpc-why warn" data-wiz-risk-why="hard">' + esc(risk.hard) + '</span>';
+      const priceTxt = id === 'vet' ? '진료 후 상담 안내' : ('총 예상 비용 ' + esc(wizPrefRangeText(rg)));
+      return '<button type="button" class="wiz-prefcard wiz-choicecard" data-act="wiz-pref-choose" data-id="' + id + '" data-wiz-choicecard="' + id + '" aria-label="' + esc(WIZ_PREF_TAG[id]) + ' 선택">' +
+        '<span class="wpc-top"><span class="wpc-name">' + esc(WIZ_PREF_TAG[id]) + '</span>' + badge + '</span>' +
+        '<span class="wpc-price" data-wiz-choice-range="' + id + '">' + priceTxt + '</span>' + why +
+        (id === 'vet' ? '<span class="wpc-desc">' + esc(WIZ_PREF_DESC.vet) + '</span>' : '') +
+      '</button>';
+    }).join('') + '</div>';
+    html += wizErrHtml();
+    html += '<div class="btnrow wiz-nav wiz-pref-actions" data-wiz-pref-actions="1">' +
+      '<button type="button" class="btn ghost wiz-pref-prev" data-act="wiz-pref-next" data-id="3" data-wiz-pref-prev="1">‹ 이전</button>' +
+    '</div>';
     return html;
   }
   function wizPrefSavedHtml(room){
     const info = wizPrefSkipInfo(room);
-    if(!info) return wizPrefListHtml(room);
+    if(!info) return wizPrefDetailHtml(room, 'thorough');
     const rec = info.rec, tag = WIZ_PREF_TAG[rec.pref];
     let html = wizHead('지난번에 고르신 성향 그대로 진행할게요', esc(tag) + '으로 접수하시면 상세 질문을 건너뛰어요. ' + info.years + '년 안에 다시 오셨어요.');
     html += '<div class="wiz-card wiz-prefsaved" data-wiz-pref-saved="1" data-pref="' + esc(rec.pref) + '">' +
@@ -12127,10 +12408,12 @@
     return html;
   }
   function wizPrefChoose(room, id){
-    if(!wizActive(room) || WIZ_PREF_ORDER.indexOf(id) === -1) return;
-    room.pref = id; room.wiz.prefChosen = true; room.wiz.prefPage = WIZ_PREF_PAGE[id]; room.wiz.prefBrowse = false; room.wiz.prefKept = false;
+    if(!wizActive(room) || WIZ_PREF_CHOICES.indexOf(id) === -1) return;
+    room.pref = id; room.wiz.prefChosen = true; room.wiz.prefPage = WIZ_PREF_PAGE[id] || 1; room.wiz.prefBrowse = false; room.wiz.prefKept = false;
     state.formErr = '';
     saveRoom(room);
+    /* 17·24번 — 성향 선택 직후 딱 1회 확인 안내 음성 (표준치료는 한계까지 짧게 함께 안내) */
+    wizPrefConfirmVoice(room, id);
     wizNext(room);
   }
   function wizPrefKeep(room){
@@ -12140,6 +12423,7 @@
     room.pref = info.rec.pref; room.wiz.prefChosen = true; room.wiz.prefPage = 1; room.wiz.prefBrowse = false; room.wiz.prefKept = true;
     state.formErr = '';
     saveRoom(room);
+    wizPrefConfirmVoice(room, info.rec.pref);
     wizNext(room);
   }
   function wizP6PrefHtml(room){
@@ -12147,32 +12431,42 @@
   }
   /* ---------- 성향 한계 안내 (+ 이 화면에서 바로 성향 변경) — 선택 직후 다음 페이지 ---------- */
   function wizP7PrefLimitHtml(room){
+    /* 24번 — 표준치료 한계는 표준치료를 고른 보호자에게만 선택 후 마지막에 짧게 표시 (다른 성향은 이 페이지를 건너뜀) */
     const pref = room.pref || '';
-    if(!pref || !WIZ_PREF_TAG[pref]){
-      return wizHead('성향을 먼저 골라 주세요', '이전 화면에서 검사·진료 성향을 하나 선택해 주세요.') +
-        wizErrHtml() + wizNavRow(room, { label: '이전', act: 'wiz-back' });
-    }
-    let html = wizHead(WIZ_PREF_TAG[pref] + '의 한계 안내', '방금 고르신 성향의 한계·주의 안내예요. <b>다른 성향으로 바꾸면 이 화면 내용이 바로 바뀝니다.</b>');
-    html += '<div class="wiz-pref-limit" data-wiz-pref-limit="1" data-pref="' + esc(pref) + '">' +
-      '<div class="wpl-badge">' + esc(WIZ_PREF_LIMIT_TAG[pref]) + '</div>' +
-      '<div class="wpl-pref">선택한 성향 · <b>' + esc(WIZ_PREF_TAG[pref]) + '</b></div>' +
-      '<div class="wpl-body" data-wiz-limit-text="1">' + esc(WIZ_PREF_LIMIT[pref]) + '</div>' +
+    if(pref !== 'thorough') return wizP7TestsHtml(room);
+    let html = wizHead('표준치료의 한계', '표준치료를 선택하셨어요. 아래 한 가지만 더 확인해 주세요.');
+    html += '<div class="wiz-pref-limit" data-wiz-pref-limit="1" data-pref="thorough">' +
+      '<div class="wpl-badge">' + esc(WIZ_PREF_LIMIT_TAG.thorough) + '</div>' +
+      '<div class="wpl-pref">선택한 성향 · <b>' + esc(WIZ_PREF_TAG.thorough) + '</b></div>' +
+      '<div class="wpl-body" data-wiz-limit-text="1">' + esc(WIZ_PREF_LIMIT.thorough) + '</div>' +
     '</div>';
-    html += '<div class="wiz-card wiz-pref-change" data-wiz-pref-change="1">' +
-      '<div class="glabel">성향 바꾸기 — 누르면 그 성향의 한계로 바로 바뀝니다</div>' +
-      '<div class="wiz-pref-change-row">' +
-        WIZ_PREF_ORDER.map(id =>
-          '<button type="button" class="wiz-pref-change-btn' + (id === pref ? ' on' : '') + '" data-act="pref-pick" data-id="' + id + '" aria-pressed="' + (id === pref) + '">' + esc(WIZ_PREF_TAG[id]) + '</button>'
-        ).join('') +
-      '</div>' +
-    '</div>';
-    html += wizErrHtml() + wizNavRow(room, { label: '다음', act: 'wiz-next' });
+    html += wizErrHtml() +
+      '<div class="btnrow wiz-nav wiz-pref-actions" data-wiz-pref-actions="1">' +
+        '<button type="button" class="btn ghost wiz-pref-prev" data-act="wiz-edit-pref" data-wiz-change="1">‹ 이전</button>' +
+        '<button type="button" class="btn primary" data-act="wiz-next">다음</button>' +
+      '</div>';
     return html;
   }
   function wizP7TestsHtml(room){
     const pref = room.pref || 'balanced';
+    if(pref === 'vet'){
+      let htmlV = wizHead('수의사에게 맡김', '검사와 치료 방향은 수의사 선생님이 아이 상태를 직접 확인한 뒤 정해 드려요.');
+      htmlV += '<div class="wiz-card" data-wiz-tests="1" data-wiz-tests-vet="1">' +
+        '<div class="wiz-list"><div class="wiz-li"><b>검사·치료 방향</b><div>수의사 선생님이 진찰 후 꼭 필요한 검사와 치료를 안내해 드려요.</div></div>' +
+        '<div class="wiz-li"><b>예상 비용</b><div>진료 후 확정 금액을 안내해 드려요. 결제 전에 미리 설명드립니다.</div></div></div>' +
+        '<div class="wiz-cost" data-wiz-total="1">예상 비용 <b>진료 후 안내</b></div>' +
+        '<p class="disc">※ 말씀하신 내용을 바탕으로 한 참고용 예상이에요. 실제 검사와 처치는 수의사 진료 후 결정됩니다.</p>' +
+      '</div>' +
+      wizErrHtml() +
+      '<div class="btnrow wiz-nav">' +
+        '<button type="button" class="btn ghost" data-act="wiz-back">‹ 이전</button>' +
+        '<button type="button" class="btn ghost" data-act="wiz-edit-pref" data-wiz-change="1">변경하기</button>' +
+        '<button type="button" class="btn primary" data-act="wiz-next">다음</button>' +
+      '</div>';
+      return htmlV;
+    }
     const est = buildEstimate(room);
-    let html = wizHead('선택한 성향에 맞춘 검사 안내', '성향을 <b>' + esc(wizPrefLabel(pref)) + '</b>으로 고르셨어요. 아래 검사를 하게 되는 이유와 예상 비용을 쉬운 말로 적어 드려요.');
+    let html = wizHead('선택한 성향에 맞춘 검사 안내', '선택한 성향은 <b>' + esc(wizPrefLabel(pref)) + '</b>이에요. 아래 검사를 하게 되는 이유와 예상 비용을 쉬운 말로 적어 드려요.');
     html += '<div class="wiz-card" data-wiz-tests="1">' +
       (est.items.length
         ? '<div class="wiz-list">' + est.items.map(x =>
@@ -12234,8 +12528,9 @@
       const e = room.emergency || {};
       rows.push(['CPR', e.cpr === 'agree' ? '시행 동의 (추가 비용 발생 안내 확인)' : (e.cpr === 'decline' ? '시행 비동의' : '미응답')]);
       rows.push(['응급 검사', e.examConsent === 'agree' ? '동의 · 성향 ' + esc(wizPrefLabel(room.pref)) : (e.examConsent === 'decline' ? '비동의(검사 거부) · 보호자 확인 완료' : '미응답')]);
+      rows.push(['응급진료비', '<b data-wiz-er-fee-row="1">응급진료비 20,000원 추가</b> · 진료·수납 비용에 자동 포함']);
     }
-    rows.push([wizIsRevisitLike(room) ? '성향·비용' : '성향·예상비용', '성향 ' + esc(wizPrefLabel(room.pref)) + ' · 예상 검사 약 ' + est.low + '~' + est.high + '만 원' + ((est.treatLow || est.treatHigh) ? ' · 처치·처방 약 ' + est.treatLow + '~' + est.treatHigh + '만 원' : '')]);
+    rows.push([wizIsRevisitLike(room) ? '성향·비용' : '성향·예상비용', room.pref === 'vet' ? ('성향 ' + esc(wizPrefLabel(room.pref)) + ' · 예상 비용은 진료 후 안내') : ('성향 ' + esc(wizPrefLabel(room.pref)) + ' · 예상 검사 약 ' + est.low + '~' + est.high + '만 원' + ((est.treatLow || est.treatHigh) ? ' · 처치·처방 약 ' + est.treatLow + '~' + est.treatHigh + '만 원' : ''))]);
     return '<div class="wiz-card wiz-sum" data-wiz-summary="1">' +
       rows.map(r => '<div class="wiz-sumrow"><span class="sk">' + r[0] + '</span><span class="sv">' + r[1] + '</span></div>').join('') +
     '</div>';
@@ -12267,6 +12562,7 @@
         '<div class="wiz-li"><b>2. 예상 대기 약 10~20분</b><div>접수 순서와 진료 상황에 따라 달라질 수 있어요.</div></div>' +
         '<div class="wiz-li"><b>3. 강아지 · 고양이 분리 대기 안내</b><div>고양이는 이동장에 담아 고양이 전용 대기실로 조용히 안내해 드려요. 강아지는 강아지 대기실에서 기다려 주세요.</div></div>' +
         (revisitLike ? '<div class="wiz-li"><b>4. 기존 기록 확인</b><div>이전 진료 기록과 오늘 바뀐 부분을 함께 수의사 선생님께 전달했어요.</div></div>' : '') +
+        (isEr ? '<div class="wiz-li" data-wiz-er-fee-done="1"><b>응급진료비 20,000원 추가</b><div>오늘 진료·수납 비용에 응급진료비 20,000원이 자동으로 포함됩니다.</div></div>' : '') +
       '</div>' +
       (isEr ? '<div class="wiz-risk" data-wiz-er-risk="1">응급 상황은 짧은 시간에 급변·악화될 수 있고, 회복되지 않아 사망에 이를 수 있습니다. 상태가 달라지면 바로 의료진을 재호출해 주세요.</div>' : '') +
       '<p class="wiz-timer" data-wiz-timer="1">약 ' + Math.round(WIZ_AUTO_RETURN_MS / 1000) + '초 뒤 첫 화면으로 자동으로 돌아가요.</p>' +
@@ -12279,6 +12575,7 @@
   function wizErStartHtml(room){
     const w = room.wiz;
     let html = wizHead('응급 접수 · 초진인가요, 재진인가요?', '아이는 도착 즉시 의료진이 처치실로 먼저 인계했어요. 보호자는 부스에서 아이 없이 접수 정보만 입력해 주세요.');
+    html += '<div class="wiz-er-fee" data-wiz-er-fee-notice="1" role="note"><span aria-hidden="true">🚨</span><span><b>응급진료비 20,000원이 추가됩니다</b> · 접수 후 진료·수납 비용에 자동 포함</span></div>';
     html += '<button type="button" class="wiz-opt" data-act="wiz-er-kind" data-id="first" aria-pressed="' + (w.erKind === 'first') + '">' +
         '<span class="wo-ic">초진</span><span><span class="wo-title">초진 — 처음 오셨어요</span><span class="wo-desc">보호자 정보를 새로 입력해요</span></span></button>' +
       '<button type="button" class="wiz-opt" data-act="wiz-er-kind" data-id="revisit" aria-pressed="' + (w.erKind === 'revisit') + '">' +
@@ -12866,7 +13163,7 @@
         return go(8);
       }
       if(!room.pref || !w.prefChosen) return fail('응급 검사 성향을 하나 선택해 주세요.');
-      return go(7);
+      return go(room.pref === 'thorough' ? 7 : 8);
     }
     if(flow !== 'pay' && step === wizReasonStep(room)){
       /* 2026-12-29 · 4P 6대 분류 — 고른 분류 순서대로 분류별 페이지 동적 분기(접종은 항상 맨 뒤 · 첫 접종 안내는 그 뒤) */
@@ -12893,7 +13190,7 @@
     if(step === 5 && (flow === 'first' || flow === 'revisit' || flow === 'er')){ w.prefBrowse = false; w.prefPage = 1; return go(6); }
     if(step === 6 && (flow === 'first' || flow === 'revisit')){
       if(!room.pref || !w.prefChosen) return fail('성향을 하나 선택해 주세요.');
-      return go(7);
+      return go(room.pref === 'thorough' ? 7 : 8);
     }
     if(step === 7 && (flow === 'first' || flow === 'revisit' || flow === 'er')) return go(8);
     if(step === 8 && (flow === 'first' || flow === 'revisit')) return go(9);
@@ -12938,6 +13235,8 @@
     }
     let prev = step - 1;
     if(flow === 'er' && step === 1) prev = 0;
+    /* 24번 — 표준치료가 아니면 한계 페이지(7)를 건너뛰었으므로 8에서 뒤로 가면 6(성향)으로 */
+    if(flow !== 'pay' && step === 8 && room.pref && room.pref !== 'thorough') prev = 6;
     if(flow === 'er' && step === 8 && room.emergency && room.emergency.examConsent === 'decline') prev = 6;
     if(flow === 'pay' && step === 4){
       const it4 = payItemById(room.payment && room.payment.pickId);
@@ -12967,7 +13266,7 @@
     const segs = [];
     for(let i = 0; i < total; i++) segs.push('<span class="pseg' + (idx >= i ? ' done' : '') + '"></span>');
     const meta = isStart ? '응급 접수 시작 · 초진 / 재진 선택' : (pos + ' / ' + total + ' · ' + esc(wizStepLabel(room, step)));
-    const top = (flow === 'er') ? '<div class="wiz-er-top" role="status" data-wiz-er-top="1"><span aria-hidden="true">🚨</span><span>' + WIZ_ER_TOP_NOTICE + '</span></div>' : '';
+    const top = (flow === 'er') ? '<div class="wiz-er-top" role="status" data-wiz-er-top="1"><span aria-hidden="true">🚨</span><span>' + WIZ_ER_TOP_NOTICE + '</span><b class="wiz-er-fee-inline" data-wiz-er-fee-online="1">응급진료비 20,000원 추가</b></div>' : '';
     const slowCls = wizDetailOn(room) ? ' care-slow' : '';
     return '<section class="screen wiz-screen wiz-' + flow + slowCls + '">' + top +
       '<div class="steps wiz-steps"><div class="pbar">' + segs.join('') + '</div>' +
@@ -13043,9 +13342,13 @@
       case 'wiz-start-first': wizStart('first'); return true;
       case 'wiz-start-revisit': wizStart('revisit'); return true;
       case 'wiz-start-pay': wizStart('pay'); return true;
+      case 'wiz-idle-touch': wizIdleWake(); return true;
+      case 'wiz-guard-home': guardHomeAsk(r); return true;
+      case 'wiz-guard-home-yes': guardHomeYes(r); return true;
+      case 'wiz-guard-home-no': state.homeConfirm = false; render(); return true;
       case 'wiz-next': wizNext(r); return true;
       case 'wiz-back': wizBack(r); return true;
-      case 'wiz-home': wizHome(r); return true;
+      case 'wiz-home': wizHomeAsk(r); return true;
       case 'wiz-clear-samples': if(wizActive(r)) wizClearSamples(r); return true;
       case 'wiz-edit-pref': if(wizActive(r)){ r.wiz.step = 6; r.wiz.prefPage = 1; r.wiz.prefBrowse = true; r.wiz.prefChosen = false; r.wiz.prefKept = false; r.wiz.branchIdx = -1; state.formErr = ''; saveRoom(r); render(); scrollTopSoft(); } return true;
       case 'wiz-rec-pick': if(wizActive(r)){ r.wiz.recConsent = (ds.id === 'agree') ? 'agree' : 'refuse'; r.wiz.recAgree = (r.wiz.recConsent === 'agree'); state.formErr = ''; saveRoom(r); render(); } return true;
@@ -13082,9 +13385,10 @@
         }
         return true;
       }
-      case 'wiz-tts-mute': if(wizActive(r)){ r.wiz.ttsMute = !r.wiz.ttsMute; try{ if(r.wiz.ttsMute && window.speechSynthesis && window.speechSynthesis.cancel) window.speechSynthesis.cancel(); }catch(_){} saveRoom(r); render(); } return true;
-      case 'wiz-tts-replay': if(wizActive(r)){ const gtR = wizVoiceGuide(r); if(gtR) wizTtsSay(r, gtR, { kind: 'wiz-replay' }); } return true;
-      case 'wiz-tts-slow': if(wizActive(r)){ const gtS = wizVoiceGuide(r); if(gtS) wizTtsSay(r, gtS, { kind: 'wiz-replay-slow', rate: WIZ_TTS_RATE_SLOW }); } return true;
+      case 'wiz-tts-mute': case 'wiz-audio-mute': wizAudioToggleMute(r); return true;
+      case 'wiz-audio-vol': wizAudioCycleVol(r); return true;
+      case 'wiz-tts-replay': { const cR = wizActive(r) ? wizClipFor(r) : null; const clR = (cR && cR.clip) || state._lastClip; if(clR) wizClipPlay(r, clR, { kind: 'wiz-replay' }); return true; }
+      case 'wiz-tts-slow': { const cS = wizActive(r) ? wizClipFor(r) : null; const clS = (cS && cS.clip) || state._lastClip; if(clS) wizClipPlay(r, clS, { kind: 'wiz-replay-slow', rate: 0.82 }); return true; }
       case 'wiz-living': if(wizActive(r)){ if(ds.id === 'cat') r.wiz.livingCat = !r.wiz.livingCat; else if(ds.id === 'dog') r.wiz.livingDog = !r.wiz.livingDog; saveRoom(r); render(); } return true;
       case 'wiz-guardian-pick': if(wizActive(r)){ wizApplyGuardian(r, parseInt(ds.idx, 10)); state.formErr = ''; saveRoom(r); render(); } return true;
       case 'wiz-owner-pet-pick': if(wizActive(r)) wizPickRegPet(r, parseInt(ds.idx, 10)); return true;
@@ -14471,6 +14775,8 @@
       }
     }catch(_){}
     try{ sessionStorage.setItem(SS_TAB, state.tab); sessionStorage.setItem(SS_ROOM, String(state.activeRoom)); }catch(_){}
+    /* 2027-01-01 · 17~18번 — 부스는 '화면을 터치해 주세요' 첫 대기 화면부터 시작 (데스크 결제 전용은 예외) */
+    state.idle = !state.deskPay; state.homeConfirm = false;
     render();
   }
 
