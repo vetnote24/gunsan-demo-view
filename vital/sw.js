@@ -1,5 +1,5 @@
 /* 바이탈탭 서비스워커 — 한 번 열면 오프라인에서도 실행 */
-var CACHE = 'vitaltap-v1';
+var CACHE = 'vitaltap-v2';
 var ASSETS = [
   './',
   './index.html',

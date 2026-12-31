@@ -271,14 +271,12 @@ body[data-mode="heart"] { --accent: var(--heart); }
   var MODES = {
     resp: {
       key: 'resp', name: '호흡수', unit: '회/분',
-      minGap: 900,      // 이보다 짧은 간격은 중복 탭으로 무시 (최대 66회/분)
-      maxGap: 7500,     // 이보다 긴 간격은 이상 간격 → 새 측정 (최소 8회/분)
+      maxGap: 7500,     // 이보다 긴 간격은 새 측정 (최소 8회/분)
       pauseGap: 10000,  // 이보다 오래 멈추면 오랜 정지 감지
       fmt: function (v) { return '호흡수 ' + v + '회/분'; }
     },
     heart: {
       key: 'heart', name: '심박수', unit: 'bpm',
-      minGap: 250,      // 최대 240 bpm
       maxGap: 2400,     // 최소 25 bpm
       pauseGap: 4000,
       fmt: function (v) { return '심박수 ' + v + ' bpm'; }
@@ -324,31 +322,18 @@ body[data-mode="heart"] { --accent: var(--heart); }
     } catch (e) {}
   }
 
-  /* ── 계산 ── */
+  /* ── 계산: 누른 모든 탭 간격의 순수 평균 (제외·무시 없음) ── */
   function compute(mode) {
-    var m = MODES[mode], taps = S.data[mode].taps;
+    var taps = S.data[mode].taps;
     if (taps.length < 2) return null;
-    var iv = [];
-    for (var i = 1; i < taps.length; i++) iv.push(taps[i] - taps[i - 1]);
-    var valid = iv, excluded = 0;
-    if (iv.length >= 3) {
-      var sorted = iv.slice().sort(function (a, b) { return a - b; });
-      var med = sorted[Math.floor(sorted.length / 2)];
-      if (med > 0) {
-        var kept = iv.filter(function (x) { return Math.abs(x - med) / med <= 0.4; });
-        if (kept.length >= Math.max(2, Math.ceil(iv.length / 2))) {
-          valid = kept;
-          excluded = iv.length - kept.length;
-        }
-      }
-    }
     var sum = 0;
-    for (var j = 0; j < valid.length; j++) sum += valid[j];
-    var avg = sum / valid.length;
+    for (var i = 1; i < taps.length; i++) sum += taps[i] - taps[i - 1];
+    var n = taps.length - 1;
+    var avg = sum / n;
     if (!(avg > 0)) return null;
     var v = Math.round(60000 / avg);
     v = Math.max(1, Math.min(999, v));
-    return { value: v, avg: avg, n: valid.length, excluded: excluded };
+    return { value: v, avg: avg, n: n };
   }
 
   /* ── 알림/토스트 ── */
@@ -466,15 +451,10 @@ body[data-mode="heart"] { --accent: var(--heart); }
     var m = MODES[S.mode], d = S.data[S.mode];
     var now = Date.now();
     var last = d.taps.length ? d.taps[d.taps.length - 1] : 0;
-    if (d.taps.length && now - last < 80) return;  // 같은 순간의 중복 이벤트(포인터+클릭) 무시
+    if (d.taps.length && now - last < 80) return;  // 한 번의 탭에 겹쳐 오는 중복 이벤트만 방지(빠른 탭은 모두 집계)
 
     if (d.taps.length) {
       var gap = now - last;
-      if (gap < m.minGap) {
-        setNotice('너무 빠른 탭 · 무시했어요');
-        pulse();
-        return;
-      }
       if (gap > m.pauseGap || d.paused) {
         d.taps = [now];
         d.paused = false;
@@ -496,9 +476,6 @@ body[data-mode="heart"] { --accent: var(--heart); }
 
     var c = compute(S.mode);
     if (c) {
-      if (c.excluded > 0 && !$('notice').classList.contains('show')) {
-        setNotice('이상 간격 ' + c.excluded + '개 제외하고 계산');
-      }
       d.last = { value: c.value, at: now };
       save();
     }
