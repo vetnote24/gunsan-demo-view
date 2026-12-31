@@ -1052,6 +1052,90 @@
     .tb-item { font-size: 10px; }
     .tb-lbl { letter-spacing: -.05em; }
   }
+
+  /* ---------- 2027-01-01 · [주차장 16] 입원 탭 — v2 타임라인 처치표 ---------- */
+  .ipl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .ipl-item { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; background: var(--card); border-radius: var(--r); padding: 14px 16px; min-width: 0; transition: transform .12s ease-out; }
+  .ipl-item:active { transform: scale(.99); }
+  .ipl-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ipl-av { flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--fill); display: inline-flex; align-items: center; justify-content: center; font-size: 21px; line-height: 1; }
+  .ipl-id { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .ipl-cage { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 8px; background: var(--violet-soft); color: var(--violet); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .ipl-name { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+  .ipl-state { margin-left: auto; display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .ipl-state.is-watch { background: var(--amber-soft); color: var(--amber); }
+  .ipl-state.is-ready { background: var(--blue-soft); color: var(--blue); }
+  .ipl-state.is-arch { background: var(--fill); color: var(--quiet); }
+  .ipl-meta { font-size: 13px; color: var(--quiet); font-weight: 600; overflow-wrap: anywhere; }
+  .ipl-reason { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+  .ipl-cauts { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ipl-caut { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 8px; background: var(--red-soft); color: var(--red); font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+  .ipl-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .ipl-b { display: inline-flex; align-items: center; gap: 3px; min-height: 26px; padding: 0 9px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .ipl-b b { font-weight: 800; color: var(--text); }
+  .ipl-b-rec b { color: var(--green); }
+  .ipl-b-ord.is-hot { background: var(--red-soft); color: var(--red); }
+  .ipl-b-ord.is-hot b { color: var(--red); }
+  .ipl-sect-hd { display: flex; align-items: center; gap: 6px; margin: 6px 2px 0; font-size: 13px; font-weight: 800; color: var(--quiet); }
+
+  .ipv-top { display: flex; flex-direction: column; gap: 6px; background: var(--card); border-radius: var(--r); padding: 10px 14px 12px; min-width: 0; }
+  .ipv-toprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .ipv-back { font-size: 13px; font-weight: 700; color: var(--quiet); min-height: 44px; padding: 0 4px 0 0; }
+  .ipv-cage { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; background: var(--violet-soft); color: var(--violet); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .ipv-pet { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ipv-pet h2 { font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
+  .ipv-pet h2 span { font-size: 12.5px; font-weight: 600; color: var(--quiet); letter-spacing: 0; }
+  .ipv-owner { font-size: 12px; color: var(--quiet); font-weight: 600; }
+  .ipv-alert { border-radius: 10px; background: var(--red-soft); color: var(--red); padding: 7px 10px; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+  .ipv-dates { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; min-width: 0; }
+  .ipv-dates-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--quiet); flex-wrap: wrap; }
+  .ipv-date-jump { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .ipv-date-inp { width: auto; min-height: 44px; padding: 4px 8px; font-size: 13px; border-radius: 10px; }
+  .ipv-date-row { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .ipv-date { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 11px; border-radius: 12px; background: var(--fill); color: var(--text); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .ipv-date.on { background: var(--key); color: var(--on-key); }
+  .ipv-date-n { font-size: 11px; opacity: .7; font-weight: 800; }
+
+  .ipv-card { display: flex; flex-direction: column; gap: 8px; background: var(--card); border-radius: var(--r); padding: 14px; min-width: 0; }
+  .ipv-ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ipv-ch h3 { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
+  .ipv-ch small { font-size: 11.5px; color: var(--quiet); font-weight: 600; }
+  .ipv-qgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .ipv-qb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 8px 4px; border-radius: 12px; background: var(--fill); color: var(--text); font-size: 12.5px; font-weight: 800; text-align: center; transition: transform .12s ease-out, background .15s; }
+  .ipv-qb:active { transform: scale(.96); background: var(--fill-2); }
+  .ipv-qb .e { font-size: 17px; line-height: 1.1; }
+  .ipv-qb.pri { background: var(--green-soft); color: var(--green); }
+  .ipv-note { font-size: 12px; color: var(--quiet); font-weight: 600; }
+  .ipv-empty { padding: 10px 2px; font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+  .ipv-order { display: flex; align-items: center; gap: 9px; padding: 9px 0; border-top: 1px solid var(--hair); min-width: 0; }
+  .ipv-order:first-of-type { border-top: 0; padding-top: 2px; }
+  .ipv-due { flex: 0 0 58px; text-align: center; padding: 5px 4px; border-radius: 9px; background: var(--fill); font-size: 11.5px; font-weight: 800; color: var(--quiet); line-height: 1.25; }
+  .ipv-due.late { background: var(--red-soft); color: var(--red); }
+  .ipv-due.soon { background: var(--blue-soft); color: var(--blue); }
+  .ipv-ob { flex: 1; min-width: 0; }
+  .ipv-ob b { display: block; font-size: 13.5px; font-weight: 800; overflow-wrap: anywhere; }
+  .ipv-ob span { display: block; font-size: 11.5px; color: var(--quiet); font-weight: 600; overflow-wrap: anywhere; }
+  .ipv-obtn { flex: none; min-height: 44px; padding: 0 13px; border-radius: 11px; background: var(--key); color: var(--on-key); font-size: 12.5px; font-weight: 800; white-space: nowrap; transition: transform .12s ease-out; }
+  .ipv-obtn:active { transform: scale(.96); }
+  .ipv-obtn.alt { background: var(--fill-2); color: var(--text); }
+  .ipv-latest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .ipv-lv { background: var(--fill); border-radius: 10px; padding: 6px 4px; text-align: center; min-width: 0; }
+  .ipv-lv .k { font-size: 10.5px; color: var(--quiet); font-weight: 700; }
+  .ipv-lv .v { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ipv-lv.hi { background: var(--red-soft); }
+  .ipv-lv.hi .v { color: var(--red); }
+  .ipv-tl { display: flex; flex-direction: column; min-width: 0; }
+  .ipv-tr { display: flex; gap: 9px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--hair); min-width: 0; }
+  .ipv-tr:first-child { border-top: 0; padding-top: 2px; }
+  .ipv-tt { flex: 0 0 42px; font-size: 12px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .ipv-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex: 0 0 8px; background: var(--faint); }
+  .ipv-dot.v { background: #0284c7; } .ipv-dot.m { background: #d97706; } .ipv-dot.u { background: #16a34a; } .ipv-dot.s { background: #dc2626; } .ipv-dot.n { background: #64748b; }
+  .ipv-tb { flex: 1; min-width: 0; }
+  .ipv-tb b { display: block; font-size: 13.5px; font-weight: 800; overflow-wrap: anywhere; }
+  .ipv-tb .sub { font-size: 12px; color: var(--quiet); margin-top: 2px; overflow-wrap: anywhere; }
+  .ipv-who { font-size: 11px; color: var(--quiet); font-weight: 700; white-space: nowrap; margin-top: 2px; }
+  .ipv-fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ipv-fgrid .full { grid-column: 1 / -1; }
 </style>
 <script>
   (function () {
@@ -1089,6 +1173,7 @@
     <symbol id="glyph-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
     <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="glyph-more" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></symbol>
+    <symbol id="glyph-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V6"/><path d="M3 13h18v6"/><path d="M21 13v-1a3 3 0 0 0-3-3h-7v4"/><circle cx="7.2" cy="10.6" r="1.6"/></symbol>
   </svg>
   <aside class="rail" aria-label="병원 내부 운영">
     <div class="rail-brand">
@@ -1354,12 +1439,13 @@
   var CHAT_PENDING_MAX = 6;
   var PHOTO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="8.5" cy="10" r="1.6"></circle><path d="M21 16l-4.8-4.8a1.4 1.4 0 0 0-2 0L7 18"></path></svg>';
 
+  /* 2027-01-01 · [주차장 16] 발주·재고 → 인수인계 안의 하위 탭으로 이동 · 근무표 ↔ 측정 사이에 입원 탭 추가 */
   var TABS = [
     { id: 'chat', label: '채팅', glyph: 'chat' },
     { id: 'checklist', label: '체크리스트', glyph: 'check-circle' },
     { id: 'handoff', label: '인수인계', glyph: 'repeat' },
-    { id: 'orders', label: '발주·재고', glyph: 'shopping-bag' },
     { id: 'schedule', label: '근무표', glyph: 'calendar' },
+    { id: 'inpatient', label: '입원', glyph: 'bed' },
     { id: 'vital', label: '측정', glyph: 'pulse' }
   ];
 
@@ -1503,7 +1589,11 @@
     sfRen: null,
     sfBusy: false,
     vDel: null,
-    focusAfter: null
+    focusAfter: null,
+    /* 2027-01-01 · [주차장 16] 인수인계 하위 탭(handoff|orders) · 입원 처치표 선택 환자/날짜 */
+    hSub: ssGet(PFX + 'hsub', 'handoff'),
+    ipKey: '',
+    ipDate: ''
   };
   (function () {
     var ok = false;
@@ -1864,7 +1954,24 @@
       '</div></li>';
   }
   function handoffHtml() {
+    /* 2027-01-01 · [주차장 16] 인수인계 안에 '인수인계 | 발주·재고' 하위 탭 — 기존 저장값·기능 그대로 */
+    var sub = ui.hSub === 'orders' ? 'orders' : 'handoff';
     var all = loadHandoffs();
+    var oAll = loadOrders();
+    var oNeed = 0;
+    oAll.forEach(function (o) { if (o.status === 'need') oNeed++; });
+    var subTabs = '<div class="chips seg-chips hsub-chips" role="tablist" aria-label="인수인계 하위 탭">' +
+      '<button type="button" class="chip' + (sub === 'handoff' ? ' on' : '') + '" data-act="h-sub" data-sub="handoff" role="tab" aria-selected="' + (sub === 'handoff') + '">인수인계<span class="chip-n">' + all.length + '</span></button>' +
+      '<button type="button" class="chip' + (sub === 'orders' ? ' on' : '') + '" data-act="h-sub" data-sub="orders" role="tab" aria-selected="' + (sub === 'orders') + '">발주·재고<span class="chip-n">' + oNeed + '</span></button>' +
+      '</div>';
+    if (sub === 'orders') {
+      return '' +
+        '<div class="tab-head">' +
+          '<div><h2>인수인계</h2><div class="tab-sub">발주·재고 — 떨어진 건 그때그때 적어 두세요</div></div>' +
+          '<button type="button" class="btn key" data-act="o-new">' + glyph('plus') + ' 품목 추가</button>' +
+        '</div>' +
+        '<div class="tab-body">' + subTabs + ordersBodyHtml() + '</div>';
+    }
     var defs = [{ id: 'all', label: '전체' }];
     Object.keys(HANDOFF_CATS).forEach(function (k) { defs.push({ id: k, label: HANDOFF_CATS[k] }); });
     var counts = { all: all.length };
@@ -1881,6 +1988,7 @@
         '<button type="button" class="btn key" data-act="h-new">' + glyph('plus') + ' 인수인계 남기기</button>' +
       '</div>' +
       '<div class="tab-body">' +
+        subTabs +
         '<div class="chips seg-chips" role="tablist" aria-label="인수인계 구분">' + chips + '</div>' +
         (cards ? '<ul class="hlist">' + cards + '</ul>' : '<div class="card empty">아직 이 구분에 남긴 게 없어요.</div>') +
       '</div>';
@@ -1931,7 +2039,8 @@
         '<button type="button" class="icbtn" data-act="o-del" data-id="' + esc(o.id) + '" aria-label="삭제">' + glyph('trash') + '</button>' +
       '</div></li>';
   }
-  function ordersHtml() {
+  /* 2027-01-01 · [주차장 16] 발주·재고는 인수인계 하위 탭 본문으로 이동 (머리글·버튼은 handoffHtml 이 그린다) */
+  function ordersBodyHtml() {
     var all = loadOrders();
     var counts = { need: 0, ordered: 0, done: 0 };
     all.forEach(function (o) { if (counts[o.status] != null) counts[o.status]++; });
@@ -1942,14 +2051,8 @@
     var list = all.filter(function (o) { return o.status === ui.oFilter; });
     var cards = list.map(orderCardHtml).join('');
     return '' +
-      '<div class="tab-head">' +
-        '<div><h2>발주·재고</h2><div class="tab-sub">떨어진 건 그때그때 적어 두세요</div></div>' +
-        '<button type="button" class="btn key" data-act="o-new">' + glyph('plus') + ' 품목 추가</button>' +
-      '</div>' +
-      '<div class="tab-body">' +
-        '<div class="chips" role="tablist" aria-label="발주 상태">' + chips + '</div>' +
-        (cards ? '<ul class="olist">' + cards + '</ul>' : '<div class="card empty">이 상태에 품목이 없어요.</div>') +
-      '</div>';
+      '<div class="chips" role="tablist" aria-label="발주 상태">' + chips + '</div>' +
+      (cards ? '<ul class="olist">' + cards + '</ul>' : '<div class="card empty">이 상태에 품목이 없어요.</div>');
   }
 
   /* ============================================================
@@ -3149,7 +3252,7 @@
     var root = document.getElementById('sheetRoot');
     if (!sheet) { root.innerHTML = ''; sheetRenderKey = null; return; }
     if (sheet.type === 'roomedit' && !roomById(sheet.id)) { sheet = null; root.innerHTML = ''; sheetRenderKey = null; return; }
-    var key = sheet.type + ':' + (sheet.step || 1) + ':' + (sheet.count == null ? '' : sheet.count) + ':' + (sheet.id || '');
+    var key = sheet.type + ':' + (sheet.step || 1) + ':' + (sheet.count == null ? '' : sheet.count) + ':' + (sheet.id || '') + ':' + (sheet.kind || '') + ':' + (sheet.key || '');
     if (sheetRenderKey === key && root.querySelector('.sheet')) return;
     sheetRenderKey = key;
     var title = '';
@@ -3215,6 +3318,11 @@
       title = '직원 추가';
       body = '<div class="field"><label class="flabel" for="swName">직원 이름</label><input class="inp" id="swName" type="text" maxlength="20" autocomplete="off" placeholder="예: 정실장"></div>';
       foot = '<button type="button" class="btn" data-act="sheet-close">취소</button><button type="button" class="btn key" data-act="sheet-submit">추가</button>';
+    } else if (sheet.type === 'ipv') {
+      var ipvK = sheet.kind || 'memo';
+      title = ipvSheetTitle(ipvK);
+      body = ipvSheetBody(ipvK);
+      foot = '<button type="button" class="btn" data-act="sheet-close">취소</button><button type="button" class="btn key" data-act="sheet-submit">저장</button>';
     } else if (sheet.type === 'reset') {
       var rDay = ui.ckDate === todayStr() ? '오늘' : fmtMD(ui.ckDate);
       if (sheet.step === 1) {
@@ -3287,6 +3395,56 @@
       sheet = null;
       render(true);
       toast('요청을 남겼어요');
+    } else if (sheet.type === 'ipv') {
+      var ipvKd = sheet.kind || 'memo';
+      var ipvPts = Number(sheet.pressedTs) || Date.now();
+      var ipvVal = function (id) { var el2 = document.getElementById(id); return el2 ? String(el2.value || '').trim() : ''; };
+      var ipvRec0 = inpLoad();
+      var ipvR = inpRosterByKey(sheet.key) || (ipvRec0.patients[sheet.key] ? inpFromRecord(ipvRec0.patients[sheet.key]) : null);
+      if (!ipvR) { setErr('환자를 찾을 수 없어요'); return; }
+      var ipvEntry = null;
+      if (ipvKd === 'vital') {
+        var vt = ipvVal('ipvT'), vp = ipvVal('ipvP'), vr = ipvVal('ipvR'), vs = ipvVal('ipvBpS'), vd = ipvVal('ipvBpD'), vm = ipvVal('ipvMemo');
+        var vbp = (vs || vd) ? ((vs || '?') + '/' + (vd || '?')) : '';
+        if (!vt && !vp && !vr && !vbp && !vm) { setErr('측정값을 하나 이상 넣어 주세요'); var te = document.getElementById('ipvT'); if (te) te.focus(); return; }
+        var vparts = [];
+        if (vt) vparts.push('T ' + vt);
+        if (vp) vparts.push('P ' + vp);
+        if (vr) vparts.push('R ' + vr);
+        if (vbp) vparts.push('BP ' + vbp);
+        if (vm) vparts.push(vm);
+        ipvEntry = { kind: 'vital', title: INP_KIND.vital.title, detail: vparts.join(' · '), vitals: { t: vt, p: vp, r: vr, bp: vbp } };
+      } else if (ipvKd === 'med') {
+        var mt = ipvVal('ipvText'); if (!mt) { setErr('주사·내복 내용을 적어 주세요'); var me = document.getElementById('ipvText'); if (me) me.focus(); return; }
+        var mm = ipvVal('ipvMemo');
+        ipvEntry = { kind: 'med', title: INP_KIND.med.title, detail: mt + (mm ? ' · ' + mm : '') };
+      } else if (ipvKd === 'fluid') {
+        var ft = ipvVal('ipvText'); if (!ft) { setErr('수액 변경 내용을 적어 주세요'); var fe2 = document.getElementById('ipvText'); if (fe2) fe2.focus(); return; }
+        var fm = ipvVal('ipvMemo');
+        ipvEntry = { kind: 'fluid', title: INP_KIND.fluid.title, detail: ft + (fm ? ' · ' + fm : '') };
+      } else if (ipvKd === 'elim') {
+        var ek = picked('ipvKind', '배뇨'), es2 = picked('ipvState', '정상'), em = ipvVal('ipvMemo');
+        ipvEntry = { kind: 'elim', title: INP_KIND.elim.title, detail: ek + ' ' + es2 + (em ? ' · ' + em : '') };
+      } else if (ipvKd === 'feed') {
+        var fa = picked('ipvApp', '정상'), fv = picked('ipvVom', '없음'), fme = ipvVal('ipvMemo');
+        ipvEntry = { kind: 'feed', title: INP_KIND.feed.title, detail: '식욕 ' + fa + ' · 구토 ' + fv + (fme ? ' · ' + fme : '') };
+      } else {
+        var stx = ipvVal('ipvText'); if (!stx) { setErr('메모 내용을 적어 주세요'); var ste = document.getElementById('ipvText'); if (ste) ste.focus(); return; }
+        ipvEntry = { kind: 'memo', title: INP_KIND.memo.title, detail: stx };
+      }
+      var ipvDate = todayStr(new Date(ipvPts));
+      ipvEntry.id = inpUid('t_');
+      ipvEntry.ts = ipvPts;
+      ipvEntry.hm = nowHM(new Date(ipvPts));
+      ipvEntry.date = ipvDate;
+      ipvEntry.by = worker();
+      var ipvRec = inpEnsurePatient(ipvRec0, ipvR);
+      inpAddEntry(ipvRec, ipvDate, ipvEntry);
+      inpSave(ipvRec0);
+      sheet = null;
+      ui.ipDate = ipvDate;
+      render(true);
+      toast(INP_KIND[ipvEntry.kind].label + ' 기록 · ' + ipvEntry.hm + ' 타임라인에 저장');
     } else if (sheet.type === 'worker') {
       var we = document.getElementById('swName');
       var wname = we ? we.value.trim() : '';
@@ -3855,6 +4013,382 @@
       '</div>';
   }
 
+
+  /* ============================================================
+     2027-01-01 · [주차장 16] 입원 탭 — v2 타임라인 처치표 + 🩺 차트 ⑤ 입원 연동
+       · 공용 키 gunsan.emr.inpatientCharts 하나에 환자별 주의사항 · 예정 오더 · 날짜별 입원차트(타임라인)를 둔다
+       · 차트 ⑤ 입원에서 오더·주의사항·날짜별 차트를 만들면 여기 목록·처치표에 새로고침 없이 바로 뜨고,
+         여기서 누른 1탭 빠른 기록 · 오더 완료는 같은 날짜 입원차트 타임라인에 쌓여 차트 ⑤ 입원에도 바로 보인다
+       · 입원환자 목록은 차트가 저장한 케이지(gunsan.emr.cages) · 입원장(gunsan.emr.inpatients) · 환자(pets) · 보호자(owners)에서 만든다
+  ============================================================ */
+  var INP_KEY = 'gunsan.emr.inpatientCharts';
+  var INP_CAGES_KEY = 'gunsan.emr.cages';
+  var INP_INTERVALS = [
+    { id: 'q4h', label: 'q4h' }, { id: 'q6h', label: 'q6h' }, { id: 'q8h', label: 'q8h' },
+    { id: 'q12h', label: 'q12h' }, { id: 'q24h', label: 'q24h' }, { id: 'prn', label: '수시' }
+  ];
+  var INP_KIND = {
+    vital: { label: '바이탈', icon: '🩺', dot: 'v', title: '바이탈 측정' },
+    med:   { label: '주사·내복', icon: '💉', dot: 'm', title: '주사·내복' },
+    fluid: { label: '수액 변경', icon: '💧', dot: 'm', title: '수액 변경' },
+    elim:  { label: '배뇨·배변', icon: '🚽', dot: 'u', title: '배뇨·배변' },
+    feed:  { label: '식욕·구토', icon: '🍽️', dot: 's', title: '식욕·구토' },
+    memo:  { label: '상태 메모', icon: '📝', dot: 'n', title: '상태 메모' },
+    order: { label: '예정 오더', icon: '📌', dot: 'm', title: '예정 오더' }
+  };
+  var INP_STATUS_LABEL = { hospitalized: '입원 중', watch: '집중 관찰', discharge_ready: '퇴원 대기', hotel: '호텔', daycare: '데이케어' };
+  /* 차트 케이지 저장값이 아직 없는 새 브라우저 — 차트 ⑤ 입원 그리드 기본 시드와 같은 입원 환자(호텔 제외) */
+  var INP_FALLBACK_OCC = [
+    { cageId: 'S2', cage: '소형 2', occId: 'occ_seed1', petId: 'p5', name: '탄이', species: '개', breed: '포메라니안', weightKg: 3.8, ownerName: '최은지', status: 'hospitalized', isolation: false, reason: '급성 췌장염 회복 · 수액', flags: [] },
+    { cageId: 'S3', cage: '소형 3', occId: 'occ_seed2', petId: 'p9', name: '라떼', species: '개', breed: '닥스훈트', weightKg: 5.4, ownerName: '임도윤', status: 'watch', isolation: false, reason: 'CKD 초기 의심 · 수액·산소 관찰', flags: ['척추 디스크 과거력 · 계단 주의'] },
+    { cageId: 'C1', cage: '고양이 1', occId: 'occ_seed3', petId: 'p7', name: '치즈', species: '고양이', breed: '코리안숏헤어', weightKg: 4.2, ownerName: '조하람', status: 'hospitalized', isolation: false, reason: '외이염 악화 · 수액·투약', flags: ['탈출주의'] },
+    { cageId: 'W2', cage: '대형 2', occId: 'occ_seed4', petId: '', name: '뭉치', species: '개', breed: '골든리트리버', weightKg: 28.4, ownerName: '최보호', status: 'discharge_ready', isolation: false, reason: '슬개골 탈구 교정술 후 경과', flags: [] }
+  ];
+  function inpUid(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100); }
+  function inpLoad() {
+    var d = lsGet(INP_KEY, null);
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = null; } }
+    if (!d || typeof d !== 'object' || !d.patients || typeof d.patients !== 'object') d = { v: 1, updatedAt: '', patients: {} };
+    return d;
+  }
+  function inpSave(d) { d.v = 1; d.updatedAt = new Date().toISOString(); lsSet(INP_KEY, d); }
+  function inpDeriveCautions(flags, petCaution) {
+    var out = [];
+    (flags || []).forEach(function (t) { t = String(t || '').trim(); if (t && out.indexOf(t) === -1) out.push(t); });
+    var pc = String(petCaution || '').trim();
+    if (pc && pc !== '특이사항 없음' && out.indexOf(pc) === -1) out.push(pc);
+    return out;
+  }
+  function inpStatusLabel(st, iso) {
+    if (iso) return '격리';
+    return INP_STATUS_LABEL[st] || '입원 중';
+  }
+  /* 차트가 들고 있는 입원 환자 명단 — 케이지 그리드 입실자 + 입원장(gunsan.emr.inpatients) */
+  function inpRoster() {
+    var pets = emrPickList(EMR_KEY_PETS, EMR_SEED_PETS);
+    var owners = emrPickList(EMR_KEY_OWNERS, EMR_SEED_OWNERS);
+    var inps = emrPickList(EMR_KEY_INP, EMR_SEED_INP);
+    var petById = {}, ownerById = {};
+    pets.forEach(function (p) { if (p && p.id) petById[p.id] = p; });
+    owners.forEach(function (o) { if (o && o.id) ownerById[o.id] = o; });
+    var cagesData = lsGet(INP_CAGES_KEY, null);
+    if (typeof cagesData === 'string') { try { cagesData = JSON.parse(cagesData); } catch (e) { cagesData = null; } }
+    var occs = [];
+    if (cagesData && typeof cagesData === 'object' && Array.isArray(cagesData.cages) && cagesData.cages.length) {
+      cagesData.cages.forEach(function (cg) {
+        if (!cg || cg.active === false || !cg.occupant) return;
+        var o = cg.occupant;
+        if (o.status === 'hotel' || o.status === 'daycare' || o.admitType === 'hotel' || o.admitType === 'daycare' || cg.zone === 'hotel') return;
+        occs.push({ cageId: cg.id, cage: cg.label || cg.id, occId: o.id || '', petId: o.petId || '', name: o.petName || '', species: o.species || '', breed: o.breed || '', weightKg: o.weightKg || '', ownerName: o.ownerName || '', reason: o.reason || '', status: o.status || 'hospitalized', isolation: !!(o.isolation || cg.zone === 'iso'), flags: Array.isArray(o.flags) ? o.flags : [] });
+      });
+    } else if (cagesData === null || cagesData === undefined) {
+      occs = INP_FALLBACK_OCC.slice();
+    }
+    var list = [], seen = {};
+    occs.forEach(function (o) {
+      var key = o.petId ? String(o.petId) : ('occ:' + (o.occId || o.cageId || o.cage));
+      if (seen[key]) return;
+      seen[key] = 1;
+      var pt = petById[o.petId] || {};
+      var ow = ownerById[pt.ownerId] || {};
+      list.push({
+        key: key, petId: o.petId || '', name: o.name || pt.name || '이름 없음', cage: o.cage || '',
+        species: o.species || pt.species || '', breed: o.breed || pt.breed || '', age: pt.age || '', weight: (o.weightKg || pt.weight || ''),
+        ownerName: o.ownerName || ow.name || '', reason: o.reason || '', status: o.status || 'hospitalized',
+        statusLabel: inpStatusLabel(o.status, o.isolation), isolation: !!o.isolation,
+        deriveCautions: inpDeriveCautions(o.flags || [], pt.caution || ''), source: 'cage', archived: false
+      });
+    });
+    inps.forEach(function (it) {
+      if (!it || !it.id) return;
+      var key = it.petId ? String(it.petId) : ('inp:' + it.id);
+      if (seen[key]) return;
+      seen[key] = 1;
+      var pt = petById[it.petId] || {};
+      var ow = ownerById[pt.ownerId] || {};
+      list.push({
+        key: key, petId: it.petId || '', name: pt.name || ('입원 ' + (it.cage || '')), cage: it.cage || '',
+        species: pt.species || '', breed: pt.breed || '', age: pt.age || '', weight: pt.weight || '',
+        ownerName: ow.name || '', reason: it.reason || '', status: 'hospitalized', statusLabel: '입원 중', isolation: false,
+        deriveCautions: inpDeriveCautions([], pt.caution || ''), source: 'inpatient', archived: false
+      });
+    });
+    return list;
+  }
+  function inpFromRecord(rec) {
+    return { key: rec.key, petId: rec.petId || '', name: rec.name || '퇴원 환자', cage: rec.cage || '', species: rec.species || '', breed: rec.breed || '', age: rec.age || '', weight: rec.weight || '', ownerName: rec.ownerName || '', reason: rec.reason || '', status: 'archived', statusLabel: '지난 입원차트', isolation: false, deriveCautions: [], source: 'record', archived: true };
+  }
+  function inpRosterByKey(key) {
+    var list = inpRoster();
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+  function inpArchived(d, roster) {
+    var active = {}; roster.forEach(function (r) { active[r.key] = 1; });
+    var out = [];
+    Object.keys(d.patients || {}).forEach(function (k) {
+      if (active[k]) return;
+      var rec = d.patients[k]; if (!rec) return;
+      var n = 0, lastTs = 0;
+      Object.keys(rec.charts || {}).forEach(function (ds2) {
+        var es = (rec.charts[ds2] && rec.charts[ds2].entries) || [];
+        n += es.length;
+        es.forEach(function (e) { if ((Number(e.ts) || 0) > lastTs) lastTs = Number(e.ts) || 0; });
+      });
+      if (!n) return;
+      var r = inpFromRecord(rec); r.totalEntries = n; r.lastTs = lastTs; out.push(r);
+    });
+    out.sort(function (a, b) { return b.lastTs - a.lastTs; });
+    return out;
+  }
+  function inpEnsurePatient(d, r) {
+    var rec = d.patients[r.key];
+    if (!rec) {
+      rec = {
+        key: r.key, petId: r.petId || '', name: r.name || '', cage: r.cage || '', species: r.species || '', breed: r.breed || '', age: r.age || '', weight: r.weight || '', ownerName: r.ownerName || '', reason: r.reason || '',
+        cautions: (r.deriveCautions || []).map(function (t, i) { return { id: 'd' + i, text: t, ts: Date.now() }; }),
+        orders: [], charts: {}, createdAt: Date.now()
+      };
+      d.patients[r.key] = rec;
+    } else {
+      rec.petId = r.petId || ''; rec.name = r.name || rec.name || ''; rec.cage = r.cage || rec.cage || ''; rec.species = r.species || rec.species || ''; rec.breed = r.breed || rec.breed || ''; rec.age = r.age || rec.age || ''; rec.weight = r.weight || rec.weight || ''; rec.ownerName = r.ownerName || rec.ownerName || ''; rec.reason = r.reason || rec.reason || '';
+      if (!Array.isArray(rec.cautions)) rec.cautions = (r.deriveCautions || []).map(function (t, i) { return { id: 'd' + i, text: t, ts: Date.now() }; });
+      if (!Array.isArray(rec.orders)) rec.orders = [];
+      if (!rec.charts || typeof rec.charts !== 'object') rec.charts = {};
+    }
+    return rec;
+  }
+  function inpEnsureChart(rec, date) {
+    if (!rec.charts[date] || typeof rec.charts[date] !== 'object') rec.charts[date] = { date: date, createdAt: Date.now(), entries: [] };
+    if (!Array.isArray(rec.charts[date].entries)) rec.charts[date].entries = [];
+    return rec.charts[date];
+  }
+  function inpAddEntry(rec, date, entry) {
+    var ch = inpEnsureChart(rec, date);
+    ch.entries.push(entry);
+    if (ch.entries.length > 400) ch.entries.splice(0, ch.entries.length - 400);
+    ch.updatedAt = entry.ts || Date.now();
+    return entry;
+  }
+  function inpChartCount(rec, date) {
+    var ch = rec && rec.charts && rec.charts[date];
+    return ch && Array.isArray(ch.entries) ? ch.entries.length : 0;
+  }
+  function inpEntries(rec, date) {
+    var ch = rec && rec.charts && rec.charts[date];
+    if (!ch || !Array.isArray(ch.entries)) return [];
+    return ch.entries.slice().sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+  }
+  function inpLatestVitals(entries) {
+    var sorted = entries.slice().sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+    var out = { t: '', p: '', r: '', bp: '' };
+    sorted.forEach(function (e) {
+      if (e.kind !== 'vital' || !e.vitals) return;
+      ['t', 'p', 'r', 'bp'].forEach(function (k) { if (!out[k] && e.vitals[k] != null && String(e.vitals[k]).trim() !== '') out[k] = String(e.vitals[k]).trim(); });
+    });
+    return out;
+  }
+  function inpHoursOf(iv) { var m = /^q(\d+)h$/.exec(String(iv || '')); return m ? Number(m[1]) : 0; }
+  function inpIntervalLabel(iv) { for (var i = 0; i < INP_INTERVALS.length; i++) if (INP_INTERVALS[i].id === iv) return INP_INTERVALS[i].label; return String(iv || ''); }
+  function inpOrderDue(o, now) {
+    if (!o || o.interval === 'prn' || !inpHoursOf(o.interval)) return { key: 'prn', l1: '수시', l2: '관찰', late: false };
+    var h = inpHoursOf(o.interval);
+    if (!o.lastDoneAt) return { key: 'late', l1: '지금', l2: '미시행', late: true };
+    var dueAt = Number(o.lastDoneAt) + h * 3600000;
+    if (now >= dueAt) {
+      var mins = Math.floor((now - dueAt) / 60000);
+      var txt = mins >= 60 ? ('+' + Math.floor(mins / 60) + '시간' + (mins % 60 ? ' ' + (mins % 60) + '분' : '')) : ('+' + mins + '분');
+      return { key: 'late', l1: '지금', l2: txt, late: true, dueAt: dueAt };
+    }
+    return { key: (dueAt - now) <= 3600000 ? 'soon' : '', l1: nowHM(new Date(dueAt)), l2: '예정', late: false, dueAt: dueAt };
+  }
+  function inpWhenShort(ts, today) {
+    if (!ts) return '';
+    var d2 = new Date(Number(ts));
+    var ds2 = todayStr(d2);
+    return (ds2 === today ? '' : fmtMD(ds2) + ' ') + nowHM(d2);
+  }
+  function inpVitalHi(k, v) {
+    var s = String(v || ''); var n = parseFloat(s);
+    if (k === 'T') return !isNaN(n) && (n >= 39.5 || n <= 37.0);
+    if (k === 'R') return !isNaN(n) && n >= 40;
+    if (k === 'P') return !isNaN(n) && n >= 160;
+    if (k === 'BP') { var sys = parseFloat(String(s).split('/')[0]); return !isNaN(sys) && (sys >= 180 || sys <= 80); }
+    return false;
+  }
+  function inpVitalLv(k, label, v) {
+    var hi = !!(v && inpVitalHi(k, v));
+    return '<div class="ipv-lv' + (hi ? ' hi' : '') + '"><div class="k">최근 ' + esc(label) + '</div><div class="v">' + esc(v || '—') + '</div></div>';
+  }
+  function inpOrderRowHtml(o, now, today) {
+    var due = inpOrderDue(o, now);
+    var cls = due.key === 'late' ? ' late' : (due.key === 'soon' ? ' soon' : '');
+    var meta = [inpIntervalLabel(o.interval), o.lastDoneAt ? ('마지막 ' + inpWhenShort(o.lastDoneAt, today)) : '아직 시행 전'];
+    if (o.note) meta.push(o.note);
+    var prn = o.interval === 'prn';
+    return '<div class="ipv-order" data-ord="' + esc(o.id) + '">' +
+      '<div class="ipv-due' + cls + '">' + esc(due.l1) + '<br>' + esc(due.l2) + '</div>' +
+      '<div class="ipv-ob"><b>' + esc(o.text) + '</b><span>' + esc(meta.join(' · ')) + '</span></div>' +
+      '<button type="button" class="ipv-obtn' + (prn ? ' alt' : '') + '" data-act="ip-ord-done" data-id="' + esc(o.id) + '" aria-label="' + esc(o.text + (prn ? ' 기록' : ' 완료')) + '">' + (prn ? '기록' : '완료') + '</button>' +
+      '</div>';
+  }
+  function inpListCardHtml(r, d, now, today) {
+    var rec = d.patients[r.key] || null;
+    var cautions = rec && Array.isArray(rec.cautions) ? rec.cautions : (r.deriveCautions || []).map(function (t, i) { return { id: 'd' + i, text: t }; });
+    var orders = (rec && Array.isArray(rec.orders)) ? rec.orders : [];
+    var pend = 0; orders.forEach(function (o) { if (inpOrderDue(o, now).key === 'late') pend++; });
+    var todayCnt = inpChartCount(rec, today);
+    var meta = [r.breed, r.age, r.weight ? (r.weight + 'kg') : ''].filter(Boolean).join(' · ');
+    var cauts = cautions.slice(0, 3).map(function (c) { return '<span class="ipl-caut">⚠ ' + esc(c.text) + '</span>'; }).join('') + (cautions.length > 3 ? '<span class="ipl-caut">+' + (cautions.length - 3) + '</span>' : '');
+    var stCls = r.archived ? ' is-arch' : (r.isolation ? ' is-ready' : r.status === 'watch' ? ' is-watch' : r.status === 'discharge_ready' ? ' is-ready' : '');
+    var badges;
+    if (r.archived) {
+      badges = '<span class="ipl-b ipl-b-rec">기록 <b>' + (r.totalEntries || 0) + '</b>건</span>';
+    } else {
+      badges = '<span class="ipl-b ipl-b-rec">오늘 기록 <b>' + todayCnt + '</b>건</span>' +
+        '<span class="ipl-b ipl-b-ord' + (pend ? ' is-hot' : '') + '">미완료 오더 <b>' + pend + '</b></span>';
+    }
+    return '<li><button type="button" class="ipl-item" data-act="ip-open" data-key="' + esc(r.key) + '">' +
+      '<div class="ipl-top">' +
+        '<span class="ipl-av" aria-hidden="true">' + emrSpeciesIcon(r.species) + '</span>' +
+        '<span class="ipl-id"><span class="ipl-cage">' + esc(r.cage || '병동') + '</span><b class="ipl-name">' + esc(r.name) + '</b></span>' +
+        '<span class="ipl-state' + stCls + '">' + esc(r.statusLabel || '입원 중') + '</span>' +
+      '</div>' +
+      '<div class="ipl-meta">' + esc(meta || '환자 정보 없음') + (r.ownerName ? ' · 보호자 ' + esc(r.ownerName) : '') + '</div>' +
+      (r.reason ? '<div class="ipl-reason">' + esc(r.reason) + '</div>' : '') +
+      (cauts ? '<div class="ipl-cauts">' + cauts + '</div>' : '') +
+      '<div class="ipl-badges">' + badges + '</div>' +
+      '</button></li>';
+  }
+  function inpListHtml(roster, d, now, today) {
+    var items = roster.map(function (r) { return inpListCardHtml(r, d, now, today); }).join('');
+    var arch = inpArchived(d, roster).map(function (r) { return inpListCardHtml(r, d, now, today); }).join('');
+    return '<div class="tab-head">' +
+        '<div><h2>입원</h2><div class="tab-sub">입원환자 목록 · 환자를 고르면 v2 처치표로 지금 시각 기록을 남겨요</div></div>' +
+      '</div>' +
+      '<div class="tab-body">' +
+        (items ? '<ul class="ipl-list" id="iplList">' + items + '</ul>' : '<div class="card empty">입원 중인 환자가 없어요 · 🩺 차트 ⑤ 입원 현황판에 입실하면 여기에 바로 보여요</div>') +
+        (arch ? '<div class="ipl-sect-hd">🗂 지난 입원차트</div><ul class="ipl-list" id="iplArchList">' + arch + '</ul>' : '') +
+      '</div>';
+  }
+  function inpSheetHtml(r, rec, d, now, today, totalCount) {
+    var isArch = !!r.archived || r.source === 'record';
+    var charts = (rec && rec.charts && typeof rec.charts === 'object') ? rec.charts : {};
+    var sel = ui.ipDate || today;
+    var cautions = rec && Array.isArray(rec.cautions) ? rec.cautions : (r.deriveCautions || []).map(function (t, i) { return { id: 'd' + i, text: t }; });
+    var orders = (rec && Array.isArray(rec.orders)) ? rec.orders : [];
+    var bits = [r.breed, r.age, r.weight ? (r.weight + 'kg') : ''].filter(Boolean).join(' · ');
+    var alertText = cautions.map(function (c) { return c.text; }).filter(Boolean).join(' · ');
+    var dates = {}; dates[today] = 1;
+    Object.keys(charts).forEach(function (k) { dates[k] = 1; });
+    var dateChips = Object.keys(dates).sort().reverse().map(function (ds2) {
+      var on = ds2 === sel;
+      var n = inpChartCount(rec, ds2);
+      var lbl = (ds2 === today ? '오늘 ' : '') + fmtMD(ds2);
+      return '<button type="button" class="ipv-date' + (on ? ' on' : '') + '" data-act="ip-date" data-date="' + esc(ds2) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(lbl) + '<span class="ipv-date-n">' + n + '</span></button>';
+    }).join('');
+    var top = '<section class="ipv-top" id="ipvTop">' +
+      '<div class="ipv-toprow">' +
+        '<button type="button" class="ipv-back" data-act="ip-back">‹ 입원 목록 (' + totalCount + '마리)</button>' +
+        '<span class="ipv-cage">' + esc(r.cage || '병동') + ' · ' + esc(r.statusLabel || '입원 중') + '</span>' +
+      '</div>' +
+      '<div class="ipv-pet"><h2>' + esc(r.name) + (bits ? ' <span>' + esc(bits) + '</span>' : '') + '</h2>' + (r.ownerName ? '<span class="ipv-owner">보호자 ' + esc(r.ownerName) + '</span>' : '') + '</div>' +
+      (alertText ? '<div class="ipv-alert">⚠ ' + esc(alertText) + '</div>' : '') +
+      '<div class="ipv-dates">' +
+        '<div class="ipv-dates-hd"><span>📅 날짜별 입원차트</span><label class="ipv-date-jump">다른 날짜 <input class="inp ipv-date-inp" type="date" id="ipvDatePick" value="' + esc(sel) + '" aria-label="다른 날짜 입원차트 보기"></label></div>' +
+        '<div class="ipv-date-row" role="group" aria-label="날짜별 입원차트 선택">' + dateChips + '</div>' +
+      '</div>' +
+    '</section>';
+    var quick = '';
+    if (!isArch) {
+      var q = [['vital', '🩺', '바이탈', 1], ['med', '💉', '주사·내복', 0], ['fluid', '💧', '수액 변경', 0], ['elim', '🚽', '배뇨·배변', 0], ['feed', '🍽️', '식욕·구토', 0], ['memo', '📝', '상태 메모', 0]];
+      quick = '<section class="ipv-card" id="ipvQuick">' +
+        '<div class="ipv-ch"><h3>⚡ 지금 시각으로 바로 기록</h3><small>누르면 즉시 타임라인 저장</small></div>' +
+        '<div class="ipv-qgrid">' + q.map(function (x) {
+          return '<button type="button" class="ipv-qb' + (x[3] ? ' pri' : '') + '" data-act="ipv-quick" data-kind="' + x[0] + '"><span class="e" aria-hidden="true">' + x[1] + '</span>' + x[2] + '</button>';
+        }).join('') + '</div>' +
+        (sel !== today ? '<div class="ipv-note">지금 누르는 기록은 <b>오늘(' + fmtMD(today) + ')</b> 차트에 현재 시각으로 저장돼요</div>' : '') +
+      '</section>';
+    }
+    var ordHtml = orders.length ? orders.map(function (o) { return inpOrderRowHtml(o, now, today); }).join('') :
+      '<div class="ipv-empty">예정 오더가 없어요 — 🩺 차트 ⑤ 입원에서 오더를 추가하면 여기에 바로 보여요</div>';
+    var ordersCard = isArch ? '' : '<section class="ipv-card" id="ipvOrders"><div class="ipv-ch"><h3>📌 예정 오더 (다음 할 일)</h3><small>고정 시간 없이 개별 간격</small></div>' + ordHtml + '</section>';
+    var entries = inpEntries(rec, sel);
+    var vit = inpLatestVitals(entries);
+    var latest = '<div class="ipv-latest" id="ipvLatest">' +
+      inpVitalLv('T', 'T', vit.t) + inpVitalLv('P', 'P', vit.p) + inpVitalLv('R', 'R', vit.r) + inpVitalLv('BP', 'BP', vit.bp) + '</div>';
+    var rows = entries.length ? entries.map(function (e) {
+      var kd = INP_KIND[e.kind] || INP_KIND.memo;
+      return '<div class="ipv-tr"><div class="ipv-tt">' + esc(e.hm || nowHM(new Date(Number(e.ts) || Date.now()))) + '</div><div class="ipv-dot ' + kd.dot + '" aria-hidden="true"></div>' +
+        '<div class="ipv-tb"><b>' + esc(e.title || kd.title) + '</b>' + (e.detail ? '<div class="sub">' + esc(e.detail) + '</div>' : '') + '</div>' +
+        (e.by ? '<div class="ipv-who">' + esc(e.by) + '</div>' : '') + '</div>';
+    }).join('') : '<div class="ipv-empty">' + (sel === today ? '아직 오늘 기록이 없어요 — 위 1탭 버튼으로 지금 시각 기록을 남겨 보세요' : fmtMD(sel) + '에는 기록된 입원차트가 없어요') + '</div>';
+    var tlTitle = sel === today ? '🕒 오늘 타임라인' : ('🕒 ' + fmtMD(sel) + ' 타임라인');
+    var tlCard = '<section class="ipv-card" id="ipvTimeline"><div class="ipv-ch"><h3>' + esc(tlTitle) + '</h3><small>실제 일어난 순서 · 차트 연동</small></div>' + latest + '<div class="ipv-tl" id="ipvTl">' + rows + '</div></section>';
+    return '<div class="tab-body" id="ipvSheet">' + top + quick + ordersCard + tlCard + '</div>';
+  }
+  function inpatientTabHtml() {
+    var roster = inpRoster();
+    var d = inpLoad();
+    var now = Date.now();
+    var today = todayStr();
+    if (!ui.ipKey) return inpListHtml(roster, d, now, today);
+    var r = null;
+    for (var i = 0; i < roster.length; i++) if (roster[i].key === ui.ipKey) r = roster[i];
+    var rec = d.patients[ui.ipKey] || null;
+    if (!r && rec) r = inpFromRecord(rec);
+    if (!r) { ui.ipKey = ''; ui.ipDate = ''; return inpListHtml(roster, d, now, today); }
+    return inpSheetHtml(r, rec, d, now, today, roster.length);
+  }
+  /* ---------- 1탭 빠른 기록 — 바텀시트 폼 ---------- */
+  function ipvSheetTitle(kind) {
+    if (kind === 'vital') return '바이탈 기록';
+    if (kind === 'med') return '주사·내복 기록';
+    if (kind === 'fluid') return '수액 변경 기록';
+    if (kind === 'elim') return '배뇨·배변 기록';
+    if (kind === 'feed') return '식욕·구토 기록';
+    return '상태 메모';
+  }
+  function ipvChipGroup(group, items, def) {
+    return '<div class="chips" data-group="' + group + '">' + items.map(function (x, i) {
+      var on = def ? (x === def) : (i === 0);
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="pick" data-group="' + group + '" data-val="' + esc(x) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(x) + '</button>';
+    }).join('') + '</div>';
+  }
+  function ipvSheetBody(kind) {
+    var pts = (sheet && sheet.pressedTs) ? sheet.pressedTs : Date.now();
+    var note = '<div class="sheet-note">누른 시각(' + nowHM(new Date(pts)) + ') 그대로 타임라인에 저장돼요</div>';
+    if (kind === 'vital') {
+      return '<div class="ipv-fgrid">' +
+        '<div class="field"><label class="flabel" for="ipvT">체온 T (°C)</label><input class="inp" id="ipvT" type="number" inputmode="decimal" step="0.1" autocomplete="off" placeholder="38.6"></div>' +
+        '<div class="field"><label class="flabel" for="ipvP">심박 P (bpm)</label><input class="inp" id="ipvP" type="number" inputmode="numeric" step="1" autocomplete="off" placeholder="148"></div>' +
+        '<div class="field"><label class="flabel" for="ipvR">호흡 R (회/분)</label><input class="inp" id="ipvR" type="number" inputmode="numeric" step="1" autocomplete="off" placeholder="46"></div>' +
+        '<div class="field"><label class="flabel" for="ipvBpS">혈압 BP (mmHg)</label><div class="vf-pair"><input class="inp" id="ipvBpS" type="number" inputmode="numeric" step="1" autocomplete="off" placeholder="수축기" aria-label="수축기 혈압"><input class="inp" id="ipvBpD" type="number" inputmode="numeric" step="1" autocomplete="off" placeholder="이완기" aria-label="이완기 혈압"></div></div>' +
+        '<div class="field full"><label class="flabel" for="ipvMemo">메모 (선택)</label><input class="inp" id="ipvMemo" type="text" maxlength="120" autocomplete="off" placeholder="예: 산소 케이지 안정"></div>' +
+        '</div>' + note;
+    }
+    if (kind === 'med' || kind === 'fluid') {
+      var otx = (sheet && Array.isArray(sheet.orderTexts)) ? sheet.orderTexts : [];
+      var chips = (kind === 'med' && otx.length) ? '<div class="field"><div class="flabel">예정 오더에서 채우기</div><div class="chips">' + otx.map(function (t) {
+        return '<button type="button" class="chip" data-act="ipv-fill" data-val="' + esc(t) + '">' + esc(t) + '</button>';
+      }).join('') + '</div></div>' : '';
+      return chips +
+        '<div class="field"><label class="flabel" for="ipvText">' + (kind === 'med' ? '주사·내복 내용' : '수액 변경 내용') + '</label><input class="inp" id="ipvText" type="text" maxlength="120" autocomplete="off" placeholder="' + (kind === 'med' ? '예: 푸로세미드 2mg/kg IV' : '예: 10 → 8 ml/h') + '"></div>' +
+        '<div class="field"><label class="flabel" for="ipvMemo">메모 (선택)</label><input class="inp" id="ipvMemo" type="text" maxlength="120" autocomplete="off" placeholder="' + (kind === 'med' ? '예: 1.25mg PO' : '예: 호흡수 상승으로 원장 지시 감량') + '"></div>' + note;
+    }
+    if (kind === 'elim') {
+      return '<div class="field"><div class="flabel">종류</div>' + ipvChipGroup('ipvKind', ['배뇨', '배변', '배뇨·배변'], '배뇨') + '</div>' +
+        '<div class="field"><div class="flabel">상태</div>' + ipvChipGroup('ipvState', ['정상', '감소', '없음', '묽음'], '정상') + '</div>' +
+        '<div class="field"><label class="flabel" for="ipvMemo">메모 (선택)</label><input class="inp" id="ipvMemo" type="text" maxlength="120" autocomplete="off" placeholder="예: 담황색, 혈뇨 없음"></div>' + note;
+    }
+    if (kind === 'feed') {
+      return '<div class="field"><div class="flabel">식욕</div>' + ipvChipGroup('ipvApp', ['정상', '△ 감소', '✕ 거부'], '정상') + '</div>' +
+        '<div class="field"><div class="flabel">구토</div>' + ipvChipGroup('ipvVom', ['없음', '1회', '2회 이상'], '없음') + '</div>' +
+        '<div class="field"><label class="flabel" for="ipvMemo">메모 (선택)</label><input class="inp" id="ipvMemo" type="text" maxlength="120" autocomplete="off" placeholder="예: 캔 1/3 급여 · 설사 없음"></div>' + note;
+    }
+    return '<div class="field"><label class="flabel" for="ipvText">상태 메모</label><textarea class="inp" id="ipvText" rows="3" maxlength="200" placeholder="예: 기침 2회 · 개구호흡 없음 · 산소 40% 상향"></textarea></div>' + note;
+  }
+
   /* ============================================================
      사진 라이트박스
      ============================================================ */
@@ -3900,7 +4434,7 @@
   function tabContent() {
     if (ui.tab === 'chat') return chatTabHtml();
     if (ui.tab === 'handoff') return handoffHtml();
-    if (ui.tab === 'orders') return ordersHtml();
+    if (ui.tab === 'inpatient') return inpatientTabHtml();
     if (ui.tab === 'schedule') return scheduleHtml();
     if (ui.tab === 'vital') return vitalTabHtml();
     return checklistHtml();
@@ -3976,6 +4510,8 @@
     ui.sfBanner = '';
     ui.sfBannerErr = false;
     ui.vDel = null;
+    /* 2027-01-01 · [주차장 16] 입원 탭에 들어오면 입원환자 목록부터 */
+    if (tab === 'inpatient') { ui.ipKey = ''; ui.ipDate = ''; }
     render(false);
   }
   function toggleTheme() {
@@ -4192,6 +4728,74 @@
         toast('측정 기록을 지웠어요');
         break;
       }
+      /* ---------- 2027-01-01 · [주차장 16] 인수인계 하위 탭 · 입원 v2 처치표 ---------- */
+      case 'h-sub': {
+        ui.hSub = ds.sub === 'orders' ? 'orders' : 'handoff';
+        ssSet(PFX + 'hsub', ui.hSub);
+        render(true);
+        break;
+      }
+      case 'ip-open': {
+        ui.ipKey = ds.key || '';
+        ui.ipDate = todayStr();
+        render(false);
+        break;
+      }
+      case 'ip-back': {
+        ui.ipKey = '';
+        ui.ipDate = '';
+        render(false);
+        break;
+      }
+      case 'ip-date': {
+        ui.ipDate = ds.date || todayStr();
+        render(true);
+        break;
+      }
+      case 'ipv-quick': {
+        var qk = ds.kind || 'memo';
+        var qd = inpLoad();
+        var qr0 = inpRosterByKey(ui.ipKey) || (qd.patients[ui.ipKey] ? inpFromRecord(qd.patients[ui.ipKey]) : null);
+        if (!qr0) break;
+        var qrec = qd.patients[qr0.key] || null;
+        var qtx = (qrec && Array.isArray(qrec.orders)) ? qrec.orders.map(function (o) { return o.text; }).filter(Boolean) : [];
+        sheet = { type: 'ipv', kind: qk, key: qr0.key, pressedTs: Date.now(), orderTexts: qtx };
+        if (qk === 'vital') ui.focusAfter = 'ipvT';
+        else if (qk !== 'elim' && qk !== 'feed') ui.focusAfter = 'ipvText';
+        render(true);
+        break;
+      }
+      case 'ipv-fill': {
+        var fe = document.getElementById('ipvText');
+        if (fe) { fe.value = t.getAttribute('data-val') || ''; fe.focus(); }
+        break;
+      }
+      case 'ip-ord-done': {
+        var odd = inpLoad();
+        var orr = inpRosterByKey(ui.ipKey) || (odd.patients[ui.ipKey] ? inpFromRecord(odd.patients[ui.ipKey]) : null);
+        if (!orr) break;
+        var orec = inpEnsurePatient(odd, orr);
+        var oord = null;
+        (orec.orders || []).forEach(function (o) { if (o.id === ds.id) oord = o; });
+        if (!oord) { toast('오더를 찾을 수 없어요'); break; }
+        var oNow = Date.now();
+        var oDate = todayStr(new Date(oNow));
+        var oHm = nowHM(new Date(oNow));
+        var oPrn = oord.interval === 'prn';
+        oord.lastDoneAt = oNow;
+        oord.lastDoneBy = worker();
+        inpAddEntry(orec, oDate, {
+          id: inpUid('t_'), ts: oNow, hm: oHm, date: oDate, kind: 'order', orderId: oord.id,
+          title: oord.text,
+          detail: (oPrn ? '수시 기록' : (inpIntervalLabel(oord.interval) + ' 오더 완료')) + (oord.note ? ' · ' + oord.note : ''),
+          by: worker()
+        });
+        inpSave(odd);
+        ui.ipDate = oDate;
+        render(true);
+        toast((oPrn ? '기록' : '완료') + ' · ' + oord.text + ' → ' + oHm + ' 타임라인');
+        break;
+      }
     }
   });
 
@@ -4233,6 +4837,11 @@
       if (el.value) setCkDate(el.value);
       return;
     }
+    if (el && el.id === 'ipvDatePick') {
+      ui.ipDate = el.value || todayStr();
+      render(true);
+      return;
+    }
     if (el && el.classList && el.classList.contains('valinp')) {
       var p = el.getAttribute('data-p');
       var id = el.getAttribute('data-id');
@@ -4267,6 +4876,8 @@
     hit = hit || e.key === SHARED_MSG || e.key === VITAL_QUEUE_KEY;
     /* 2026-12-31 · [주차장 15] 차트에서 원내 환자(방문·입원·환자·보호자)가 바뀌면 측정 탭 한 줄을 바로 갱신 */
     hit = hit || e.key === EMR_KEY_VISITS || e.key === EMR_KEY_INP || e.key === EMR_KEY_PETS || e.key === EMR_KEY_OWNERS;
+    /* 2027-01-01 · [주차장 16] 차트 ⑤ 입원에서 주의사항·예정 오더·날짜별 입원차트를 바꾸면 입원 탭이 새로고침 없이 갱신 */
+    hit = hit || e.key === INP_KEY || e.key === INP_CAGES_KEY;
     if (hit) {
       if (ui.tab === 'chat' && ui.openRoom && e.key.indexOf(PFX + 'chat.') === 0) markChatRead(ui.openRoom);
       render(true);

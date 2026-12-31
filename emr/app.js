@@ -16063,12 +16063,414 @@
     el.innerHTML =
       '<div class="stack">' +
         IPG_SECTION_HTML +
+        /* 2027-01-01 · [주차장 16] 날짜별 입원차트 · 예정 오더 · 주의사항 (/ops/ 입원 탭과 실시간 연동) */
+        '<section class="ipc" id="ipcSection">' + ipcInnerHtml() + '</section>' +
         '<div class="panel"><div class="panel-hd"><div><h2 class="panel-title">입원환자 관리 · 입원장</h2><div class="panel-sub">수액·투약·급여 체크, 간호 메모 및 차트 바로가기</div></div>' +
           '<button class="btn sm key" data-act="inp-new">+ 입원 등록</button></div></div>' +
         '<div class="grid3">' + cards + '</div>' +
       '</div>';
     try { if (window.InpatientGrid) window.InpatientGrid.init({ root: '#ipgSection', actor: actorName() || '데스크' }); } catch (e) {}
   }
+
+  /* ============================================================
+     2027-01-01 · [주차장 16] ⑤ 입원 — 날짜별 입원차트 · 예정 오더 · 주의사항
+       · 공용 키 gunsan.emr.inpatientCharts (/ops/ 입원 v2 처치표와 같은 저장소) — 양방향 실시간 연동
+       · 여기서 주의사항·예정 오더를 추가/수정/삭제하고 날짜별 입원차트를 만들면 /ops/ 입원에 새로고침 없이 바로 표시
+       · /ops/ 에서 누른 1탭 빠른 기록 · 오더 완료는 같은 날짜 입원차트 타임라인에 쌓여 여기 ⑤ 입원에 바로 반영
+       · 기존 ⑤ 입원의 케이지 그리드(gunsan.emr.cages · InpatientGrid)와 입원장(store.inpatients)은 그대로 둔다
+  ============================================================ */
+  var IPC_KEY = PREFIX + 'inpatientCharts';
+  var IPC_CAGES_KEY = PREFIX + 'cages';
+  var IPC_INTERVALS = [
+    { id: 'q4h', label: 'q4h' }, { id: 'q6h', label: 'q6h' }, { id: 'q8h', label: 'q8h' },
+    { id: 'q12h', label: 'q12h' }, { id: 'q24h', label: 'q24h' }, { id: 'prn', label: '수시' }
+  ];
+  var IPC_KIND = {
+    vital: { label: '바이탈', dot: 'v', title: '바이탈 측정' },
+    med:   { label: '주사·내복', dot: 'm', title: '주사·내복' },
+    fluid: { label: '수액 변경', dot: 'm', title: '수액 변경' },
+    elim:  { label: '배뇨·배변', dot: 'u', title: '배뇨·배변' },
+    feed:  { label: '식욕·구토', dot: 's', title: '식욕·구토' },
+    memo:  { label: '상태 메모', dot: 'n', title: '상태 메모' },
+    order: { label: '예정 오더', dot: 'm', title: '예정 오더' }
+  };
+  var IPC_STATUS_LABEL = { hospitalized: '입원 중', watch: '집중 관찰', discharge_ready: '퇴원 대기', hotel: '호텔', daycare: '데이케어' };
+  var ipcState = { key: '', date: '' };
+
+  function ipcPad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function ipcHm(ts) { var d = new Date(Number(ts) || Date.now()); return ipcPad2(d.getHours()) + ':' + ipcPad2(d.getMinutes()); }
+  function ipcYmd(ts) { var d = new Date(Number(ts) || Date.now()); return d.getFullYear() + '-' + ipcPad2(d.getMonth() + 1) + '-' + ipcPad2(d.getDate()); }
+  function ipcMd(ds) { if (!ds) return '-'; var p = String(ds).split('-'); return p.length >= 3 ? (Number(p[1]) + '/' + Number(p[2])) : String(ds); }
+  function ipcId(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100); }
+  function ipcLoad() {
+    var d = LS.get(IPC_KEY, null);
+    if (!d || typeof d !== 'object' || !d.patients || typeof d.patients !== 'object') d = { v: 1, updatedAt: '', patients: {} };
+    return d;
+  }
+  function ipcSave(d) { d.v = 1; d.updatedAt = new Date().toISOString(); LS.set(IPC_KEY, d); }
+  function ipcDeriveCautions(flags, petCaution) {
+    var out = [];
+    (flags || []).forEach(function (t) { t = String(t || '').trim(); if (t && out.indexOf(t) === -1) out.push(t); });
+    var pc = String(petCaution || '').trim();
+    if (pc && pc !== '특이사항 없음' && out.indexOf(pc) === -1) out.push(pc);
+    return out;
+  }
+  function ipcStatusLabel(st, iso) { if (iso) return '격리'; return IPC_STATUS_LABEL[st] || '입원 중'; }
+  /* 차트 입원환자 명단 — 케이지 그리드(gunsan.emr.cages) 입실자 + 입원장(store.inpatients) */
+  function ipcRoster() {
+    var out = [], seen = {};
+    var petById = {}, ownerById = {};
+    (store.pets || []).forEach(function (p) { if (p && p.id) petById[p.id] = p; });
+    (store.owners || []).forEach(function (o) { if (o && o.id) ownerById[o.id] = o; });
+    var cd = LS.get(IPC_CAGES_KEY, null);
+    if (!cd && window.InpatientGrid && typeof window.InpatientGrid.load === 'function') { try { cd = window.InpatientGrid.load(); } catch (e) { cd = null; } }
+    var occs = [];
+    if (cd && Array.isArray(cd.cages)) {
+      cd.cages.forEach(function (cg) {
+        if (!cg || cg.active === false || !cg.occupant) return;
+        var o = cg.occupant;
+        if (o.status === 'hotel' || o.status === 'daycare' || o.admitType === 'hotel' || o.admitType === 'daycare' || cg.zone === 'hotel') return;
+        occs.push({ cageId: cg.id, cage: cg.label || cg.id, occId: o.id || '', petId: o.petId || '', name: o.petName || '', species: o.species || '', breed: o.breed || '', weightKg: o.weightKg || '', ownerName: o.ownerName || '', reason: o.reason || '', status: o.status || 'hospitalized', isolation: !!(o.isolation || cg.zone === 'iso'), flags: Array.isArray(o.flags) ? o.flags : [] });
+      });
+    }
+    occs.forEach(function (o) {
+      var key = o.petId ? String(o.petId) : ('occ:' + (o.occId || o.cageId || o.cage));
+      if (seen[key]) return;
+      seen[key] = 1;
+      var pt = petById[o.petId] || {};
+      var ow = ownerById[pt.ownerId] || {};
+      out.push({
+        key: key, petId: o.petId || '', name: o.name || pt.name || '이름 없음', cage: o.cage || '',
+        species: o.species || pt.species || '', breed: o.breed || pt.breed || '', age: pt.age || '', weight: (o.weightKg || pt.weight || ''),
+        ownerName: o.ownerName || ow.name || '', reason: o.reason || '', status: o.status || 'hospitalized',
+        statusLabel: ipcStatusLabel(o.status, o.isolation), isolation: !!o.isolation,
+        deriveCautions: ipcDeriveCautions(o.flags || [], pt.caution || ''), source: 'cage', archived: false
+      });
+    });
+    (store.inpatients || []).forEach(function (it) {
+      if (!it || !it.id) return;
+      var key = it.petId ? String(it.petId) : ('inp:' + it.id);
+      if (seen[key]) return;
+      seen[key] = 1;
+      var pt = petById[it.petId] || {};
+      var ow = ownerById[pt.ownerId] || {};
+      out.push({
+        key: key, petId: it.petId || '', name: pt.name || ('입원 ' + (it.cage || '')), cage: it.cage || '',
+        species: pt.species || '', breed: pt.breed || '', age: pt.age || '', weight: pt.weight || '',
+        ownerName: ow.name || '', reason: it.reason || '', status: 'hospitalized', statusLabel: '입원 중', isolation: false,
+        deriveCautions: ipcDeriveCautions([], pt.caution || ''), source: 'inpatient', archived: false
+      });
+    });
+    return out;
+  }
+  function ipcFromRecord(rec) {
+    return { key: rec.key, petId: rec.petId || '', name: rec.name || '퇴원 환자', cage: rec.cage || '', species: rec.species || '', breed: rec.breed || '', age: rec.age || '', weight: rec.weight || '', ownerName: rec.ownerName || '', reason: rec.reason || '', status: 'archived', statusLabel: '지난 입원차트', isolation: false, deriveCautions: [], source: 'record', archived: true };
+  }
+  function ipcList() {
+    var roster = ipcRoster();
+    var d = ipcLoad();
+    var active = {}, out = roster.slice();
+    roster.forEach(function (r) { active[r.key] = 1; });
+    Object.keys(d.patients || {}).forEach(function (k) {
+      if (active[k]) return;
+      var rec = d.patients[k]; if (!rec) return;
+      var n = 0;
+      Object.keys(rec.charts || {}).forEach(function (ds2) { n += (((rec.charts[ds2] || {}).entries) || []).length; });
+      if (!n) return;
+      out.push(ipcFromRecord(rec));
+    });
+    return out;
+  }
+  function ipcCurrent() {
+    var list = ipcList();
+    var hit = null;
+    for (var i = 0; i < list.length; i++) if (list[i].key === ipcState.key) hit = list[i];
+    if (!hit) { hit = list.length ? list[0] : null; ipcState.key = hit ? hit.key : ''; ipcState.date = ''; }
+    return hit;
+  }
+  function ipcEnsurePatient(d, r) {
+    var rec = d.patients[r.key];
+    if (!rec) {
+      rec = {
+        key: r.key, petId: r.petId || '', name: r.name || '', cage: r.cage || '', species: r.species || '', breed: r.breed || '', age: r.age || '', weight: r.weight || '', ownerName: r.ownerName || '', reason: r.reason || '',
+        cautions: (r.deriveCautions || []).map(function (t, i) { return { id: 'd' + i, text: t, ts: Date.now() }; }),
+        orders: [], charts: {}, createdAt: Date.now()
+      };
+      d.patients[r.key] = rec;
+    } else {
+      rec.petId = r.petId || rec.petId || ''; rec.name = r.name || rec.name || ''; rec.cage = r.cage || rec.cage || ''; rec.species = r.species || rec.species || ''; rec.breed = r.breed || rec.breed || ''; rec.age = r.age || rec.age || ''; rec.weight = r.weight || rec.weight || ''; rec.ownerName = r.ownerName || rec.ownerName || ''; rec.reason = r.reason || rec.reason || '';
+      if (!Array.isArray(rec.cautions)) rec.cautions = (r.deriveCautions || []).map(function (t, i) { return { id: 'd' + i, text: t, ts: Date.now() }; });
+      if (!Array.isArray(rec.orders)) rec.orders = [];
+      if (!rec.charts || typeof rec.charts !== 'object') rec.charts = {};
+    }
+    return rec;
+  }
+  function ipcCautionsOf(d, r) {
+    var rec = d.patients[r.key];
+    if (rec && Array.isArray(rec.cautions)) return rec.cautions;
+    return (r.deriveCautions || []).map(function (t, i) { return { id: 'd' + i, text: t }; });
+  }
+  function ipcChartCount(rec, date) {
+    var ch = rec && rec.charts && rec.charts[date];
+    return ch && Array.isArray(ch.entries) ? ch.entries.length : 0;
+  }
+  function ipcEntries(rec, date) {
+    var ch = rec && rec.charts && rec.charts[date];
+    if (!ch || !Array.isArray(ch.entries)) return [];
+    return ch.entries.slice().sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+  }
+  function ipcLatestVitals(entries) {
+    var sorted = entries.slice().sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+    var out = { t: '', p: '', r: '', bp: '' };
+    sorted.forEach(function (e) {
+      if (e.kind !== 'vital' || !e.vitals) return;
+      ['t', 'p', 'r', 'bp'].forEach(function (k) { if (!out[k] && e.vitals[k] != null && String(e.vitals[k]).trim() !== '') out[k] = String(e.vitals[k]).trim(); });
+    });
+    return out;
+  }
+  function ipcHoursOf(iv) { var m = /^q(\d+)h$/.exec(String(iv || '')); return m ? Number(m[1]) : 0; }
+  function ipcIntervalLabel(iv) { for (var i = 0; i < IPC_INTERVALS.length; i++) if (IPC_INTERVALS[i].id === iv) return IPC_INTERVALS[i].label; return String(iv || ''); }
+  function ipcOrderDue(o, now) {
+    if (!o || o.interval === 'prn' || !ipcHoursOf(o.interval)) return { key: 'prn', l1: '수시', l2: '', late: false };
+    var h = ipcHoursOf(o.interval);
+    if (!o.lastDoneAt) return { key: 'late', l1: '지금', l2: '미시행', late: true };
+    var dueAt = Number(o.lastDoneAt) + h * 3600000;
+    if (now >= dueAt) {
+      var mins = Math.floor((now - dueAt) / 60000);
+      var txt = mins >= 60 ? ('+' + Math.floor(mins / 60) + '시간' + (mins % 60 ? ' ' + (mins % 60) + '분' : '')) : ('+' + mins + '분');
+      return { key: 'late', l1: '지금', l2: txt, late: true, dueAt: dueAt };
+    }
+    return { key: (dueAt - now) <= 3600000 ? 'soon' : '', l1: ipcHm(dueAt), l2: '예정', late: false, dueAt: dueAt };
+  }
+  function ipcWhenShort(ts, today) {
+    if (!ts) return '';
+    var d = new Date(Number(ts));
+    var ds2 = ipcYmd(ts);
+    return (ds2 === today ? '' : ipcMd(ds2) + ' ') + ipcHm(ts);
+  }
+  function ipcVitalHi(k, v) {
+    var s = String(v || ''); var n = parseFloat(s);
+    if (k === 'T') return !isNaN(n) && (n >= 39.5 || n <= 37.0);
+    if (k === 'R') return !isNaN(n) && n >= 40;
+    if (k === 'P') return !isNaN(n) && n >= 160;
+    if (k === 'BP') { var sys = parseFloat(String(s).split('/')[0]); return !isNaN(sys) && (sys >= 180 || sys <= 80); }
+    return false;
+  }
+  function ipcLv(k, label, v) {
+    var hi = !!(v && ipcVitalHi(k, v));
+    return '<div class="ipc-lv' + (hi ? ' hi' : '') + '"><div class="k">최근 ' + esc(label) + '</div><div class="v">' + esc(v || '—') + '</div></div>';
+  }
+  function ipcInnerHtml() {
+    var list = ipcList();
+    var r = ipcCurrent();
+    var d = ipcLoad();
+    var now = Date.now();
+    var today = ipcYmd(now);
+    var head = '<div class="ipc-hd"><div><h3 class="ipc-title">📋 날짜별 입원차트 · 예정 오더</h3><p class="ipc-sub">🩺 차트 ⑤ 입원 ↔ 📋 /ops/ 입원 실시간 연동 — 여기서 바꾼 주의사항·오더·날짜별 입원차트는 /ops/ 에 바로, /ops/ 에서 찍은 기록은 같은 날짜 입원차트에 바로 보여요</p></div></div>';
+    if (!list.length) return head + '<div class="ipc-empty">입원 중인 환자가 없어요. 위 현황판에서 입실 등록을 하면 여기에 바로 나타나요.</div>';
+    var chips = list.map(function (x) {
+      var on = !!(r && x.key === r.key);
+      var rec0 = d.patients[x.key] || null;
+      var pend = 0;
+      ((rec0 && rec0.orders) || []).forEach(function (o) { if (ipcOrderDue(o, now).key === 'late') pend++; });
+      return '<button type="button" class="ipc-chip' + (on ? ' is-on' : '') + '" data-ipc-act="pick-patient" data-key="' + esc(x.key) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><b>' + esc(x.name) + '</b><span>' + esc(x.cage || '병동') + '</span>' + (x.archived ? '<i class="ipc-chip-n">지난</i>' : (pend ? '<i class="ipc-chip-n is-hot">오더 ' + pend + '</i>' : '')) + '</button>';
+    }).join('');
+    if (!r) return head + '<div class="ipc-chips" role="group" aria-label="입원 환자 선택">' + chips + '</div>';
+    var rec = d.patients[r.key] || null;
+    var cautions = ipcCautionsOf(d, r);
+    var orders = (rec && Array.isArray(rec.orders)) ? rec.orders : [];
+    var charts = (rec && rec.charts && typeof rec.charts === 'object') ? rec.charts : {};
+    var sel = ipcState.date || today;
+    var bits = [r.species, r.breed, r.age, (r.weight ? r.weight + 'kg' : ''), (r.ownerName ? '보호자 ' + r.ownerName : '')].filter(Boolean).join(' · ');
+    var ptTop = '<div class="ipc-pt-top">' +
+      '<span class="ipc-cage">' + esc((r.cage || '병동') + ' · ' + (r.statusLabel || '입원 중')) + '</span>' +
+      '<b class="ipc-pt-name">' + esc(r.name) + '</b>' +
+      (bits ? '<span class="ipc-pt-meta">' + esc(bits) + '</span>' : '') +
+      '<span class="ipc-pt-src">📋 /ops/ 입원 연동</span>' +
+      '</div>';
+    /* 주의사항 */
+    var cautRows = cautions.map(function (c) {
+      return '<div class="ipc-caut-row">' +
+        '<input class="inp ipc-caut-inp" data-ipc-caut="' + esc(c.id) + '" value="' + esc(c.text || '') + '" maxlength="60" aria-label="주의사항">' +
+        '<button type="button" class="ipc-x" data-ipc-act="caution-del" data-id="' + esc(c.id) + '" aria-label="주의사항 삭제">✕</button>' +
+      '</div>';
+    }).join('') || '<div class="ipc-empty2">주의사항이 없어요 — 아래에서 추가하면 /ops/ 입원 목록·처치표에 ⚠ 배지로 보여요</div>';
+    var cautBox = '<section class="ipc-box" id="ipcCautBox">' +
+      '<div class="ipc-bhd"><h4>⚠ 주의사항</h4><span>고치고 나가면 자동 저장 · /ops/ 입원에 ⚠ 배지로 표시</span></div>' +
+      '<div class="ipc-caut-list">' + cautRows + '</div>' +
+      '<div class="ipc-add-row">' +
+        '<input class="inp" id="ipcCautInp" maxlength="60" autocomplete="off" placeholder="주의사항 추가 — 예: 흥분 시 개구호흡" aria-label="주의사항 추가">' +
+        '<button type="button" class="btn sm key" data-ipc-act="caution-add">추가</button>' +
+      '</div>' +
+    '</section>';
+    /* 예정 오더 */
+    var ordRows = orders.map(function (o) {
+      var due = ipcOrderDue(o, now);
+      var dueTxt = due.key === 'prn' ? '수시' : (due.key === 'late' ? (o.lastDoneAt ? ('지금 ' + (due.l2 || '')) : '미시행') : (due.l1 + ' 예정'));
+      var opts = IPC_INTERVALS.map(function (iv) { return '<option value="' + iv.id + '"' + (iv.id === o.interval ? ' selected' : '') + '>' + esc(iv.label) + '</option>'; }).join('');
+      return '<div class="ipc-ord-row" data-ord="' + esc(o.id) + '">' +
+        '<div class="ipc-ord-l1">' +
+          '<input class="inp ipc-ord-text" data-ipc-ord-text="' + esc(o.id) + '" value="' + esc(o.text || '') + '" maxlength="60" aria-label="오더 내용">' +
+          '<button type="button" class="ipc-x" data-ipc-act="order-del" data-id="' + esc(o.id) + '" aria-label="오더 삭제">✕</button>' +
+        '</div>' +
+        '<div class="ipc-ord-l2">' +
+          '<select class="sel ipc-ord-int" data-ipc-ord-int="' + esc(o.id) + '" aria-label="간격">' + opts + '</select>' +
+          '<input class="inp ipc-ord-note" data-ipc-ord-note="' + esc(o.id) + '" value="' + esc(o.note || '') + '" maxlength="40" placeholder="용량·메모 (선택)" aria-label="용량·메모">' +
+          '<span class="ipc-ord-due' + (due.key === 'late' ? ' is-late' : '') + '">' + esc(dueTxt) + '</span>' +
+        '</div>' +
+        '<div class="ipc-ord-last">' + (o.lastDoneAt ? ('마지막 시행 ' + esc(ipcWhenShort(o.lastDoneAt, today)) + (o.lastDoneBy ? ' · ' + esc(o.lastDoneBy) : '')) : '아직 시행 기록 없음 · /ops/ 입원에서 [완료]를 누르면 시각이 기록돼요') + '</div>' +
+      '</div>';
+    }).join('') || '<div class="ipc-empty2">예정 오더가 없어요 — 아래에서 추가하면 /ops/ 입원 탭에 바로 보여요</div>';
+    var intOpts = IPC_INTERVALS.map(function (iv) { return '<option value="' + iv.id + '"' + (iv.id === 'q8h' ? ' selected' : '') + '>' + esc(iv.label) + '</option>'; }).join('');
+    var ordBox = '<section class="ipc-box" id="ipcOrdBox">' +
+      '<div class="ipc-bhd"><h4>📌 예정 오더 (다음 할 일)</h4><span>개별 간격 · /ops/ 입원에서 [완료]·[기록]으로 시행</span></div>' +
+      '<div class="ipc-ord-list">' + ordRows + '</div>' +
+      '<div class="ipc-ord-add">' +
+        '<input class="inp" id="ipcOrdText" maxlength="60" autocomplete="off" placeholder="오더 추가 — 예: 푸로세미드 2mg/kg IV" aria-label="오더 추가">' +
+        '<div class="ipc-ord-add2">' +
+          '<select class="sel ipc-ord-int" id="ipcOrdInterval" aria-label="오더 간격">' + intOpts + '</select>' +
+          '<input class="inp" id="ipcOrdNote" maxlength="40" autocomplete="off" placeholder="용량·메모 (선택)" aria-label="용량·메모">' +
+          '<button type="button" class="btn sm key" data-ipc-act="order-add">오더 추가</button>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+    /* 날짜별 입원차트 */
+    var dates = {}; dates[today] = 1;
+    Object.keys(charts).forEach(function (k) { dates[k] = 1; });
+    var dateChips = Object.keys(dates).sort().reverse().map(function (ds2) {
+      var on = ds2 === sel;
+      var n = ipcChartCount(rec, ds2);
+      return '<button type="button" class="ipc-date' + (on ? ' is-on' : '') + '" data-ipc-act="pick-date" data-date="' + esc(ds2) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc((ds2 === today ? '오늘 ' : '') + ipcMd(ds2)) + '<i>' + n + '</i></button>';
+    }).join('');
+    var entries = ipcEntries(rec, sel);
+    var vit = ipcLatestVitals(entries);
+    var latest = '<div class="ipc-latest-grid" id="ipcLatest">' +
+      ipcLv('T', 'T', vit.t) + ipcLv('P', 'P', vit.p) + ipcLv('R', 'R', vit.r) + ipcLv('BP', 'BP', vit.bp) + '</div>';
+    var tl = entries.length ? entries.map(function (e) {
+      var kd = IPC_KIND[e.kind] || IPC_KIND.memo;
+      return '<div class="ipc-tr"><div class="ipc-tt">' + esc(e.hm || ipcHm(e.ts)) + '</div><div class="ipc-dot ' + kd.dot + '" aria-hidden="true"></div>' +
+        '<div class="ipc-tb"><b>' + esc(e.title || kd.title) + '</b>' + (e.detail ? '<div class="sub">' + esc(e.detail) + '</div>' : '') + '</div>' +
+        (e.by ? '<div class="ipc-who">' + esc(e.by) + '</div>' : '') + '</div>';
+    }).join('') : '<div class="ipc-empty2">' + (sel === today ? '오늘 입원차트에는 아직 기록이 없어요 · 📋 /ops/ 입원에서 1탭 기록을 남기면 여기에 바로 쌓여요' : (ipcMd(sel) + '에는 기록된 입원차트가 없어요 — 아래에서 이 날짜 차트를 만들 수 있어요')) + '</div>';
+    var dateBox = '<section class="ipc-box" id="ipcDateBox">' +
+      '<div class="ipc-bhd"><h4>📅 날짜별 입원차트</h4><span>지난 날짜 입원차트까지 전부 열람</span></div>' +
+      '<div class="ipc-dates-row" role="group" aria-label="날짜별 입원차트 선택">' + dateChips + '</div>' +
+      '<div class="ipc-noterow"><label for="ipcNewDate">새 날짜 입원차트</label><input class="inp" type="date" id="ipcNewDate" value="' + esc(sel) + '" aria-label="새 날짜 입원차트 날짜"><button type="button" class="btn sm" data-ipc-act="chart-new">이 날짜 차트 만들기</button></div>' +
+      latest +
+      '<div class="ipc-tl" id="ipcTl">' + tl + '</div>' +
+    '</section>';
+    return head + '<div class="ipc-chips" role="group" aria-label="입원 환자 선택">' + chips + '</div>' +
+      '<div class="ipc-pt">' + ptTop + '<div class="ipc-cols"><div class="ipc-col">' + cautBox + ordBox + '</div><div class="ipc-col">' + dateBox + '</div></div></div>';
+  }
+  function ipcRefreshSection() {
+    var el = document.getElementById('ipcSection');
+    if (!el) return;
+    el.innerHTML = ipcInnerHtml();
+  }
+  /* 케이지 현황판(InpatientGrid)이 저장되면 입원차트 섹션의 환자 칩도 바로 갱신 */
+  window.__ipcAfterCages = function () { try { ipcRefreshSection(); } catch (e) {} };
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-ipc-act]') : null;
+    if (!t) return;
+    var act = t.getAttribute('data-ipc-act');
+    if (act === 'pick-patient') { ipcState.key = t.getAttribute('data-key') || ''; ipcState.date = ''; ipcRefreshSection(); return; }
+    if (act === 'pick-date') { ipcState.date = t.getAttribute('data-date') || ''; ipcRefreshSection(); return; }
+    var r = ipcCurrent();
+    if (!r) return;
+    if (act === 'caution-add') {
+      var ci = document.getElementById('ipcCautInp');
+      var ctext = ci ? ci.value.trim() : '';
+      if (!ctext) { try { toast('주의사항 내용을 입력하세요'); } catch (e1) {} if (ci) ci.focus(); return; }
+      var d = ipcLoad(); var rec = ipcEnsurePatient(d, r);
+      rec.cautions.push({ id: ipcId('c_'), text: ctext.slice(0, 60), ts: Date.now(), by: actorName() || '' });
+      ipcSave(d); ipcRefreshSection();
+      try { toast('주의사항 추가 · /ops/ 입원에 바로 반영'); } catch (e2) {}
+      return;
+    }
+    if (act === 'caution-del') {
+      var cid = t.getAttribute('data-id') || '';
+      var d2 = ipcLoad(); var rec2 = ipcEnsurePatient(d2, r);
+      rec2.cautions = (rec2.cautions || []).filter(function (c) { return c.id !== cid; });
+      ipcSave(d2); ipcRefreshSection();
+      try { toast('주의사항 삭제 · /ops/ 입원에 바로 반영'); } catch (e3) {}
+      return;
+    }
+    if (act === 'order-add') {
+      var ti = document.getElementById('ipcOrdText');
+      var otext = ti ? ti.value.trim() : '';
+      if (!otext) { try { toast('오더 내용을 입력하세요'); } catch (e4) {} if (ti) ti.focus(); return; }
+      var ivEl = document.getElementById('ipcOrdInterval');
+      var iv2 = ivEl ? ivEl.value : 'q8h';
+      var ntEl = document.getElementById('ipcOrdNote');
+      var d3 = ipcLoad(); var rec3 = ipcEnsurePatient(d3, r);
+      rec3.orders.push({ id: ipcId('ord_'), text: otext.slice(0, 60), interval: iv2, note: (ntEl ? ntEl.value.trim() : '').slice(0, 40), createdAt: Date.now(), createdBy: actorName() || '', lastDoneAt: null, lastDoneBy: '' });
+      ipcSave(d3); ipcRefreshSection();
+      try { toast('예정 오더 추가 · /ops/ 입원에 바로 표시'); } catch (e5) {}
+      return;
+    }
+    if (act === 'order-del') {
+      var oid = t.getAttribute('data-id') || '';
+      var d4 = ipcLoad(); var rec4 = ipcEnsurePatient(d4, r);
+      rec4.orders = (rec4.orders || []).filter(function (o) { return o.id !== oid; });
+      ipcSave(d4); ipcRefreshSection();
+      try { toast('예정 오더 삭제 · /ops/ 입원에 바로 반영'); } catch (e6) {}
+      return;
+    }
+    if (act === 'chart-new') {
+      var de = document.getElementById('ipcNewDate');
+      var date = de ? de.value : '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { try { toast('날짜를 고르세요'); } catch (e7) {} return; }
+      var d5 = ipcLoad(); var rec5 = ipcEnsurePatient(d5, r);
+      var made = false;
+      if (!rec5.charts[date] || typeof rec5.charts[date] !== 'object') { rec5.charts[date] = { date: date, createdAt: Date.now(), createdBy: actorName() || '', entries: [] }; made = true; ipcSave(d5); }
+      ipcState.date = date; ipcRefreshSection();
+      try { toast(made ? (ipcMd(date) + ' 입원차트를 만들었어요 · /ops/ 입원 날짜 선택에 바로 추가') : (ipcMd(date) + ' 입원차트는 이미 있어요')); } catch (e8) {}
+      return;
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el || !el.hasAttribute) return;
+    if (el.hasAttribute('data-ipc-caut') || el.hasAttribute('data-ipc-ord-text') || el.hasAttribute('data-ipc-ord-int') || el.hasAttribute('data-ipc-ord-note')) {
+      var r = ipcCurrent();
+      if (!r) return;
+      if (el.hasAttribute('data-ipc-caut')) {
+        var cid = el.getAttribute('data-ipc-caut'); var cv = String(el.value || '').trim();
+        var d = ipcLoad(); var rec = ipcEnsurePatient(d, r);
+        if (!cv) rec.cautions = (rec.cautions || []).filter(function (c) { return c.id !== cid; });
+        else (rec.cautions || []).forEach(function (c) { if (c.id === cid) { c.text = cv.slice(0, 60); c.ts = Date.now(); c.by = actorName() || ''; } });
+        ipcSave(d); ipcRefreshSection();
+        try { toast(cv ? '주의사항 저장 · /ops/ 입원에 바로 반영' : '주의사항 삭제 · /ops/ 입원에 바로 반영'); } catch (e9) {}
+        return;
+      }
+      var oid = el.getAttribute('data-ipc-ord-text') || el.getAttribute('data-ipc-ord-int') || el.getAttribute('data-ipc-ord-note');
+      var d2 = ipcLoad(); var rec2 = ipcEnsurePatient(d2, r);
+      var ord = null;
+      (rec2.orders || []).forEach(function (o) { if (o.id === oid) ord = o; });
+      if (!ord) return;
+      if (el.hasAttribute('data-ipc-ord-text')) {
+        var tv = String(el.value || '').trim();
+        if (!tv) { ipcRefreshSection(); return; }
+        ord.text = tv.slice(0, 60);
+      } else if (el.hasAttribute('data-ipc-ord-int')) {
+        ord.interval = el.value || 'q8h';
+      } else {
+        ord.note = String(el.value || '').trim().slice(0, 40);
+      }
+      ipcSave(d2); ipcRefreshSection();
+      try { toast('예정 오더 저장 · /ops/ 입원에 바로 반영'); } catch (e10) {}
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+    var el = e.target;
+    if (!el || !el.id) return;
+    if (el.id === 'ipcCautInp') { e.preventDefault(); var b = document.querySelector('[data-ipc-act="caution-add"]'); if (b) b.click(); }
+    else if (el.id === 'ipcOrdText' || el.id === 'ipcOrdNote') { e.preventDefault(); var b2 = document.querySelector('[data-ipc-act="order-add"]'); if (b2) b2.click(); }
+  });
 
   /* ============================================================
      ⑥ 수납 — 📅 재진일 · 팔로우업(연락 예정) 1클릭 등록 (① 일정 연동)
@@ -24652,7 +25054,7 @@
       try {
         if (!ev || !ev.key || ev.key.indexOf(PREFIX) !== 0) return;
         const k = ev.key.slice(PREFIX.length);
-        const keys = ['rooms', 'locked', 'owners', 'pets', 'visits', 'labs', 'inpatients', 'nims', 'inquiries', 'appointments', 'hospitalSchedules', 'audit', 'backup', 'link', 'apptRequests', 'clinicHours', 'aiAutoReply', 'reviews', 'shopItems', 'shopOrders', 'soapTemplates', 'txMaster', 'txPlans', 'messenger', 'followups', 'msgNickname', 'booths', 'clinicProfile', 'staff', 'attendance', 'roles', 'skillMatrix', 'feeSchedule'];
+        const keys = ['rooms', 'locked', 'owners', 'pets', 'visits', 'labs', 'inpatients', 'nims', 'inquiries', 'appointments', 'hospitalSchedules', 'audit', 'backup', 'link', 'apptRequests', 'clinicHours', 'aiAutoReply', 'reviews', 'shopItems', 'shopOrders', 'soapTemplates', 'txMaster', 'txPlans', 'messenger', 'followups', 'msgNickname', 'booths', 'clinicProfile', 'staff', 'attendance', 'roles', 'skillMatrix', 'feeSchedule', 'inpatientCharts'];
         if (keys.indexOf(k) === -1) return;
         let v = null;
         try { v = ev.newValue ? JSON.parse(ev.newValue) : null; } catch (e) { return; }
@@ -24661,6 +25063,8 @@
         store[k] = v;
         if (k === 'roles') { if (!Array.isArray(v) || !v.length) return; STAFF_ROLES.length = 0; v.forEach(function (r) { STAFF_ROLES.push(r); }); }
         if (k === 'inquiries') normalizeInquiryList(false);
+        /* 2027-01-01 · [주차장 16] /ops/ 입원에서 1탭 기록 · 오더 완료를 찍으면 ⑤ 입원 입원차트 섹션을 새로고침 없이 다시 그린다 */
+        if (k === 'inpatientCharts') { try { if (ui.tab === 'inpatient') ipcRefreshSection(); } catch (eIpc) {} return; }
         updateHeader();
         if (ui.tab === 'schedule') renderSchedule();
         else if (ui.tab === 'inquiries') renderInquiries();
@@ -24736,6 +25140,7 @@
 
   /* 테스트 훅 (시연·검수용) */
   window.__gunsanEmr = {
+    ipc: { load: ipcLoad, save: ipcSave, state: ipcState, refresh: ipcRefreshSection, roster: ipcRoster, list: ipcList, ensurePatient: ipcEnsurePatient, orderDue: ipcOrderDue },
     store: store, ui: ui, canonicalizeIncoming: canonicalizeIncoming, applyAiPacket: applyAiPacket,
     buildExportPacket: buildExportPacket, switchTab: switchTab, renderAll: renderAll, persist: persist,
     matchInquiry: matchInquiry, unreadInqCount: unreadInqCount, collectRecalls: collectRecalls,
@@ -25802,7 +26207,7 @@
       try { d = JSON.parse(global.localStorage.getItem(KEY) || 'null'); } catch (e) { console.warn('[inpatient] JSON 파손', e); }
       return normalize(d);
     },
-    save(d) { d.version = 1; d.updatedAt = nowIso(); try { global.localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { console.error('[inpatient] 저장 실패', e); return false; } }
+    save(d) { d.version = 1; d.updatedAt = nowIso(); try { global.localStorage.setItem(KEY, JSON.stringify(d)); try { if (typeof global.__ipcAfterCages === 'function') global.__ipcAfterCages(); } catch (eI) {} return true; } catch (e) { console.error('[inpatient] 저장 실패', e); return false; } }
   };
 
   /* ---------------- 순수 로직 ---------------- */
