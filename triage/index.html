@@ -1885,6 +1885,9 @@
   .wiz-prefcard{appearance:none;border:2px solid transparent;background:var(--card);color:var(--text);font:inherit;width:100%;text-align:left;border-radius:16px;padding:12px 13px;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:74px}
   .wiz-prefcard:active{transform:scale(.985)}
   .wiz-prefcard.on{border-color:var(--brand);background:var(--brand-soft)}
+  /* 25번 — 성향 첫 개요 화면의 3카드: 읽기 전용 잠금(클릭·선택 불가) */
+  .wiz-prefcard[data-wiz-pref-lock]{cursor:default;pointer-events:none;user-select:none;-webkit-user-select:none}
+  .wiz-prefcard[data-wiz-pref-lock]:active{transform:none}
   .wpc-top{display:flex;align-items:center;gap:6px;justify-content:space-between}
   .wpc-name{font-size:17px;font-weight:900;letter-spacing:-.01em}
   .wpc-badge{flex:none;display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:999px;background:var(--brand);color:var(--brand-ink);white-space:nowrap}
@@ -2528,7 +2531,7 @@
     const w = room.wiz || {};
     const pay = room.payment || {};
     return [state.tab, room.room, room.mode || '', room.step || 'welcome', w.flow || '', (w.step == null ? '' : w.step),
-      (w.erKind || ''), (w.branchIdx == null ? -1 : w.branchIdx), (w.prefPage || 1), (w.prefBrowse ? 1 : 0),
+      (w.erKind || ''), (w.branchIdx == null ? -1 : w.branchIdx), (w.prefPage == null ? 0 : w.prefPage), (w.prefBrowse ? 1 : 0),
       (w.prefChosen ? 1 : 0), (room.visitType || ''), (pay.guideStep == null ? '' : pay.guideStep),
       (pay.guideDone ? 1 : 0), (pay.guideRetry ? 1 : 0)].join('|');
   }
@@ -11006,7 +11009,7 @@
       priorRevisit: false, livingCat: false, livingDog: false, food: '', history: '', talk: '',
       petsExtra: [], regPets: [], petPick: -1, guardianPick: null, declineAck: false,
       visitCategories: [], catDetails: {}, vaccineInfo: { type: '', species: '', protocolAsk: null }, branchIdx: -1,
-      prefPage: 1, prefChosen: false, prefBrowse: false, prefKept: false, formQ: wizFormEmptyQ(), voiceMode: 'basic', ttsMute: false, ttsHelloAt: 0, ttsDoneAt: 0,
+      prefPage: 0, prefChosen: false, prefBrowse: false, prefKept: false, formQ: wizFormEmptyQ(), voiceMode: 'basic', ttsMute: false, ttsHelloAt: 0, ttsDoneAt: 0,
       payConsentChecked: false, payPickConsent: false, payPickBill: true, payMethod: '', payExplain: -1, payLookupErr: '', doneAt: 0
     };
   }
@@ -11030,7 +11033,7 @@
     if(!o.vaccineInfo || typeof o.vaccineInfo !== 'object' || Array.isArray(o.vaccineInfo)) o.vaccineInfo = { type: '', species: '', protocolAsk: null };
     o.branchIdx = (typeof o.branchIdx === 'number' && o.branchIdx >= 0) ? Math.floor(o.branchIdx) : -1;
     /* 2026-12-29 · 성향 1P~4P · 재확인 · 동적 기본 문진 · 음성 안내 모드 정규화 */
-    o.prefPage = (o.prefPage >= 1 && o.prefPage <= 4) ? Math.floor(o.prefPage) : 1;
+    o.prefPage = (o.prefPage >= 0 && o.prefPage <= 4) ? Math.floor(o.prefPage) : 0;   /* 25번 — 0 = 성향 첫 개요 화면 */
     o.prefChosen = !!o.prefChosen;
     o.prefBrowse = !!o.prefBrowse;
     o.prefKept = !!o.prefKept;
@@ -11309,13 +11312,15 @@
   }
   function wizPrefUseSaved(room){
     const w = (room && room.wiz) || {};
-    if((w.prefPage || 1) !== 1 || w.prefBrowse) return false;
+    if((w.prefPage == null ? 0 : w.prefPage) !== 0 || w.prefBrowse) return false;   /* 25번 — 첫 화면(개요 0)에서만 저장 성향 안내 */
     return !!wizPrefSkipInfo(room);
   }
   function wizPrefStepNo(room){
     const w = (room && room.wiz) || {};
     if(wizPrefUseSaved(room)) return '저장됨';
-    return String(w.prefPage || 1) + '/4';
+    const pg = (w.prefPage == null ? 0 : w.prefPage);
+    if(pg === 0) return '안내';
+    return String(pg) + '/4';
   }
 
   /* ---------- 2027-01-01 · 17번 — 화면별 고정 안내 음성 mp3 (사전 생성 16종 내장 · 부스별 음소거/볼륨) ---------- */
@@ -11324,6 +11329,7 @@
     symptom: 'audio/wiz-02-symptom.mp3',
     owner: 'audio/wiz-03-owner.mp3',
     pet: 'audio/wiz-04-pet.mp3',
+    prefOverview: 'audio/wiz-17-pref-overview.mp3',
     prefThorough: 'audio/wiz-05-pref-thorough.mp3',
     prefBalanced: 'audio/wiz-06-pref-balanced.mp3',
     prefMinimal: 'audio/wiz-07-pref-minimal.mp3',
@@ -11472,11 +11478,12 @@
   function wizPrefVoiceGuide(room){
     const w = (room && room.wiz) || {};
     if(wizPrefUseSaved(room)) return '지난번에 고르신 성향 그대로 진행할 수 있어요. 그대로 하시려면 이대로 하기를, 바꾸시려면 지금 바꾸기를 눌러 주세요.';
-    const pg = w.prefPage || 1;
-    if(pg === 2) return '표준치료 설명이에요. 내용과 한계를 읽어 보시고, 이 방법으로 하시려면 이 방법으로 하기를 누르세요. 다른 방법을 보시려면 다른 방법 보기를 누르세요.';
-    if(pg === 3) return '최소 검사 치료 설명이에요. 내용과 한계를 읽어 보시고, 이 방법으로 하시려면 이 방법으로 하기를 누르세요. 다른 방법을 보시려면 다른 방법 보기를 누르세요.';
-    if(pg === 4) return '증상 위주 치료 설명이에요. 내용과 한계를 읽어 보시고, 이 방법으로 하시려면 이 방법으로 하기를 누르세요. 처음 목록으로 돌아가시려면 처음 목록을 누르세요.';
-    return '검사와 치료 방향을 세 가지로 보여 드려요. 예상 비용을 보고 궁금한 카드를 누르면 자세한 설명이 나와요.';
+    const pg = (w.prefPage == null ? 0 : w.prefPage);
+    if(pg === 0) return '세 가지 치료 방법의 예상 비용을 먼저 보여 드려요. 다음을 누르면 표준치료부터 차례대로 설명해 드려요.';
+    if(pg === 1) return '표준치료 설명이에요. 내용을 읽어 보시고, 이 방법으로 하시려면 이 방법으로 하기를 누르세요. 다른 방법을 보시려면 다음을 누르세요.';
+    if(pg === 2) return '최소 검사 치료 설명이에요. 내용과 한계를 읽어 보시고, 이 방법으로 하시려면 이 방법으로 하기를 누르세요. 다른 방법을 보시려면 다음을 누르세요.';
+    if(pg === 3) return '증상 위주 치료 설명이에요. 내용과 한계를 읽어 보시고, 이 방법으로 하시려면 이 방법으로 하기를 누르세요. 네 가지 중에서 고르시려면 다음을 누르세요.';
+    return '네 가지 방법 중 하나를 골라 주세요. 수의사에게 맡기셔도 돼요.';
   }
   function wizVoiceGuide(room){
     if(!room || !room.wiz) return '';
@@ -11547,7 +11554,8 @@
       if(step === wizReasonStep(room) && wizBranchIdx(room) < 0) return { key:'wiz-symptom:' + room.room + ':' + flow, clip:'symptom' };
       if(step === 6){
         if(wizPrefUseSaved(room)) return null;
-        const pg = w.prefPage || 1;
+        const pg = (w.prefPage == null ? 0 : w.prefPage);
+        if(pg === 0) return { key:'wiz-pref-overview:' + room.room + ':' + flow, clip:'prefOverview' };
         if(pg === 1) return { key:'wiz-pref-intro:' + room.room + ':' + flow + ':1', clip:'prefThorough' };
         if(pg === 2) return { key:'wiz-pref-intro:' + room.room + ':' + flow + ':2', clip:'prefBalanced' };
         if(pg === 3) return { key:'wiz-pref-intro:' + room.room + ':' + flow + ':3', clip:'prefMinimal' };
@@ -11896,7 +11904,7 @@
     w.food = ''; w.history = ''; w.talk = ''; w.livingCat = false; w.livingDog = false;
     w.petsExtra = []; w.priorRevisit = false; w.regPets = []; w.petPick = -1; w.guardianPick = null;
     w.visitCategories = []; w.catDetails = {}; w.vaccineInfo = { type: '', species: '', protocolAsk: null }; w.branchIdx = -1;
-    w.prefPage = 1; w.prefChosen = false; w.prefBrowse = false; w.formQ = wizFormEmptyQ();
+    w.prefPage = 0; w.prefChosen = false; w.prefBrowse = false; w.formQ = wizFormEmptyQ();
     if(room.wiz.flow !== 'er') room.pref = null;
     state.formErr = '';
     saveRoom(room); render(); toast('예시 입력을 지웠어요 · 직접 입력해 주세요');
@@ -12311,7 +12319,8 @@
   /* ---------- 2026-12-29 · 6단계 성향 선택 — 1P 가격 목록 → 2~4P 순차 설명(설명 + 한계 + 이 방법으로 하기) · 재확인 주기 ---------- */
   function wizPrefStepHtml(room){
     if(wizPrefUseSaved(room)) return wizPrefSavedHtml(room);
-    const pg = (room.wiz && room.wiz.prefPage) || 1;
+    const pg = (room.wiz && room.wiz.prefPage != null) ? room.wiz.prefPage : 0;
+    if(pg === 0) return wizPrefOverviewHtml(room);
     if(pg === 1 || pg === 2 || pg === 3) return wizPrefDetailHtml(room, WIZ_PAGE_PREF[pg]);
     return wizPrefChoiceHtml(room);
   }
@@ -12322,6 +12331,33 @@
       const done = (i + 1) < pg;
       return '<span class="wpstep' + (on ? ' on' : (done ? ' done' : '')) + '" data-wiz-prefstep="' + esc(id) + '" aria-disabled="true">' + esc(WIZ_PREF_TAG[id]) + '</span>';
     }).join('') + '</div>';
+  }
+  function wizPrefOverviewHtml(room){
+    /* 2027-01-01 · 25번 — 성향 첫 화면: 예전 3카드 개요(표준치료·최소 검사 치료·증상 위주 치료 + 총 예상 비용 레인지) 복구.
+       · 읽기 전용 잠금: 카드는 누를 수 없고(div · data-act 없음 · pointer-events:none · aria-disabled), 하단 [이전] · [다음]만 동작.
+       · [다음] → ① 표준치료 → ② 최소 검사 치료 → ③ 증상 위주 치료 → 4지선다 (17~24번 흐름 유지) */
+    const risk = wizRiskLines(room);
+    let html = wizHead('검사·진료, 어떤 방향으로 할까요?', '세 가지 방법의 <b>총 예상 비용</b>을 먼저 보여 드려요. 아래 <b>다음</b>을 누르면 한 가지씩 차례대로 설명해 드려요.');
+    if(risk) html += '<div class="wiz-notice wiz-risknote" data-wiz-risk="1" role="note">' + esc(risk.rec) + '</div>';
+    html += '<div class="wiz-preflist wiz-prefoverview" data-wiz-pref-list="1" data-wiz-pref-overview="1" aria-label="치료 방식과 예상 비용 안내 (읽기 전용)">' + WIZ_PREF_ORDER.map(function(id){
+      const rg = wizPrefRangeOf(room, id);
+      const isRec = (id === 'thorough');
+      const isMin = (id === 'minimal');
+      const badge = isRec ? '<span class="wpc-badge">권장</span>' : ((risk && isMin) ? '<span class="wpc-badge warn">비권장</span>' : '');
+      let why = '';
+      if(risk && isRec) why = '<span class="wpc-why" data-wiz-risk-why="rec">' + esc(risk.rec) + '</span>';
+      else if(risk && isMin) why = '<span class="wpc-why warn" data-wiz-risk-why="hard">' + esc(risk.hard) + '</span>';
+      return '<div class="wiz-prefcard" data-wiz-prefcard="' + esc(id) + '" data-wiz-pref-lock="1" aria-disabled="true">' +
+        '<span class="wpc-top"><span class="wpc-name">' + esc(WIZ_PREF_TAG[id]) + '</span>' + badge + '</span>' +
+        '<span class="wpc-price" data-wiz-pref-range="' + esc(id) + '">총 예상 비용 ' + esc(wizPrefRangeText(rg)) + '</span>' + why +
+      '</div>';
+    }).join('') + '</div>';
+    html += wizErrHtml();
+    html += '<div class="btnrow wiz-nav wiz-pref-actions" data-wiz-pref-actions="1">' +
+      '<button type="button" class="btn ghost wiz-pref-prev" data-act="wiz-back" data-wiz-pref-prev="1">‹ 이전</button>' +
+      '<button type="button" class="btn primary" data-act="wiz-pref-next" data-id="1" data-wiz-pref-next="1">다음</button>' +
+    '</div>';
+    return html;
   }
   function wizPrefDetailHtml(room, pref){
     if(WIZ_PREF_ORDER.indexOf(pref) === -1) return wizPrefDetailHtml(room, 'thorough');
@@ -13153,7 +13189,7 @@
     if(flow === 'er' && step === 5){
       const e = room.emergency || {};
       if(e.examConsent !== 'agree' && e.examConsent !== 'decline') return fail('응급 검사 동의 여부를 선택해 주세요.');
-      w.prefBrowse = false; w.prefPage = 1;
+      w.prefBrowse = false; w.prefPage = 0;   /* 25번 — 성향 첫 화면(3카드 개요)부터 */
       return go(6);
     }
     if(flow === 'er' && step === 6){
@@ -13187,7 +13223,7 @@
     }
     if(flow === 'er' && step === 7) return go(8);
     if(flow === 'er' && step === 9) return go(10);
-    if(step === 5 && (flow === 'first' || flow === 'revisit' || flow === 'er')){ w.prefBrowse = false; w.prefPage = 1; return go(6); }
+    if(step === 5 && (flow === 'first' || flow === 'revisit' || flow === 'er')){ w.prefBrowse = false; w.prefPage = 0; return go(6); }   /* 25번 — 성향 첫 화면(3카드 개요)부터 */
     if(step === 6 && (flow === 'first' || flow === 'revisit')){
       if(!room.pref || !w.prefChosen) return fail('성향을 하나 선택해 주세요.');
       return go(room.pref === 'thorough' ? 7 : 8);
@@ -13220,9 +13256,10 @@
     if(!wizActive(room)) return;
     const w = room.wiz, flow = w.flow, step = w.step;
     state.formErr = ''; state.payErr = ''; w.payLookupErr = '';
-    /* 2026-12-29 · 6단계 성향 1P~4P — 상세 페이지 안에서는 한 페이지씩 뒤로 (2P→1P) */
-    if(flow !== 'pay' && step === 6 && (w.prefPage || 1) > 1){
-      w.prefPage = (w.prefPage || 1) - 1;
+    /* 2027-01-01 · 25번 — 6단계 성향: 한 페이지씩 뒤로 (1→개요 0, 2→1, 3→2, 4→3). 개요(0)에서 이전 → 앞 단계 */
+    if(flow !== 'pay' && step === 6 && (w.prefPage || 0) > 0){
+      w.prefPage = (w.prefPage || 0) - 1;
+      w.prefBrowse = true;
       saveRoom(room); render(); scrollTopSoft();
       return;
     }
@@ -13350,7 +13387,7 @@
       case 'wiz-back': wizBack(r); return true;
       case 'wiz-home': wizHomeAsk(r); return true;
       case 'wiz-clear-samples': if(wizActive(r)) wizClearSamples(r); return true;
-      case 'wiz-edit-pref': if(wizActive(r)){ r.wiz.step = 6; r.wiz.prefPage = 1; r.wiz.prefBrowse = true; r.wiz.prefChosen = false; r.wiz.prefKept = false; r.wiz.branchIdx = -1; state.formErr = ''; saveRoom(r); render(); scrollTopSoft(); } return true;
+      case 'wiz-edit-pref': if(wizActive(r)){ r.wiz.step = 6; r.wiz.prefPage = 0; r.wiz.prefBrowse = true; r.wiz.prefChosen = false; r.wiz.prefKept = false; r.wiz.branchIdx = -1; state.formErr = ''; saveRoom(r); render(); scrollTopSoft(); } return true;
       case 'wiz-rec-pick': if(wizActive(r)){ r.wiz.recConsent = (ds.id === 'agree') ? 'agree' : 'refuse'; r.wiz.recAgree = (r.wiz.recConsent === 'agree'); state.formErr = ''; saveRoom(r); render(); } return true;
       case 'wiz-rec-toggle': if(wizActive(r)){ const nxT = (r.wiz.recConsent === 'agree') ? 'refuse' : 'agree'; r.wiz.recConsent = nxT; r.wiz.recAgree = (nxT === 'agree'); state.formErr = ''; saveRoom(r); render(); } return true;
       case 'wiz-sign-clear': if(wizActive(r)){ r.wiz.sig = { dataUrl: null, signedAt: null }; clearSigPadMem('wiz-' + r.room + '-' + r.wiz.flow); state.formErr = ''; saveRoom(r); render(); toast('서명을 지웠어요 · 다시 서명해 주세요'); } return true;
@@ -13373,7 +13410,7 @@
       case 'wiz-pref-next': if(wizActive(r)){ const pgN = parseInt(ds.id, 10); if(pgN >= 1 && pgN <= 4){ r.wiz.prefPage = pgN; r.wiz.prefBrowse = true; state.formErr = ''; saveRoom(r); render(); scrollTopSoft(); } } return true;
       case 'wiz-pref-choose': if(wizActive(r)) wizPrefChoose(r, ds.id); return true;
       case 'wiz-pref-keep': if(wizActive(r)) wizPrefKeep(r); return true;
-      case 'wiz-pref-change': if(wizActive(r)){ r.wiz.prefBrowse = true; r.wiz.prefPage = 1; state.formErr = ''; saveRoom(r); render(); } return true;
+      case 'wiz-pref-change': if(wizActive(r)){ r.wiz.prefBrowse = true; r.wiz.prefPage = 0; state.formErr = ''; saveRoom(r); render(); } return true;
       case 'wiz-voice-mode': {
         const vm = (ds.id === 'detail') ? 'detail' : 'basic';
         if(wizActive(r)){
