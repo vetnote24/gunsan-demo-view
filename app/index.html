@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>🏥 군산동물의료센터 앱</title>
+<title>1차 병원용 · 보호자 앱</title>
 <!-- [주차장 26] PWA: 홈 화면 추가 (매니페스트 · 아이콘 · 테마컬러) -->
 <meta name="theme-color" content="#1E5B45" />
 <link rel="manifest" href="./manifest.json" />
@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="군산동물" />
+<meta name="apple-mobile-web-app-title" content="1차 병원용" />
 <style>
   :root {
     --ground: #F5F6F8;
@@ -2534,7 +2534,7 @@ body { min-height: 100dvh; }
     <div class="rolebar-brand">
       <span class="rolebar-mark" aria-hidden="true">🏥</span>
       <div class="rolebar-txt">
-        <span class="rolebar-name">군산동물의료센터 앱</span>
+        <span class="rolebar-name">1차 병원용 앱</span>
         <span class="rolebar-sub">📱 보호자 앱 화면 ↔ 🖥️ 차트 ⑦ 어플관리 · 실시간 양방향</span>
       </div>
     </div>
@@ -2552,10 +2552,10 @@ body { min-height: 100dvh; }
   <!-- Clinic hero -->
   <div class="clinic-hero">
     <div class="clinic-hero-left">
-      <div class="clinic-logo" id="heroLogo">군산</div>
+      <div class="clinic-logo" id="heroLogo">1차</div>
       <div style="min-width:0">
         <div class="hero-title-row">
-          <h1 class="clinic-title" id="heroTitle">군산동물의료센터</h1>
+          <h1 class="clinic-title" id="heroTitle">1차 병원용</h1>
           <div class="hero-hours" id="heroHours" aria-live="polite"></div>
         </div>
         <p class="clinic-sub" id="heroSub">일정 · 상담/문의 · 내 아이 · 리뷰</p>
@@ -2641,7 +2641,7 @@ body { min-height: 100dvh; }
       <div class="card chat-list-card" id="gChatListView">
         <div class="card-head">
           <div>
-            <h2 class="h2" id="chatTitle">군산동물의료센터 1:1 상담</h2>
+            <h2 class="h2" id="chatTitle">1차 병원용 1:1 상담</h2>
             <span class="caption">대화방을 골라 들어가면 상담을 이어갈 수 있어요</span>
           </div>
           <span class="tag tag-green">응대 가능</span>
@@ -3477,7 +3477,7 @@ body { min-height: 100dvh; }
       <div class="icon-row">
         <div class="dummy-icon"><div class="dummy-box">날씨</div><span>날씨</span></div>
         <div class="dummy-icon"><div class="dummy-box">지도</div><span>지도</span></div>
-        <div class="dummy-icon"><div class="dummy-box highlight" id="previewLogo">군산</div><span id="previewName" style="color:#fff;font-weight:700">군산동물</span></div>
+        <div class="dummy-icon"><div class="dummy-box highlight" id="previewLogo">1차</div><span id="previewName" style="color:#fff;font-weight:700">1차 병원용</span></div>
         <div class="dummy-icon"><div class="dummy-box">사진</div><span>사진</span></div>
       </div>
     </div>
@@ -3490,7 +3490,7 @@ body { min-height: 100dvh; }
 
 <script>
 const BRANDS = {
-  gunsan: { name: '군산동물의료센터', short: '군산', color: '#1E3A5F' },
+  gunsan: { name: '1차 병원용', short: '1차', color: '#1E3A5F' },
   oo:     { name: 'OO동물병원',       short: 'OO',   color: '#0F766E' },
   haemal: { name: '해맑은동물병원',   short: '해맑은', color: '#4338CA' },
   bada:   { name: '바다동물의료센터', short: '바다', color: '#0369A1' }
@@ -4544,7 +4544,7 @@ function buildAiReply(raw) {
       parts.push(`진료 시간을 알려드릴게요.\n· 평일 ${state.weekdayHours}\n· 토요일 ${state.satHours}\n${sunHolLine}${lunchLine}\n${todayLine}${tomorrowLine}${night}\n날짜별 휴진·단축진료는 일정 탭 맨 위 진료시간 카드와 달력에서 확인하실 수 있어요. 응급 상황이면 진료 시간과 상관없이 병원 대표번호로 먼저 연락 주세요.`);
     }
     if (hit(AI_PARK_RE)) parts.push('주차는 건물 지하 2시간 무료예요.');
-    if (hit(AI_LOC_RE)) parts.push('병원 위치는 네이버 지도·카카오맵에서 “군산동물의료센터”를 검색하시면 바로 확인하실 수 있어요.');
+    if (hit(AI_LOC_RE)) parts.push('병원 위치는 네이버 지도·카카오맵에서 “1차 병원용”을 검색하시면 바로 확인하실 수 있어요.');
     if (hit(AI_PARK_RE) || hit(AI_LOC_RE)) parts.push('오시는 길에 도움이 필요하시면 편하게 다시 말씀해 주세요.');
     return { category: 'info', escalated: false, reason: '', actions: [], text: parts.join('\n\n') };
   }
@@ -4883,7 +4883,7 @@ function wfRenderStarMemory() {
 var WF_HOME_FAQ_ITEMS = [
   { id: 'way', icon: '📍', title: '오시는 길', sample: true,
     lines: ['군산시 일대 (실제 도로명 주소는 개원 시 확정 · 예시)',
-            '지도 앱에서 “군산동물의료센터”를 검색하시면 길 안내와 주변 정보를 확인할 수 있어요.'] },
+            '지도 앱에서 “1차 병원용”을 검색하시면 길 안내와 주변 정보를 확인할 수 있어요.'] },
   { id: 'parking', icon: '🚗', title: '주차', sample: true,
     lines: ['전용 주차 자리 운영 예정 (대수·위치는 개원 시 확정 · 예시)',
             '자리가 없을 때의 대체 주차장 안내도 개원 시 함께 올려 드릴게요.'] },
