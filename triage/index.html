@@ -2442,7 +2442,7 @@
     vetSubtab:'chart', vetCostErr:'', consentErr:'',
     findPay:{name:'', last4:'', err:''},
     tts:null, _spokenKey:null, deskPay:false, _boothRoom:null, idle:false, homeConfirm:false,
-    wizPlayed:{}, wizCut:false, _wizSig:'', _wizSigRoom:'', wizDelay:null
+    wizPlayed:{}, wizCut:false, _wizSig:'', _wizSigRoom:'', wizDelay:null, wizIdleMic:null
   };
   let qrTimer = null;
   let toastTimer = null;
@@ -9812,6 +9812,7 @@
     renderSheet();
     if(!idleOn && state.tab === 'guardian' && room && wizActive(room)){
       wizTtsOnRender(room);   /* 2026-12-29 · 위저드 음성 안내 — 기본 2회(첫 인사·접수 완료) / 자세히 단계별 행동 안내 */
+      wizIdleMicArm(room);    /* 2027-01-01 · 19번 — 말로 하기 입력 화면 90초 무입력 안내 */
     } else if(slowCare){
       const gt = screenGuideText(room);
       const key = room.room + ':' + (room.step || 'welcome') + ':' + (room.submitted ? 'sub' : '');
@@ -9820,6 +9821,7 @@
         speakSlow(room, gt);
       }
     }
+    if(!(!idleOn && state.tab === 'guardian' && room && wizActive(room))) wizIdleMicCancel();
   }
 
   /* ---------- 2026-12-30 · 전역 스크롤 위치 유지 래퍼 ----------
@@ -11343,14 +11345,17 @@
     consent: 'audio/wiz-14-consent.mp3',
     pay: 'audio/wiz-15-pay.mp3',
     payDone: 'audio/wiz-16-paydone.mp3',
-    detailWait: 'audio/wiz-18-detail-wait.mp3'
+    detailWait: 'audio/wiz-18-detail-wait.mp3',
+    idleMic: 'audio/wiz-19-idle-mic.mp3'
   };
   const BOOTH_AUDIO_KEY = 'nc.triage.boothAudio.v1';
   const BOOTH_VOLS = [1.0, 0.8, 0.6];
   let wizAudioEl = null;
   let wizDelayTimer = null;
+  let wizIdleMicTimer = null;
   const WIZ_DETAIL_WAIT_MS = 10000;   /* 18번 — step 5 세부 문진: 진입 10초 뒤 1회 재생 */
   const WIZ_CUT_DELAY_MS = 10000;     /* 화면 전환 시 재생 중 음성 중단 → 다음 자동 안내 10초 딜레이 */
+  const WIZ_IDLE_MIC_MS = 90000;      /* 19번 — 말로 하기 버튼이 있는 입력 화면: 90초 무입력 시 1회 안내 */
   function boothAudioAll(){
     try{ const raw = localStorage.getItem(BOOTH_AUDIO_KEY); const o = raw ? JSON.parse(raw) : {}; return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
   }
@@ -11433,6 +11438,63 @@
     wizDelayCancel();
     state._wizSig = ''; state._wizSigRoom = '';
     state._spokenKey = '';
+    wizIdleMicCancel();
+  }
+  /* ---------- 2027-01-01 · 19번 — 장시간 무입력 안내(말로 하기 버튼이 있는 입력 화면 · 90초 마지막 상호작용 기준) ---------- */
+  function wizIdleMicCancel(){
+    if(wizIdleMicTimer){ try{ clearTimeout(wizIdleMicTimer); }catch(_){} wizIdleMicTimer = null; }
+    state.wizIdleMic = null;
+  }
+  function wizIdleMicHasInput(){
+    /* 화면 안에 '말로 하기' 버튼(입력 음성 버튼)이 있는 지 확인 */
+    try{
+      const m = document.querySelector('main');
+      if(!m) return false;
+      return !!(m.querySelector('button.micbtn') || m.querySelector('button[data-act="voice-start-general"]') || m.querySelector('.agewrap button[data-act^="voice-"]'));
+    }catch(e){ return false; }
+  }
+  function wizIdleMicFire(n, sig){
+    wizIdleMicTimer = null; state.wizIdleMic = null;
+    if(state.idle || state.tab !== 'guardian') return;
+    const r = state.rooms[n];
+    if(!r || !wizActive(r)) return;
+    if(state.activeRoom !== n) return;
+    if(wizScreenSigOf(r) !== sig) return;
+    if(wizPlayedHas(r, 'idleMic')) return;      /* 한 방문 1회 — 이미 나온 안내는 반복하지 않는다 */
+    if(boothAudioOf(r).mute) return;
+    if(!wizIdleMicHasInput()) return;
+    if(wizAudioIsPlaying()){                    /* 재생 중이면 그 재생도 활동 — 5초 뒤 다시 확인 */
+      const at0 = Date.now();
+      wizIdleMicTimer = setTimeout(function(){ wizIdleMicFire(n, sig); }, 5000);
+      state.wizIdleMic = { room: String(n), ms: WIZ_IDLE_MIC_MS, at: at0, sig: sig, retry: true };
+      return;
+    }
+    wizClipPlay(r, 'idleMic', { kind: 'wiz-idle-mic' });
+  }
+  function wizIdleMicReset(room, sig){
+    wizIdleMicCancel();
+    if(state.idle || state.tab !== 'guardian') return;
+    if(!room || !wizActive(room)) return;
+    if(boothAudioOf(room).mute) return;
+    if(wizPlayedHas(room, 'idleMic')) return;
+    if(!wizIdleMicHasInput()) return;
+    const n = room.room;
+    wizIdleMicTimer = setTimeout(function(){ wizIdleMicFire(n, sig); }, WIZ_IDLE_MIC_MS);
+    state.wizIdleMic = { room: String(n), ms: WIZ_IDLE_MIC_MS, at: Date.now(), sig: sig };
+  }
+  function wizIdleMicArm(room){
+    if(!room || !wizActive(room) || state.idle || state.tab !== 'guardian'){ wizIdleMicCancel(); return; }
+    if(!wizIdleMicHasInput()){ wizIdleMicCancel(); return; }
+    const sig = wizScreenSigOf(room);
+    if(wizIdleMicTimer && state.wizIdleMic && state.wizIdleMic.sig === sig && state.wizIdleMic.room === String(room.room)) return;   /* 같은 화면 재렌더 — 타이머 유지 */
+    wizIdleMicReset(room, sig);
+  }
+  function wizIdleMicKick(){
+    /* 터치·입력·스크롤·음성 재생 = 상호작용 → 그 시점부터 90초를 다시 센다 */
+    if(state.tab !== 'guardian' || state.idle) return;
+    const r = curRoom();
+    if(!r || !wizActive(r)) return;
+    wizIdleMicReset(r, wizScreenSigOf(r));
   }
   function wizClipPlay(room, clip, opts){
     opts = opts || {};
@@ -11457,12 +11519,13 @@
     state.tts = { clip: clip, file: file, at: Date.now(), count: ttsSeq, spoke: spoke, muted: muted, volume: ba.vol, kind: opts.kind || 'wiz-clip', sig: wizScreenSigOf(room), delayed: !!opts.delayed, delayMs: Number(opts.delayMs) || 0 };
     state._lastClip = clip;
     wizPlayedMark(room, clip);   /* 수동 재생도 '이미 나온 음성'으로 기록 — 자동 재재생만 막는다 */
+    wizIdleMicKick();            /* 음성 재생도 상호작용 — 무입력 타이머를 그 시점부터 다시 센다 */
     return spoke;
   }
   function wizAudioToggleMute(room){
     const ba = boothAudioOf(room);
     boothAudioSet(room, { mute: !ba.mute });
-    if(!ba.mute){ wizAudioStop(); wizDelayCancel(); state.wizCut = false; }
+    if(!ba.mute){ wizAudioStop(); wizDelayCancel(); state.wizCut = false; wizIdleMicCancel(); }
     render();
     toast(ba.mute ? '부스 음성 안내를 켰어요' : '부스 음성 안내를 꺼 두었어요');
   }
@@ -11663,6 +11726,7 @@
       }
       state._spokenKey = '';
       wizDelayCancel();   /* 10초 안에 또 화면을 넘기면 기존 대기 취소 — 아래에서 새 화면 기준으로 다시 예약 */
+      wizIdleMicCancel(); /* 화면 전환 — 무입력 안내 타이머 취소(새 화면은 renderRaw 에서 다시 예약) */
     }
     const c = wizClipFor(room);
     if(!c || !c.clip) return;
@@ -11855,6 +11919,11 @@
   if(typeof window !== 'undefined' && window.addEventListener){
     window.addEventListener('pagehide', wizTimerKill);
     window.addEventListener('beforeunload', wizTimerKill);
+    /* 19번 — 터치·입력·스크롤 시 90초 무입력 타이머를 '마지막 상호작용' 기준으로 리셋 */
+    ['pointerdown','mousedown','touchstart','keydown','input','wheel','scroll'].forEach(function(ev){
+      try{ window.addEventListener(ev, wizIdleMicKick, { capture: true, passive: true }); }
+      catch(_){ try{ window.addEventListener(ev, wizIdleMicKick, true); }catch(__){} }
+    });
   }
   function wizAfterRender(room){
     if(wizActive(room)){
