@@ -2441,7 +2441,8 @@
     signWarn:false, privacyErr:'', privOpen:{}, wizGeneralPick:false, wizVoicePick:'basic', _screenKey:null, _lastScroll:null,
     vetSubtab:'chart', vetCostErr:'', consentErr:'',
     findPay:{name:'', last4:'', err:''},
-    tts:null, _spokenKey:null, deskPay:false, _boothRoom:null, idle:false, homeConfirm:false
+    tts:null, _spokenKey:null, deskPay:false, _boothRoom:null, idle:false, homeConfirm:false,
+    wizPlayed:{}, wizCut:false, _wizSig:'', _wizSigRoom:'', wizDelay:null
   };
   let qrTimer = null;
   let toastTimer = null;
@@ -11341,11 +11342,15 @@
     emergency: 'audio/wiz-13-emergency.mp3',
     consent: 'audio/wiz-14-consent.mp3',
     pay: 'audio/wiz-15-pay.mp3',
-    payDone: 'audio/wiz-16-paydone.mp3'
+    payDone: 'audio/wiz-16-paydone.mp3',
+    detailWait: 'audio/wiz-18-detail-wait.mp3'
   };
   const BOOTH_AUDIO_KEY = 'nc.triage.boothAudio.v1';
   const BOOTH_VOLS = [1.0, 0.8, 0.6];
   let wizAudioEl = null;
+  let wizDelayTimer = null;
+  const WIZ_DETAIL_WAIT_MS = 10000;   /* 18번 — step 5 세부 문진: 진입 10초 뒤 1회 재생 */
+  const WIZ_CUT_DELAY_MS = 10000;     /* 화면 전환 시 재생 중 음성 중단 → 다음 자동 안내 10초 딜레이 */
   function boothAudioAll(){
     try{ const raw = localStorage.getItem(BOOTH_AUDIO_KEY); const o = raw ? JSON.parse(raw) : {}; return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
   }
@@ -11367,12 +11372,73 @@
     try{ wizAudioEl = new Audio(); wizAudioEl.preload = 'auto'; }catch(e){ wizAudioEl = null; }
     return wizAudioEl;
   }
+  /* ---------- 2027-01-01 · 접수실 음성 재생 규칙(개인정보 동의서 무음 · step5 10초 텀 · 화면 전환 즉시 중지+10초 딜레이 · 한 방문 1회 자동 재생) ---------- */
+  function wizAudioIsPlaying(){
+    try{ const a = wizAudioEl; return !!(a && !a.paused && !a.ended && a.currentTime > 0); }catch(e){ return false; }
+  }
   function wizAudioStop(){
     try{ const a = wizAudio(); if(a){ a.pause(); try{ a.currentTime = 0; }catch(_){} } }catch(e){}
+  }
+  function wizScreenSigOf(room){
+    const w = (room && room.wiz) || {};
+    if(!w.flow || w.step == null) return '';
+    const flow = w.flow, step = w.step;
+    let s = flow + ':' + step;
+    if(flow !== 'pay' && step === wizReasonStep(room)) s += ':b' + wizBranchIdx(room);
+    if(flow !== 'pay' && step === 6){
+      s += ':p' + (w.prefPage == null ? 0 : w.prefPage);
+      if(wizPrefUseSaved(room)) s += ':saved';
+      if(flow === 'er' && room.emergency && room.emergency.examConsent === 'decline') s += ':decline';
+    }
+    return s;
+  }
+  function wizPlayedOf(room){
+    if(!state.wizPlayed || typeof state.wizPlayed !== 'object' || Array.isArray(state.wizPlayed)) state.wizPlayed = {};
+    const n = String((room && room.room) || state.activeRoom || 3);
+    let m = state.wizPlayed[n];
+    if(!m || typeof m !== 'object') m = state.wizPlayed[n] = {};
+    return m;
+  }
+  function wizPlayedHas(room, clip){ return !!wizPlayedOf(room)[clip]; }
+  function wizPlayedMark(room, clip){ if(clip) wizPlayedOf(room)[clip] = true; }
+  function wizDelayCancel(){
+    if(wizDelayTimer){ try{ clearTimeout(wizDelayTimer); }catch(_){} wizDelayTimer = null; }
+    state.wizDelay = null;
+  }
+  function wizDelayPending(){ return !!wizDelayTimer; }
+  function wizDelaySchedule(room, clip, ms, sig){
+    wizDelayCancel();
+    const n = room.room;
+    wizDelayTimer = setTimeout(function(){
+      wizDelayTimer = null; state.wizDelay = null;
+      if(state.idle) return;
+      const r = state.rooms[n];
+      if(!r || !wizActive(r)) return;
+      if(state.activeRoom !== n) return;
+      if(wizScreenSigOf(r) !== sig) return;
+      if(wizPlayedHas(r, clip)) return;
+      const cC = wizClipFor(r);
+      if(!cC || cC.clip !== clip) return;
+      state._spokenKey = cC.key;
+      wizClipPlay(r, clip, { kind: 'wiz-screen', delayed: true, delayMs: ms });
+    }, ms);
+    state.wizDelay = { room: String(n), clip: clip, ms: ms, at: Date.now(), sig: sig };
+  }
+  /* 한 방문(대기 화면 복귀·부팅)이 시작될 때만 한 방문 재생 기록(playedClips) 초기화 */
+  function wizVisitReset(room){
+    if(!state.wizPlayed || typeof state.wizPlayed !== 'object' || Array.isArray(state.wizPlayed)) state.wizPlayed = {};
+    if(room && room.room != null) delete state.wizPlayed[String(room.room)];
+    else state.wizPlayed = {};
+    state.wizCut = false;
+    wizDelayCancel();
+    state._wizSig = ''; state._wizSigRoom = '';
+    state._spokenKey = '';
   }
   function wizClipPlay(room, clip, opts){
     opts = opts || {};
     const file = WIZ_CLIPS[clip]; if(!file) return false;
+    wizDelayCancel();          /* 새 재생이 대기 중인 지연 재생을 대체 */
+    state.wizCut = false;      /* 끊김 지연 대기 해제 */
     const ba = boothAudioOf(room);
     const muted = !!ba.mute;
     let spoke = false;
@@ -11388,14 +11454,15 @@
       }catch(e){ spoke = false; }
     }
     ttsSeq++;
-    state.tts = { clip: clip, file: file, at: Date.now(), count: ttsSeq, spoke: spoke, muted: muted, volume: ba.vol, kind: opts.kind || 'wiz-clip' };
+    state.tts = { clip: clip, file: file, at: Date.now(), count: ttsSeq, spoke: spoke, muted: muted, volume: ba.vol, kind: opts.kind || 'wiz-clip', sig: wizScreenSigOf(room), delayed: !!opts.delayed, delayMs: Number(opts.delayMs) || 0 };
     state._lastClip = clip;
+    wizPlayedMark(room, clip);   /* 수동 재생도 '이미 나온 음성'으로 기록 — 자동 재재생만 막는다 */
     return spoke;
   }
   function wizAudioToggleMute(room){
     const ba = boothAudioOf(room);
     boothAudioSet(room, { mute: !ba.mute });
-    if(!ba.mute) wizAudioStop();
+    if(!ba.mute){ wizAudioStop(); wizDelayCancel(); state.wizCut = false; }
     render();
     toast(ba.mute ? '부스 음성 안내를 켰어요' : '부스 음성 안내를 꺼 두었어요');
   }
@@ -11549,9 +11616,11 @@
     const w = room.wiz, flow = w.flow, step = w.step;
     if(flow === 'first' || flow === 'revisit' || flow === 'er'){
       if(step === 1) return { key:'wiz-owner:' + room.room + ':' + flow, clip:'owner' };
-      if(step === 2) return { key:'wiz-consent:' + room.room + ':' + flow, clip:'consent' };
+      if(step === 2) return null;   /* 2027-01-01 — 접수 step 2 개인정보 동의서는 안내 음성 없음(무음). consent(wiz-14)는 진료·처치 / 결제 동의서에만 */
       if(step === 3) return { key:'wiz-pet:' + room.room + ':' + flow, clip:'pet' };
       if(step === wizReasonStep(room) && wizBranchIdx(room) < 0) return { key:'wiz-symptom:' + room.room + ':' + flow, clip:'symptom' };
+      if((flow === 'first' || flow === 'revisit') && step === 5) return { key:'wiz-detail-wait:' + room.room + ':' + flow, clip:'detailWait', delayMs: WIZ_DETAIL_WAIT_MS };
+      if(flow === 'er' && step === 9) return { key:'wiz-detail-wait:' + room.room + ':' + flow, clip:'detailWait', delayMs: WIZ_DETAIL_WAIT_MS };
       if(step === 6){
         if(wizPrefUseSaved(room)) return null;
         const pg = (w.prefPage == null ? 0 : w.prefPage);
@@ -11573,11 +11642,35 @@
   }
   function wizTtsOnRender(room){
     if(!room || !room.wiz || !wizActive(room)) return;
+    const sig = wizScreenSigOf(room);
+    const roomKey = String(room.room);
+    const sigChanged = (state._wizSig !== sig) || (state._wizSigRoom !== roomKey);
+    if(sigChanged){
+      state._wizSig = sig; state._wizSigRoom = roomKey;
+      /* 화면 전환 — 이전 화면의 안내 음성이 아직 재생 중이면 즉시 중지하고 '끊김'을 기록 */
+      if(wizAudioIsPlaying()){
+        const tSig = (state.tts && state.tts.sig) || '';
+        const tKind = (state.tts && state.tts.kind) || '';
+        if(tSig !== sig){
+          if(tKind === 'wiz-pref-confirm' && state.tts && !state.tts.confirmAdopted){
+            /* 선택 확인 음성은 방금 누른 선택의 응답 — 이 전환은 '끊김'이 아니므로 새 화면 소속으로 1회 편입한다(이후 전환부터는 일반 규칙) */
+            state.tts.sig = sig; state.tts.confirmAdopted = true;
+          } else {
+            wizAudioStop();
+            state.wizCut = true;
+          }
+        }
+      }
+      state._spokenKey = '';
+      wizDelayCancel();   /* 10초 안에 또 화면을 넘기면 기존 대기 취소 — 아래에서 새 화면 기준으로 다시 예약 */
+    }
     const c = wizClipFor(room);
-    if(!c) return;
+    if(!c || !c.clip) return;
     if(state._spokenKey === c.key) return;
+    if(wizPlayedHas(room, c.clip)) return;   /* 한 방문 안에 이미 나온 클립은 자동 재재생 금지 */
     state._spokenKey = c.key;
-    if(!c.clip) return;
+    const delay = Math.max(Number(c.delayMs) || 0, state.wizCut ? WIZ_CUT_DELAY_MS : 0);
+    if(delay > 0){ wizDelaySchedule(room, c.clip, delay, sig); return; }
     wizClipPlay(room, c.clip, { kind: 'wiz-screen' });
   }
 
@@ -11806,6 +11899,7 @@
     state.formErr = ''; state.privacyErr = ''; state.payErr = ''; state.wizGeneralPick = false;
     state.homeConfirm = false;
     state.idle = !state.deskPay;
+    wizVisitReset(state.rooms[n]);   /* 새 보호자 방문 시작 — 한 방문 재생 기록 초기화 */
     saveRoom(state.rooms[n]);
     if(state.activeRoom === n) render();
   }
@@ -11874,7 +11968,7 @@
     if(flow === 'er'){
       /* 17·20번 — 응급 카드를 직접 눌렀을 때만 응급 트랙 진입 + 응급진료비 20,000원 추가 음성 고지 */
       state._spokenKey = 'wiz-er-voice:' + n;
-      wizClipPlay(nr, 'emergency', { kind: 'wiz-er' });
+      if(!wizPlayedHas(nr, 'emergency')) wizClipPlay(nr, 'emergency', { kind: 'wiz-er' });
     }
     render(); scrollTopSoft();
   }
@@ -11882,6 +11976,7 @@
     wizTimerClear();
     wizAudioStop();
     const n = r ? r.room : state.activeRoom;
+    wizVisitReset({ room: n });   /* [처음으로] → 대기 화면 복귀 = 새 보호자 방문 시작(재생 기록 초기화) */
     state.rooms[n] = freshRoom(n);
     state.formErr = ''; state.privacyErr = ''; state.payErr = ''; state.wizGeneralPick = false; state.signWarn = false;
     state._spokenKey = '';
@@ -14814,6 +14909,7 @@
     try{ sessionStorage.setItem(SS_TAB, state.tab); sessionStorage.setItem(SS_ROOM, String(state.activeRoom)); }catch(_){}
     /* 2027-01-01 · 17~18번 — 부스는 '화면을 터치해 주세요' 첫 대기 화면부터 시작 (데스크 결제 전용은 예외) */
     state.idle = !state.deskPay; state.homeConfirm = false;
+    wizVisitReset(null);
     render();
   }
 
