@@ -4202,7 +4202,8 @@
     'soap-tpl-open': 1, 'soap-tpl-save-open': 1, 'lab-check-open': 1, 'consent-req-open': 1, 'consent-req-kind': 1, 'bill-a4-open': 1,
     'doc-transfer-open': 1, 'doc-ins-open': 1, 'doc-goto-billing': 1,
     'col-zoom': 1, 'zoom-close': 1, 'soap-all-open': 1,
-    'soap-sec-toggle': 1, 'cop-fold-toggle': 1, 'total-chart-toggle': 1, 'total-chart-page': 1, 'total-chart-open': 1
+    'soap-sec-toggle': 1, 'cop-fold-toggle': 1, 'total-chart-toggle': 1, 'total-chart-page': 1, 'total-chart-open': 1,
+    'petpick-toggle': 1, 'petpick-clear': 1
   };
 
   const BUNDLES = [
@@ -5097,6 +5098,8 @@
     billFold: (function () { const bf = LS.get(PREFIX + 'billFold', null); return (bf && typeof bf === 'object' && !Array.isArray(bf)) ? bf : {}; })(),
     totalChartOpen: LS.get(PREFIX + 'totalChartOpen', true) !== false,
     totalChartPage: 1, totalChartPetKey: '',
+    /* 2027-01-01 · [주차장 4] ② 접수 보호자 아이 목록 — 검색어 · 검색어 주인 보호자 · 보관/기타 접힘(보호자별, 세션 only) */
+    petListQuery: '', petListOwner: null, petArchiveOpen: {},
     sheet: null, search: '', shownPopups: {}, toastTimer: null
   };
   ui.role = ui.actor ? ui.actor.role : '조회전용';
@@ -13830,6 +13833,82 @@
     '</select>';
   }
 
+  /* ============================================================
+     2027-01-01 · [주차장 4] ② 접수 — 보호자 다수 아이(캣맘·임보 등) 접기·보관함 + 검색
+       · 기본 노출: 아이 상태 '정상' + 보호자 앱 표시 '기본 표시' 아이만
+       · 분양·전원·사망·실종·임보 상태이거나 숨김·기억함 표시 아이는
+         하단 '보관/기타 아이 (N마리) ▸' 한 줄로 접어 둔다 (눌러서 펼침 · 선택 가능)
+       · 검색어가 있으면 접혀 있던 보관/기타 아이까지 함께 걸러 바로 보여 준다 (접기 줄 숨김)
+       · 아이가 0마리이거나 보관/기타 아이가 0마리면 접기 줄을 그리지 않는다
+       · 기존 아이 상태(6종)·보호자 앱 표시(3종) 셀렉트와 기억함 확인 모달은 그대로 쓴다
+  ============================================================ */
+  function petListArchivedOf(p) { return petStatusOf(p) !== '정상' || petVisOf(p) !== 'show'; }
+  function petListQueryOf() { return String(ui.petListQuery || '').trim().toLowerCase(); }
+  function petListMatched(p, q) {
+    const query = String(q == null ? petListQueryOf() : q).trim().toLowerCase();
+    if (!query) return true;
+    const hay = [String((p && p.name) || ''), String((p && p.species) || ''), String((p && p.breed) || ''), String((p && p.age) || '')].join(' ').toLowerCase();
+    return hay.indexOf(query) !== -1;
+  }
+  function petPickDefaultId(oPets) {
+    const list = Array.isArray(oPets) ? oPets : [];
+    const act = list.find(function (p) { return !petListArchivedOf(p); });
+    const pick = act || list[0] || null;
+    return pick ? pick.id : null;
+  }
+  function petPickArchiveIsOpen(ownerKey, activeCount, archCount) {
+    const key = String(ownerKey || '');
+    const map = ui.petArchiveOpen;
+    if (map && typeof map === 'object' && Object.prototype.hasOwnProperty.call(map, key)) return !!map[key];
+    return activeCount === 0 && archCount > 0;
+  }
+  function petPickRowHtml(p) {
+    return '<button type="button" class="listrow petpick-row' + (p.id === ui.selPetId ? ' on' : '') + '" data-pet="' + esc(p.id) + '">' +
+      '<b>' + esc(p.name) + '</b><span class="sub">' + esc(p.species) + ' · ' + esc(p.breed) + ' · ' + esc(p.age) + ' · ' + esc(p.weight) + 'kg</span>' + (petPreferredVet(p) ? ' ' + prefVetBadgeHtml(petPreferredVet(p), 'sm') : '') + petFlagBadgeHtml(p) + '</button>';
+  }
+  function petPickBarHtml(oPets) {
+    if (!oPets || !oPets.length) return '';
+    return '<div class="petpick-bar' + (petListQueryOf() ? ' has-q' : '') + '" id="petPickBar">' +
+      '<input class="inp petpick-search" id="petPickSearch" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="아이 이름·종으로 찾기 (보관 아이 포함)" value="' + esc(ui.petListQuery || '') + '" aria-label="보호자 아이 검색">' +
+      '<button type="button" class="btn sm petpick-clear" id="petPickClear" data-act="petpick-clear" aria-label="검색어 지우기" title="검색어 지우기">✕</button>' +
+    '</div>';
+  }
+  function petPickListHtml(oPets) {
+    const list = Array.isArray(oPets) ? oPets : [];
+    if (!list.length) return '<div class="empty">등록된 동물 없음</div>';
+    const q = petListQueryOf();
+    if (q) {
+      /* 검색 중 — 접혀 있던 보관/기타 아이도 함께 걸러 바로 보여 준다 */
+      const hits = list.filter(function (p) { return petListMatched(p, q); });
+      if (!hits.length) return '<div class="empty petpick-noresult" id="petPickNoResult">검색 결과 없음 — 보관된 아이까지 찾아봤어요</div>';
+      return hits.map(petPickRowHtml).join('');
+    }
+    const active = list.filter(function (p) { return !petListArchivedOf(p); });
+    const arch = list.filter(function (p) { return petListArchivedOf(p); });
+    let html = active.map(petPickRowHtml).join('');
+    if (!active.length) html += '<div class="sub petpick-none">정상 · 기본 표시 아이가 없습니다</div>';
+    if (arch.length) {
+      const open = petPickArchiveIsOpen(String(ui.selOwnerId || ''), active.length, arch.length);
+      html += '<button type="button" class="petpick-fold' + (open ? ' open' : '') + '" id="petPickArchiveToggle" data-act="petpick-toggle" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="petpick-fold-lbl">보관/기타 아이 (' + arch.length + '마리)</span>' +
+        '<span class="petpick-fold-arrow" aria-hidden="true">' + (open ? '▾' : '▸') + '</span></button>';
+      if (open) {
+        html += '<div class="petpick-arch-list" id="petPickArchiveList">' + arch.map(petPickRowHtml).join('') + '</div>' +
+          '<div class="sub petpick-arch-note">아이를 눌러 아래 <b>아이 상태 · 보호자 앱 표시</b>를 <b>정상 · 기본 표시</b>로 바꾸면 위 목록에 다시 나타나요.</div>';
+      }
+    }
+    return html;
+  }
+  /* 검색 입력·접기 토글 때 #petPickList 안만 다시 그린다 (검색창 포커스·스크롤 유지) */
+  function renderPetPickListOnly() {
+    const box = $('petPickList');
+    if (box) {
+      const oPets = store.pets.filter(function (p) { return p.ownerId === ui.selOwnerId; });
+      box.innerHTML = petPickListHtml(oPets);
+    }
+    const bar = $('petPickBar'); if (bar && bar.classList) bar.classList.toggle('has-q', !!petListQueryOf());
+  }
+
   function renderReception() {
     ensureOwnerChartNos();
     const el = $('view-reception');
@@ -13861,14 +13940,13 @@
       '</div>'
     ) : '<div class="empty">보호자를 선택하세요</div>';
 
+    /* 2027-01-01 · [주차장 4] 보호자가 바뀌면 아이 검색어를 비운다 · 기본 선택은 정상 + 기본 표시 아이 먼저 */
+    if (ui.petListOwner !== ui.selOwnerId) { ui.petListOwner = ui.selOwnerId; ui.petListQuery = ''; }
     const oPets = store.pets.filter(function (p) { return p.ownerId === ui.selOwnerId; });
-    if (oPets.length && !oPets.some(function (p) { return p.id === ui.selPetId; })) ui.selPetId = oPets[0].id;
+    if (oPets.length && !oPets.some(function (p) { return p.id === ui.selPetId; })) ui.selPetId = petPickDefaultId(oPets);
     const pt = getPet(ui.selPetId);
 
-    const petList = oPets.length ? oPets.map(function (p) {
-      return '<button type="button" class="listrow' + (p.id === ui.selPetId ? ' on' : '') + '" data-pet="' + esc(p.id) + '">' +
-        '<b>' + esc(p.name) + '</b><span class="sub">' + esc(p.species) + ' · ' + esc(p.breed) + ' · ' + esc(p.age) + ' · ' + esc(p.weight) + 'kg</span>' + (petPreferredVet(p) ? ' ' + prefVetBadgeHtml(petPreferredVet(p), 'sm') : '') + petFlagBadgeHtml(p) + '</button>';
-    }).join('') : '<div class="empty">등록된 동물 없음</div>';
+    const petList = petPickListHtml(oPets);
 
     const petInfo = pt ? (
       '<div class="grid2">' +
@@ -13946,6 +14024,8 @@
           '<div class="zone-cap">동물 선택 · 정보</div>' +
           '<div class="panel">' +
             '<div class="panel-hd"><h3 class="panel-title">등록된 동물</h3><button class="btn sm" data-act="pet-new">+ 동물 추가</button></div>' +
+            /* 2027-01-01 · [주차장 4] 보호자 아이 검색 1줄 (아이 0마리면 그리지 않음) + 접기·보관함 목록 */
+            petPickBarHtml(oPets) +
             '<div class="list" id="petPickList">' + petList + '</div>' +
           '</div>' +
           '<div class="panel">' +
@@ -20624,6 +20704,23 @@
 
       /* --- 접수 --- */
       case 'owner-clear': ui.search = ''; renderAll(); break;
+      /* --- 2027-01-01 · [주차장 4] 보호자 다수 아이 보관/기타 접기·펼치기 · 아이 검색 비우기 (보기 전용) --- */
+      case 'petpick-toggle': {
+        const keyPk = String(ui.selOwnerId || '');
+        if (!ui.petArchiveOpen || typeof ui.petArchiveOpen !== 'object') ui.petArchiveOpen = {};
+        const oPetsPk = store.pets.filter(function (p) { return p.ownerId === ui.selOwnerId; });
+        const actPk = oPetsPk.filter(function (p) { return !petListArchivedOf(p); }).length;
+        ui.petArchiveOpen[keyPk] = !petPickArchiveIsOpen(keyPk, actPk, oPetsPk.length - actPk);
+        renderPetPickListOnly();
+        break;
+      }
+      case 'petpick-clear': {
+        ui.petListQuery = '';
+        const qElPk = $('petPickSearch');
+        if (qElPk) { qElPk.value = ''; try { qElPk.focus(); } catch (errPk) {} }
+        renderPetPickListOnly();
+        break;
+      }
       /* --- 2026-12-28 · [주차장] ② 접수 보호자 상세검색 --- */
       case 'owner-adv-open': ownerAdvState(); openSheet('ownerAdv'); break;
       case 'owner-adv-tag': {
@@ -24639,6 +24736,8 @@
     }
     if (t.dataset && t.dataset.recSearch !== undefined) { ui.recQuery = t.value; applyRecSearchDom(); return; }
     if (t.id === 'ownerSearch') { ui.search = t.value; renderOwnerHitsOnly(); return; }
+    /* 2027-01-01 · [주차장 4] 보호자 아이 검색 — 입력 중에는 #petPickList 안만 다시 그린다 (보관 아이도 함께 검색) */
+    if (t.id === 'petPickSearch') { ui.petListQuery = t.value; renderPetPickListOnly(); return; }
     if (t.dataset && t.dataset.labmemo) {
       if (!ui.actor) { blockNeedLogin(); return; }
       const petId = ui.selLabPet;

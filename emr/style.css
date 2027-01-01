@@ -3264,3 +3264,22 @@ table.cost-tbl td { padding: 3px 3px; }
 .inp.ipc-pop-time{ width:auto; flex:none; min-height:40px; padding:0 8px; font-size:14px; font-weight:800; background:var(--fill); }
 .ipc-pop-hint{ font-size:10.5px; color:var(--quiet); font-weight:600; }
 .ipc-cols.is-sheetview{ grid-template-columns:minmax(0,1fr); }
+/* 2027-01-01 · [주차장 4] ② 접수 — 보호자 다수 아이 접기·보관함 + 검색 */
+.petpick-bar { display: flex; align-items: center; gap: 6px; margin: -2px 0 8px; min-width: 0; }
+.petpick-bar .petpick-search { flex: 1 1 auto; min-width: 0; font-weight: 700; }
+.petpick-bar .petpick-clear { flex: none; display: none; width: 44px; padding: 0; color: var(--quiet); }
+.petpick-bar.has-q .petpick-clear { display: inline-flex; }
+.petpick-fold { appearance: none; border: 0; width: 100%; min-height: 44px; margin-top: 2px; padding: 0 12px; border-radius: 12px; background: var(--card); color: var(--quiet); box-shadow: inset 0 0 0 1px var(--fill-2); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 800; text-align: left; transition: transform .12s ease-out; }
+.petpick-fold:active { transform: scale(.99); }
+.petpick-fold.open { background: var(--fill); color: var(--text); }
+.petpick-fold-lbl { flex: 1 1 auto; min-width: 0; }
+.petpick-fold-arrow { flex: none; font-size: 12px; font-weight: 900; opacity: .8; }
+.petpick-arch-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; padding: 6px; border-radius: 14px; background: var(--ground); }
+.petpick-arch-note { padding: 2px 4px 0; font-size: 11px; line-height: 1.45; }
+.petpick-none { padding: 2px 4px 0; font-size: 11.5px; }
+.petpick-row { min-width: 0; }
+@media (prefers-color-scheme: dark) {
+  .petpick-fold { background: var(--card); color: var(--quiet); }
+  .petpick-fold.open { background: var(--fill); color: var(--text); }
+  .petpick-arch-list { background: var(--ground); }
+}
